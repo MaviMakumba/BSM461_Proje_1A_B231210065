@@ -6,3 +6,4 @@ spark-warehouse/
 # büyük ham ölçüm kayıtları (özeti kanit/ altında; betikle yeniden üretilir)
 kanit/b3/*-ham.csv
 kanit/b3/.hazir-*
+kanit/b4/*-ham.csv

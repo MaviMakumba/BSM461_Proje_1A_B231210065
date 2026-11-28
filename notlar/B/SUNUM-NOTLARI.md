@@ -314,7 +314,52 @@ yanlış alarmsız yakalandı."
 - *S: Bedeli?* → Her ölçüm 6 pencereye girer, durum 6 kat; ama yalnız sayaç tutuluyor (200 sensör × ~18 pencere), küçük.
 
 ## 7. A2 — susan sensör (B4)
-[doldurulacak]
+
+### 7.1 Soru neden zor? "Gelmeyen" veriyi aramak
+**Basit anlatım:** A1'de gelen ölçüme bakıyorduk. A2'de **gelmeyen** ölçümü arıyoruz. 200 kişilik sınıfta yoklama gibi: devamsızı bulmak için
+gelenlere bakmak yetmez, **listeyle** karşılaştırmak gerekir. Zorluk: geç kalan (ağ gecikmesi) ile hiç gelmeyeni (susma) ayırmak.
+
+### 7.2 Veriden ne öğrendik? (ölçtük, üreticinin koduna bakmadık)
+- **Toplu veride (14 gün) susma yok.** Sensörler rastgele aralıkla gönderiyor (yağmur damlası gibi, saat gibi değil: değişim katsayısı 1,02).
+  Uzun boşluklar rastgelelikten beklenen sayıyla birebir tutuyor (10 kat boşluk: beklenen ~136, ölçülen 154). → A'nın T2 "veri kaybı" bir gürültü tabanı.
+- **Akışta gerçek susma var:** 50 dakikada 10 susma; neredeyse hepsi **tam 5 dakika** ve **5 dakikalık saat sınırında** başlıyor (20:15, 20:20 …).
+- **Sağlıklı sensör en fazla ~2,1 s sessiz kalıyor** (saniyede ~10 ölçüm). Susma ise 300 s. Arada büyük boşluk var → ayırmak kolay.
+- **Geç veri susmayı gizliyor (en önemli bulgu):** sensör sustuktan sonra eski ölçümleri **~2 dakika** boyunca damla damla gelmeye devam ediyor.
+  Benzetme: arkadaşın yazmayı bırakmış, ama eski mesajları ağdan 2 dk boyunca düşüyor. "Son mesaj ne zaman **geldi**?" dersen hâlâ yazıyor sanırsın;
+  "son mesajın **içindeki saat** kaç?" dersen sustuğunu hemen görürsün. → **Son görülme = olay saati (`olay_zamani`).**
+
+### 7.3 Kural (K-10)
+`susuyor = şimdi − sensörün son olay saati > 4 s`
+- **Şimdi = bütün sensörlerdeki en yeni olay saati** (duvar saati değil). Kafka ya da üretici takılırsa "şimdi" de durur → 200 sensör birden
+  "sustu" diye yanlış alarm çıkmaz. Yani **boru hattı arızasını sensör arızasından ayırıyor.**
+- **Eşik 4 s:** sağlıklı en uzun sessizliğin ~2 katı. Benzetimde 2,5 / 3 / 4 s aynı gecikmeyi verdi (Spark 2 s'de bir bakıyor, alarm o sınıra
+  yuvarlanıyor) → en geniş payı bedavaya aldık.
+
+### 7.4 İki yöntemi yarıştırdım (aynı Spark işi, aynı 30 dk canlı veri)
+| | **Tablo + yoklama listesi (seçilen)** | Spark'ın durumlu zaman aşımı |
+|---|---|---|
+| Yakalanan susma | **7/7** | 5/7 |
+| Yanlış alarm | 0 | 0 |
+| Susmadan alarma | **4,6–5,1 s** (medyan 5,0) | 7,3–8,2 s |
+| Kaçırdığı | — | hiç veri göndermeyen sensör, koşu başında zaten susan sensör |
+
+- **Neden durumlu yöntem geç?** Spark zaman aşımını bir sonraki yığında işliyor → her susmada +1 tur (~3 s).
+- **Neden iki susmayı kaçırdı?** Spark yalnız **sesini duyduğu** sensör için hafıza açıyor. Hiç ses vermeyeni asla fark etmiyor. Listeyle yoklama yapan ise görüyor.
+- **Pencerede sayım** (dakikada 0 ölçüm = sustu) hiç olmadı: Spark gelmeyen sensör için "0" satırı üretmez; ayrıca watermark yüzünden ≥2 dk gecikir.
+
+**Kendi cümlem (taslak):** "Susan sensörü, son ölçümünün olay saatini bütün sensörlerin en yeni olay saatiyle karşılaştırarak buluyorum. İki yöntemi
+aynı canlı veride yarıştırdım: listeyle yoklama yapan yöntem yedi susmanın yedisini en çok 5,1 saniyede, yanlış alarmsız yakaladı; Spark'ın durumlu
+zaman aşımı üç saniye geç kaldı ve hiç veri göndermeyen sensörü göremedi."
+
+### 7.5 Soru-cevap
+- *S: 5 s sınırını tutturuyor musunuz?* → Medyan 5,0, en çok 5,1 s — sınırda. Bir sensörün sustuğunu normal sessizlik (~2 s) geçmeden bilemezsiniz;
+  alarm ondan sonra en geç bir yığında (2 s) çıkıyor.
+- *S: Ağ kopması ile susmayı nasıl ayırıyorsunuz?* → Susmada olay saatindeki boşluk sonradan hiç dolmadı (7/7). Ağ kopmasında geç veri gelince
+  boşluk dolar ve alarm "döndü" satırıyla kapanır. Bunu Kafka'yı durdurarak sınayacağım (B8).
+- *S: İş yeniden başlarsa son görülme tablosu ne olur?* → Şu an sürücü belleğinde; B5'te Delta'ya yazılıp başlangıçta geri okunacak, B7'de sınanacak.
+- *S: Tekrar ayıklamayı (sensör, zaman) ile mi yapacaksınız?* → Hayır: B4'te ölçtük, aynı sensörün aynı milisaniyede farklı değerli ölçümleri var
+  (330 bin grup). Tekrar = mesaj içeriğinin tamamı aynı (K-12).
+
 
 ## 8. Watermark deneyi (B6) — sunumdaki ana kararım
 [doldurulacak: iki oranda kaçırılan olay sayısı, seçilen watermark ve gerekçesi]
