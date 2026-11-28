@@ -314,6 +314,42 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   - *"Kuralları nasıl karşılaştırdınız?"* → Deneyin 5,7 milyon mesajını aynı sırayla her kurala verdik (çevrimdışı tekrar oynatma); yöntemi,
     mevcut kuralın canlı sonucunu (aynı yanlış alarm dahil) yeniden üreterek doğruladık; seçileni canlıda tekrar ölçtük.
 
+### K-10 · A2 yöntemi = **her yığında `son_gorulme` tablosu + `sensorler.csv` yoklaması (foreachBatch)**, şimdi = en yeni olay saati, eşik 4 s — `ÖLÇÜLDÜ` (B4, 28 Kas · canlı yarış `yaris1`)
+- **Bağlam:** A2 "gelmeyen" veriyi arar. İki tuzak ölçüldü (B4 bulguları): (1) sensör susunca eski ölçümleri ~2 dk geç gelmeye devam ediyor →
+  varış saatine bakan kural susmayı 98–118 s geç görür; (2) kart 5 s uyarı istiyor, sağlıklı sensörde normal sessizlik en çok ~2,1 s.
+- **Üç alt karar (Eren, 28 Kas):**
+  1. **Son görülme = sensörün en büyük `olay_zamani`'sı** (varış değil) — ölçümle zorunlu (madde 1).
+  2. **Şimdi = bütün sensörlerdeki en büyük `olay_zamani`** (duvar saati değil) — Kafka/üretici takılırsa şimdi de durur, 200 sensöre birden
+     yanlış alarm çıkmaz (boru hattı arızası ↔ sensör arızası). Benzetimde duvar saati 2,5 s eşikte 1 yanlış alarm verdi, olay saati 0.
+  3. **Eşik 4 s** — benzetimde 2,5 / 3 / 4 s aynı gecikmeyi verdi (2 s yığına yuvarlanıyor) → en geniş payı (sağlam en uzun boşluğun ~2 katı) bedavaya aldık.
+- **Alternatifler ve ölçüm (`kanit/b4/a2-sonuc-yaris1.txt`; 30 dk, 3,5 M mesaj, iki yöntem AYNI işte AYNI veride; `sensor-001` girişte atıldı = "hiç göndermeyen"):**
+
+  | | **B: tablo + liste (seçilen)** | A: `applyInPandasWithState` + olay saati zaman aşımı | C: pencerede sayım |
+  |---|---|---|---|
+  | Yakalanan | **7/7** | 5/7 | denenmedi |
+  | Yanlış alarm | 0 | 0 | — |
+  | Gecikme (son ölçüm → alarm) | **4,6 / 5,0 / 5,1 s** | 7,3 / 7,9 / 8,2 s | ≥ watermark (2 dk) |
+  | Kaçırdığı | — | baştan susan `sensor-057`, hiç göndermeyen `sensor-001` | gelmeyen sensör için satır hiç oluşmaz |
+  | Kit | değişmez | pandas + pyarrow gerekir (yok) | değişmez |
+
+  A'nın farkı: zaman aşımı ancak bir sonraki yığında işleniyor (+2,4–3,1 s); durum yalnız veri gönderen sensöre açılıyor; watermark 0 s geriye
+  tarihli geç mesajları attığı için koşu başında susan sensörün durumu hiç açılmadı. C'yi ölçmeden eledik: Spark gelmeyen anahtar için satır üretmez.
+- **Seçim (Eren): B. Gerekçe cümlesi asistan taslağıdır, Eren'in onayı bekleniyor:** *"Susan sensörü, sensörün gönderdiği son ölçümün olay
+  saatini bütün sensörlerdeki en yeni olay saatiyle karşılaştırarak buluyorum; çünkü sensör sustuktan sonra eski ölçümleri iki dakika boyunca
+  geç gelmeye devam ediyor ve varış saatine bakmak susmayı iki dakika geç gösteriyordu. İki yöntemi aynı canlı veride yarıştırdım: sensör
+  listesiyle yoklama yapan yöntem yedi susmanın yedisini en çok 5,1 saniyede ve yanlış alarmsız yakaladı; Spark'ın durumlu zaman aşımı ise
+  üç saniye daha geç kaldı ve hiç veri göndermeyen sensörü göremedi."*
+- **Bedeli:** `son_gorulme` sürücü belleğinde → yeniden başlatmada kaybolur; B5'te Delta'ya (`akis_iot_a2`) MERGE edilip başlangıçta geri
+  okunacak, B7'de sınanacak. Her yığında 200 sensör yoklanır (küçük). Eşik payı iki koşuda ölçüldü (sağlam en uzun 2,04 ve 2,11 s);
+  daha yavaş hızda (`--hiz` düşük) aralıklar büyür → eşik hıza bağlı, raporda "beklenen aralığın katı" olarak da yazılmalı (K-03 notu).
+  Kartın 5 s'si: medyan 5,0, en çok 5,1 s — sınırda. Savunma: susma, normal sessizlik (~2 s) geçmeden bilinemez; alarm ondan sonra en geç 1 yığında.
+- **Ağ kopması ↔ susma (Z11 satırı):** Susmada olay saatindeki boşluğu geç veri hiç doldurmadı (7/7). Ağ kopmasında boşluk sonradan geç
+  veriyle dolar → alarm "döndü" satırıyla kapanır ve aradaki ölçümler gelir. Bu ayrım B8'de (Kafka durdurma) sınanacak.
+- **Hoca sorarsa:**
+  - *"Neden Spark'ın durum (state) özelliğini kullanmadınız?"* → Kullandık ve yarıştırdık: hiç veri göndermeyen sensörü göremedi, 3 s geç kaldı.
+  - *"Kafka çökerse bütün sensörler susmuş görünmez mi?"* → Hayır, "şimdi" de olay saatinden geliyor; veri gelmezse saat de durur.
+  - *"4 s nereden?"* → Sağlam 196–197 sensörde en uzun boşluk 2,04–2,11 s; 2,5–4 s arası aynı gecikmeyi veriyor, en geniş payı seçtik.
+
 ### K-15 · Ortak toplu veri = **`--son-gun 2026-11-23` ile sabitlenmiş üretim** (kite 1 seçenek eklendi) — `ÖLÇÜLDÜ` (B5 hazırlık, 28 Kas)
 - **Belirti:** C'nin Z10 sayıları bizimkiyle tutmadı: tekrar C'de 6.030, bizde 6.050; boş `sensor_id` C'de 1.193, bizde 1.215; ham boyut C'de 430.607.335,
   bizde 430.604.846 bayt. C'nin örnek satırları bizim veride **hiç yok** (0 satır).
@@ -373,9 +409,8 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
 
 | Kod | Karar | Bölüm | Ölçüm planı (kısa) |
 |---|---|---|---|
-| K-10 | A2 yöntemi: durumlu (state) ↔ pencere + `sensorler.csv` | B4 | yanlış alarm (geç veri ↔ susma) |
 | K-11 | Çıkış kipi (append/update) ve sink (Delta). Not (28 Kas): A1 K-09b gereği MERGE → Delta eski dosyaları klasörde bırakır; okuyan taraf `delta_scan` kullanmalı (ölçüldü: düz okuma 200, doğrusu 100). Akış tabloları bölümlenmeyecek (`partitionBy` yok) | B5 | — |
-| K-12 | Tekrar ayıklama anahtarı (`dropDuplicates` + watermark) | B5 | önce/sonra sayım |
+| K-12 | Tekrar ayıklama anahtarı (`dropDuplicates` + watermark). ⚠ B4: (sensor_id, olay_zamani) tekil değil → mesaj içeriğinin tamamı | B5 | önce/sonra sayım |
 | K-13 | Watermark süresi | B6 | kart oranı ↔ 0,3 → kaçırılan olay sayısı |
 | K-14 | Teslim garantisi (en az bir kez ↔ tam bir kez) | B7 | yeniden başlatmada kayıp/çift sayım |
 
@@ -524,6 +559,26 @@ Bunun üstüne ~1,1 s sistem gecikmesi gelir. N=1000 kuralında ise her yeni pen
 → Kararlar: K-09c (m = 12), K-09d (enjeksiyon).
 
 ---
+
+## B4 bulguları — susan sensör için veri analizi (28 Kas, kanıt: `kanit/b4/`, `kanit/olcum/B.csv`)
+- **Toplu veri (14 gün, 2.992.725 ayrı ölçüm, `kanit/b4/toplu-bosluk.txt`):** 200/200 sensör var, hiçbiri geç başlamıyor ya da erken bitmiyor.
+  Sensör başına ortalama aralık 80,8 s, **değişim katsayısı 1,02 → gönderim rastgele (Poisson), saat gibi düzenli değil.**
+  Uzun boşluklar rastgelelikle birebir açıklanıyor: kendi ortalamasının 5 katı 21.410 (beklenen ~20.160), 10 katı 154 (~136), 20 katı 0 (~0).
+  En uzun 21,7 dk. Model/kurulum yılı farkı yok. → **Toplu veride kurgulanmış susma yok** → A'nın T2 "veri kaybı" oranı gürültü tabanı.
+- **Akış (`--hiz 2000`, 1.225 s, 2.342.934 mesaj, `kanit/b4/akis-bosluk-b4.txt`):** sensör başına 6,8–10,0 ölçüm/s (medyan 9,8).
+  Geç veri %15,00 (kartla aynı), en çok 120,0 s, sensörlere dağınık (%14,0–16,8).
+  - **3 gerçek susma**, her biri ~300 s (5 dk), yuvarlak 5 dk sınırında başlıyor: sensor-019 19:25, -114 19:30, -076 19:40 (+ koşu sonunda
+    sensor-171 19:45, doğrulanamadı). Olay saatindeki boşluğu geç veri **doldurmuyor** → gerçek susma, ağ gecikmesi değil.
+  - **Sağlıklı 197 sensörde en uzun boşluk: olay saatinde 2,04 s, yalnız zamanında gelenlerin varışında 3,05 s.**
+  - **Geç veri susmayı gizliyor:** sensör sustuktan sonra eski ölçümleri 96–120 mesaj, **98–118 s** boyunca gelmeye devam ediyor →
+    "son mesaj ne zaman GELDİ" kuralı susmayı ~2 dk geç görür; "son mesajın OLAY saati" kuralı hemen görür.
+  - **⚠ K-12 için:** (sensor_id, olay_zamani) tekil DEĞİL — üretici paketteki ölçümlere aynı ms'yi basıyor; 300.269 grupta aynı sensörün aynı
+    ms'de farklı değerli ölçümleri var. Bu anahtarla tekrar ayıklanırsa gerçek ölçüm silinir. Birebir tekrar içerikle sayıldı: 4.687 (%0,20).
+    İlk analizde bu hataya düşüldü, yakalandı ve düzeltildi.
+- **Eşik benzetimi (`kanit/b4/esik-benzetim-b4.txt`):** kayıtlı veri 2 s'lik yığınlarla yeniden oynatıldı; şimdi = en yeni olay saati.
+  Eşik 2,5 / 3 / 4 s → 3/3 susma, 0 yanlış alarm, gecikme 4,6–4,8 s (aynı; 2 s yığına yuvarlanıyor) · 5 s → 6,6–6,8 · 10 s → 10,6–10,8 ·
+  30 s → 30,6–32,6. Duvar saatiyle 2,5 s'de 1 yanlış alarm. İşleme süresi (~1 s) dahil değil.
+- **Kit:** Spark konteynerinde pandas yok → durumlu yöntem (applyInPandasWithState) için B4'te geçici kuruldu (pandas 2.1.4, pyarrow 15.0.2).
 
 ## Önemli gözlemler (karar değil ama sorulabilir)
 - 2026-11-24 · Kit akış iskeleti trigger'ı konsolda 10 s, S3'te 30 s → kartın 5 s uyarısını karşılamaz.

@@ -1,0 +1,181 @@
+# -*- coding: utf-8 -*-
+"""A2 — Susan (veri göndermeyen) sensör. B4 prototipi: iki yöntem aynı işte yan yana (K-10 karşılaştırması).
+
+K-10 KARARI (Eren, 28 Kas): --mod tablo. Canlı yarış (kanit/b4/a2-sonuc-yaris1.txt): tablo 7/7 susma, 4,6–5,1 s, 0 yanlış alarm;
+durum 5/7 (hiç göndermeyen ve baştan susan sensörü kaçırdı), 7,3–8,2 s. durum kipi yalnız karşılaştırma kanıtı olarak duruyor.
+B5'te: son_gorulme Delta'ya (akis_iot_a2) MERGE + başlangıçta geri okuma (şu an sürücü belleğinde → yeniden başlatmada kaybolur).
+
+Ortak kural (K-10, Eren 28 Kas):
+  son_gorulme(s) = sensörün şimdiye kadar görülen EN BÜYÜK olay_zamani   (varış saati DEĞİL: sensör susunca eski ölçümleri
+                   ~2 dk geç gelmeye devam ediyor → varışa bakan kural susmayı ~2 dk geç görür; kanit/b4/akis-bosluk-b4.txt)
+  şimdi          = bütün sensörlerdeki en büyük olay_zamani            (duvar saati DEĞİL: Kafka/üretici takılırsa şimdi de durur
+                   → 200 sensöre birden yanlış alarm çıkmaz; boru hattı arızası ↔ sensör arızası ayrılır)
+  susuyor        = şimdi − son_gorulme > --esik-s (4 s; sağlıklı sensörde en uzun boşluk 2,04 s, kanit/b4/esik-benzetim-b4.txt)
+Yöntemler:
+  tablo : (B) foreachBatch — her yığında sensör başına en büyük olay_zamani sürücüdeki son_gorulme tablosuna işlenir,
+          sensorler.csv'deki 200 sensörün HEPSİ yoklanır → hiç veri göndermemiş sensör de yakalanır.
+  durum : (A) applyInPandasWithState + olay saati zaman aşımı (watermark 0 s → watermark = şimdi). Zaman aşımı = son + eşik.
+          Spark durumu checkpoint'te tutar. Yalnız veri gönderen sensör için durum açılır. pandas + pyarrow gerekir.
+Çıktı: her geçiş bir satır — tur 'sustu' (alarm) / 'dondu' (yeniden veri geldi, susma süresiyle). --alarm-kayit CSV'ye t_bitti ile.
+
+Çalıştırma:
+  docker compose exec spark spark-submit is/akis/a2_susan.py --mod ikisi --trigger 2 --esik-s 4
+  Deney: --yok-say sensor-000  → bu sensörün verisi girişte atılır ("hiç göndermeyen sensör" benzetimi)
+"""
+import argparse
+import csv
+import os
+import threading
+import time
+
+from pyspark.sql import SparkSession, functions as F
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--mod", default="tablo", choices=["tablo", "durum", "ikisi"])
+ap.add_argument("--esik-s", type=float, default=4.0, help="K-10: susma eşiği (s)")
+ap.add_argument("--trigger", type=float, default=2.0, help="K-08")
+ap.add_argument("--yok-say", default="", help="virgüllü sensör listesi: girişte atılır (hiç göndermeyen sensör deneyi)")
+ap.add_argument("--alarm-kayit", default=None, help="her geçişin (sustu/dondu) ekleneceği CSV (repo köküne göre)")
+ap.add_argument("--etiket", default="")
+ap.add_argument("--sure", type=int, default=0, help="hazır olduktan sonra kaç s çalışsın (0 = sonsuz)")
+ap.add_argument("--hazir-dosyasi", default=None)
+a = ap.parse_args()
+ESIK_MS = int(a.esik_s * 1000)
+
+spark = (SparkSession.builder.appName(f"a2-{a.mod}").config("spark.sql.session.timeZone", "UTC").getOrCreate())
+spark.sparkContext.setLogLevel("WARN")
+
+SEMA = "olay_zamani STRING, sensor_id STRING"
+liste = [r["sensor_id"] for r in spark.read.option("header", True).csv("s3a://ham/boyut/iot/sensorler.csv")
+         .select("sensor_id").collect()]
+yok = [s for s in a.yok_say.split(",") if s]
+
+olay = (spark.readStream.format("kafka").option("kafka.bootstrap.servers", "kafka:29092")
+        .option("subscribe", "sensorler").option("startingOffsets", "earliest").load()          # K-04
+        .select(F.from_json(F.col("value").cast("string"), SEMA).alias("o"))
+        .select("o.sensor_id", F.to_timestamp("o.olay_zamani").alias("olay_zamani"))
+        .where(F.col("sensor_id").isNotNull() & (F.col("sensor_id") != "") & F.col("olay_zamani").isNotNull()))
+if yok:
+    olay = olay.where(~F.col("sensor_id").isin(yok))
+
+kilit = threading.Lock()
+
+
+def kaydet(yontem, satirlar, t_bitti, yigin_id):
+    """satirlar: (tur, sensor_id, son_ms, simdi_ms) — konsola ve CSV'ye."""
+    if not satirlar:
+        return
+    with kilit:
+        for tur, s, son, simdi in satirlar:
+            if tur == "sustu":
+                ne = f"son ölçüm {time.strftime('%H:%M:%S', time.gmtime(son / 1000))}" if son else "HİÇ veri yok"
+                print(f"🔇 [{yontem}] yığın {yigin_id}: {s} SUSTU · {ne} · şimdi−son {(simdi - son) / 1000 if son else float('nan'):.1f} s"
+                      f" · son ölçümden {t_bitti - son / 1000 if son else float('nan'):.1f} s sonra")
+            else:
+                print(f"🔈 [{yontem}] yığın {yigin_id}: {s} döndü · {(simdi - son) / 1000:.1f} s sessizdi")
+        if a.alarm_kayit:
+            yol = os.path.join("/kit", a.alarm_kayit)
+            yeni = not os.path.exists(yol)
+            with open(yol, "a", newline="", encoding="utf-8") as f:
+                w = csv.writer(f)
+                if yeni:
+                    w.writerow(["etiket", "yontem", "yigin", "t_bitti", "tur", "sensor_id", "son_ms", "simdi_ms", "esik_s"])
+                for tur, s, son, simdi in satirlar:
+                    w.writerow([a.etiket, yontem, yigin_id, round(t_bitti, 3), tur, s, son or "", simdi, a.esik_s])
+
+
+# ── (B) tablo: sürücüde son_gorulme tablosu + sensör listesi yoklaması ─────────────────────────────────────
+son_gorulme, susan, ilk_simdi = {}, {}, [None]     # susan: sensör → susmadan önceki son ölçüm (ms; hiç görülmediyse ilk 'şimdi')
+simdi_t = [0]
+
+
+def tablo_yigin(df, yigin_id):
+    yeni = df.groupBy("sensor_id").agg(F.max("olay_zamani").alias("m")).collect()   # ≤ 200 satır
+    t_bitti = time.time()
+    if not yeni:
+        return
+    for r in yeni:
+        ms = int(r["m"].timestamp() * 1000)
+        if ms > son_gorulme.get(r["sensor_id"], -1):
+            son_gorulme[r["sensor_id"]] = ms
+    simdi = max(simdi_t[0], max(son_gorulme.values()))
+    simdi_t[0] = simdi
+    if ilk_simdi[0] is None:
+        ilk_simdi[0] = simdi
+    gecis = []
+    for s in liste:
+        son = son_gorulme.get(s)
+        sus = (simdi - son > ESIK_MS) if son is not None else (simdi - ilk_simdi[0] > ESIK_MS)
+        if sus and s not in susan:
+            susan[s] = son if son is not None else ilk_simdi[0]
+            gecis.append(("sustu", s, son, simdi))
+        elif not sus and s in susan:
+            gecis.append(("dondu", s, susan.pop(s), son))          # durum yöntemiyle aynı biçim: (eski son, yeni son)
+    kaydet("tablo", gecis, t_bitti, yigin_id)
+
+
+# ── (A) durum: applyInPandasWithState, olay saati zaman aşımı ────────────────────────────────────────────
+def durum_f(anahtar, pdfs, durum):
+    import pandas as pd
+    s = anahtar[0]
+    cik = []
+    if durum.hasTimedOut:
+        son, _ = durum.get
+        wm = durum.getCurrentWatermarkMs()
+        durum.update((son, True))                       # zaman aşımı yeniden kurulmaz; veri gelince kurulur
+        cik.append(("sustu", s, son, wm))
+    else:
+        m = None
+        for p in pdfs:
+            if len(p):
+                v = int(p["olay_zamani"].max().value // 1_000_000)
+                m = v if m is None else max(m, v)
+        if m is not None:
+            son, sus = durum.get if durum.exists else (None, False)
+            yeni_son = m if son is None else max(son, m)
+            if sus and yeni_son > son:
+                cik.append(("dondu", s, son, yeni_son))
+            durum.update((yeni_son, False))
+            wm = durum.getCurrentWatermarkMs()
+            durum.setTimeoutTimestamp(max(yeni_son + ESIK_MS, wm + 1))
+    yield pd.DataFrame(cik, columns=["tur", "sensor_id", "son_ms", "simdi_ms"])
+
+
+def durum_yigin(df, yigin_id):
+    satirlar = df.collect()
+    t_bitti = time.time()
+    kaydet("durum", [(r["tur"], r["sensor_id"], r["son_ms"], r["simdi_ms"]) for r in satirlar], t_bitti, yigin_id)
+
+
+sorgular = []
+etiket = a.etiket or "a2"
+if a.mod in ("tablo", "ikisi"):
+    sorgular.append(olay.writeStream.foreachBatch(tablo_yigin)
+                    .option("checkpointLocation", f"/tmp/chk-a2-tablo-{etiket}-{int(time.time())}")
+                    .trigger(processingTime=f"{a.trigger} seconds").start())
+if a.mod in ("durum", "ikisi"):
+    from pyspark.sql.streaming.state import GroupStateTimeout
+    durumlu = (olay.withWatermark("olay_zamani", "0 seconds")      # watermark = şimdi (en büyük olay_zamani)
+               .groupBy("sensor_id")
+               .applyInPandasWithState(durum_f, "tur STRING, sensor_id STRING, son_ms LONG, simdi_ms LONG",
+                                       "son_ms LONG, susuyor BOOLEAN", "Update", GroupStateTimeout.EventTimeTimeout))
+    sorgular.append(durumlu.writeStream.outputMode("update").foreachBatch(durum_yigin)
+                    .option("checkpointLocation", f"/tmp/chk-a2-durum-{etiket}-{int(time.time())}")
+                    .trigger(processingTime=f"{a.trigger} seconds").start())
+
+if a.hazir_dosyasi:
+    def hazir_bekle():
+        while not all(q.status["message"].startswith("Waiting for") for q in sorgular):
+            time.sleep(0.5)
+        open(os.path.join("/kit", a.hazir_dosyasi), "w").close()
+        print("HAZIR — veri bekleniyor")
+    threading.Thread(target=hazir_bekle, daemon=True).start()
+
+if a.sure:
+    while not (a.hazir_dosyasi and os.path.exists(os.path.join("/kit", a.hazir_dosyasi))):
+        time.sleep(0.5)
+    time.sleep(a.sure)
+    for q in sorgular:
+        q.stop()
+else:
+    spark.streams.awaitAnyTermination()

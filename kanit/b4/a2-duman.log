@@ -1,0 +1,9 @@
+20:13:50 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:13:51 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:13:52 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2322 milliseconds
+20:13:56 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 5481 milliseconds
+HAZIR — veri bekleniyor
+🔇 [tablo] yığın 3: sensor-190 SUSTU · HİÇ veri yok · şimdi−son nan s · son ölçümden nan s sonra
+🔈 [tablo] yığın 32: sensor-190 döndü · 0.0 s sessizdi
+🔇 [tablo] yığın 33: sensor-057 SUSTU · son ölçüm 20:14:59 · şimdi−son 4.1 s · son ölçümden 4.9 s sonra
+🔇 [durum] yığın 34: sensor-057 SUSTU · son ölçüm 20:14:59 · şimdi−son 4.1 s · son ölçümden 7.7 s sonra

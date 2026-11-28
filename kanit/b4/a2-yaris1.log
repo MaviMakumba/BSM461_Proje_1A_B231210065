@@ -1,0 +1,30 @@
+20:16:33 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:16:34 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:16:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2271 milliseconds
+HAZIR — veri bekleniyor
+🔇 [tablo] yığın 3: sensor-001 SUSTU · HİÇ veri yok · şimdi−son nan s · son ölçümden nan s sonra
+🔇 [tablo] yığın 3: sensor-057 SUSTU · son ölçüm 20:14:49 · şimdi−son 113.6 s · son ölçümden 114.7 s sonra
+🔈 [tablo] yığın 102: sensor-057 döndü · 311.9 s sessizdi
+🔇 [tablo] yığın 103: sensor-152 SUSTU · son ölçüm 20:19:59 · şimdi−son 4.1 s · son ölçümden 5.0 s sonra
+🔇 [durum] yığın 104: sensor-152 SUSTU · son ölçüm 20:19:59 · şimdi−son 4.1 s · son ölçümden 7.7 s sonra
+20:24:40 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2754 milliseconds
+🔈 [tablo] yığın 252: sensor-152 döndü · 301.8 s sessizdi
+🔈 [durum] yığın 252: sensor-152 döndü · 301.8 s sessizdi
+🔇 [tablo] yığın 253: sensor-019 SUSTU · son ölçüm 20:24:59 · şimdi−son 4.1 s · son ölçümden 5.2 s sonra
+🔇 [durum] yığın 254: sensor-019 SUSTU · son ölçüm 20:24:59 · şimdi−son 4.1 s · son ölçümden 8.0 s sonra
+🔈 [tablo] yığın 402: sensor-019 döndü · 302.0 s sessizdi
+🔈 [durum] yığın 402: sensor-019 döndü · 302.0 s sessizdi
+🔇 [tablo] yığın 403: sensor-114 SUSTU · son ölçüm 20:29:59 · şimdi−son 4.2 s · son ölçümden 5.2 s sonra
+🔇 [durum] yığın 404: sensor-114 SUSTU · son ölçüm 20:29:59 · şimdi−son 4.2 s · son ölçümden 8.3 s sonra
+20:32:58 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2229 milliseconds
+🔈 [tablo] yığın 552: sensor-114 döndü · 302.4 s sessizdi
+🔈 [durum] yığın 552: sensor-114 döndü · 302.4 s sessizdi
+20:39:08 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2042 milliseconds
+20:39:10 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2272 milliseconds
+🔇 [tablo] yığın 703: sensor-076 SUSTU · son ölçüm 20:39:59 · şimdi−son 4.1 s · son ölçümden 5.2 s sonra
+🔇 [durum] yığın 704: sensor-076 SUSTU · son ölçüm 20:39:59 · şimdi−son 4.1 s · son ölçümden 8.1 s sonra
+20:43:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2073 milliseconds
+🔈 [tablo] yığın 852: sensor-076 döndü · 302.6 s sessizdi
+🔈 [durum] yığın 852: sensor-076 döndü · 302.6 s sessizdi
+🔇 [tablo] yığın 853: sensor-171 SUSTU · son ölçüm 20:44:59 · şimdi−son 4.2 s · son ölçümden 4.9 s sonra
+🔇 [durum] yığın 854: sensor-171 SUSTU · son ölçüm 20:44:59 · şimdi−son 4.2 s · son ölçümden 7.3 s sonra
