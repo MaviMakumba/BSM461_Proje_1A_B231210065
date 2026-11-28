@@ -1,17 +1,17 @@
 # B — İlerleme (Şablon 3 · IoT)
 
-> **Şu an:** B3 — A1 normal dışı sensör · kural bitti, **enjeksiyon deneyi kaldı** · Son güncelleme: 2026-11-25
+> **Şu an:** B5 — Delta'ya gerçek çıktı (2 Ara, C bekliyor) · B0–B4 bitti · Son güncelleme: 2026-11-28 gece
 > Kapsam (Ş3): **Z8** akış hattı (10) · README + docker-compose (Z12'nin parçası) · canlı gösterim ·
 > Z0 akış okları · Z11 ≥1 deney. (Z3 bu şablonda C'de.)
 > Kararlar → [`B-karar-defteri.md`](B-karar-defteri.md) · Ölçümler → `kanit/olcum/B.csv`
 
 | # | Bölüm | Çıktı | Hedef | Durum |
 |---|---|---|---|---|
-| B0 | Hazırlık | `rol-b` dalı, compose güncel, not dosyaları, README taslağı | 25 Kas | ⏳ yalnız README notu (K-02 cevabı) |
+| B0 | Hazırlık | `rol-b` dalı, compose güncel, not dosyaları, README taslağı | 25 Kas | ✅ 28 Kas (README "Kitten farklarımız") |
 | B1 | Kafka keşfi | 20 olay incelemesi; geç + tekrar olay örneği (→ C) | 25 Kas | ✅ 24 Kas (K-04) |
 | B2 | Konu tasarımı | bölüm sayısı hesabı, anahtar, acks/idempotent ölçümü | 27 Kas | ✅ 24 Kas (K-05/06/07) |
 | B3 | A1 — anomali | konsolda çalışan sorgu (5 s uyarı) | 29 Kas | ✅ 28 Kas (K-08, K-09a–e; enjeksiyon 40/40, en çok 3,67 s, 0 yanlış alarm) |
-| B4 | A2 — susan sensör | konsolda çalışan sorgu | 30 Kas | ☐ |
+| B4 | A2 — susan sensör | konsolda çalışan sorgu | 30 Kas | ✅ 28 Kas (K-10; yarış 7/7, 4,6–5,1 s, 0 yanlış alarm) |
 | B5 | Gerçek çıktı | Delta sink `akis_iot_a1/_a2` + checkpoint + tekrar ayıklama | **2 Ara** (C bekliyor) | ☐ |
 | B6 | 🔴 Watermark deneyi | kart oranı ↔ `--gec-orani 0.3`; kaçırılan olay sayısı | 4 Ara | ☐ |
 | B7 | Yeniden başlatma | kayıp / çift sayım sayıları → teslim garantisi | 5 Ara | ☐ |
@@ -19,25 +19,40 @@
 | B9 | Gösterim + README | 60–90 sn ekran kaydı; sıfırdan çalışan README; Z0 okları | 7 Ara | ☐ |
 | B10 | Rapor | bölüm 8 (+3, 11 katkısı), YZ günlüğü, soru bankası | **8 Ara** | ☐ |
 
-## ▶ Sonraki oturum buradan başlar (28 Kas sonu)
-- **28 Kas akşam:** B3 KAPANDI. K-09d ölçüldü (`enj1`: eski kural 13/40 > 5 s, 1 yanlış alarm) → K-09e: 1 dk kayan pencere, ≥15 (`enj2`: 40/40,
-  en çok 3,67 s, 0 yanlış alarm). Çoklu ⚠ hatası düzeltildi. A'nın PR #6'sı alındı (`iot_esik` birebir). `enj2` sırasında bellek baskısıyla arka plan
-  komutu durduruldu (deney bitmişti, veri tam); Spark tek işte ~3 GB tutuyor → B5'te uzun koşularda belleğe dikkat.
-- **Sıradaki:** B4 (A2 susan sensör, K-10): akış verisinden sensör başına gönderim aralığı ve susma süreleri ölçülecek. Sonra B5 (2 Ara).
-0. **28 Kas yapılanlar:** C'nin PR #3–4'ü rol-b'ye alındı. Veri farkı çözüldü → **K-15** (`uretici.py --son-gun 2026-11-23`, sha256 14/14 aynı).
-   **K-16** (A1/A2'ye `bolge`). Eşik stub'ı tekrar ayıklama hatası düzeltildi (etki ölçüldü, anomali sayısı değişmedi). README "Kitten farklarımız".
-   Kanıt `kanit/b5/c-veri-farki.txt`. ✅ Eren onayladı; rol-b → main PR ile alındı. **Ekip mesajı** (aşağıda "28 Kas ekip mesajı") Eren tarafından gönderilecek.
-1. ✅ Duman testi (25 Kas, `--min-sicrama 12`, 40 s, 77.927 olay, 21 yığın, 200 sensör): hata yok, ⚠ 0, en yüksek sıçrama 5.
-   Kanıt `kanit/b3/a1-k09c-duman.log`.
-2. **Enjeksiyon aracı (K-09d):** `is/olcum/b3_ariza_enjeksiyonu.py` yaz.
-   - Girdi: toplu veriden atak saatindeki sapmalar (`b3_ariza_zamani.py` ile bulunan atak saatleri; sapma = değer − bölge×saat medyanı).
-   - Davranış: normal üretici `--hiz 2000` sürerken, belirli bir anda sensor-050…059 için ~10 ölçüm/s, %50'si gerçek sapma büyüklüğüyle
-     Kafka `sensorler` konusuna basılır (anahtar sensor_id, K-06). Atak başlangıç zamanı kaydedilir.
-   - Deney: atağı pencerenin **başında / ortasında / sonunda** başlat (oran seyrelmesi riski, K-09c). Ölç: tespit süresi
-     (atak başı → ⚠), yanlış alarm. Sonuç → `B.csv`, `kanit/b3/enjeksiyon-*.txt`, defter K-09d, sunum §6.4–6.5.
-3. Pencere sonunda tespit > 5 s çıkarsa **K-09e** kararı: kısa pencere (1–2 dk) / kayan pencere / son-X-ölçüm oranı → Eren'e sun.
-4. B3'ü kapat → **B4 (A2 susan sensör)**: sensör başına gönderim aralığını veriden ölç, K-10.
-5. ✅ 25 Kas: B0–B3 main'e alındı (PR #2, merge 67d243d); A ve C için notlar PR açıklamasında. Bundan sonra her bölüm sonunda rol-b → main PR + merge.
+## ▶ Sonraki oturum buradan başlar (28 Kas gece sonu)
+- **28 Kas gece: B4 KAPANDI (K-10).** A2 = her yığında `son_gorulme` tablosu + `sensorler.csv` yoklaması; son görülme ve "şimdi" **olay saatinden**;
+  eşik 4 s. Canlı yarış `yaris1` (30 dk, iki yöntem aynı işte): tablo **7/7, 4,6–5,1 s, 0 yanlış alarm**; Spark durumlu 5/7, 7,3–8,2 s.
+  Kod `is/akis/a2_susan.py` (`--mod tablo` varsayılan). Kanıt `kanit/b4/`, defter K-10 + "B4 bulguları", sunum §7.
+- **B4'te bulunan iki önemli şey:** (1) **(sensor_id, olay_zamani) tekil değil** → K-12 tekrar ayıklama mesaj içeriğinin tamamıyla yapılmalı;
+  (2) akışta susmalar ~5 dk ve 5 dk saat sınırında başlıyor; toplu veride susma yok (A'nın T2 veri kaybı = gürültü tabanı).
+- **Geçici:** Spark konteynerine pandas 2.1.4 + pyarrow 15.0.2 elle kuruldu (yalnız `--mod durum` için). Konteyner yeniden yaratılınca gider; B için gerekmez.
+- **Eren'in onayı bekleyen gerekçe cümleleri:** K-09e ve K-10 (defterde "asistan taslağı" diye işaretli).
+
+### Sıradaki: B5 — gerçek çıktı (**2 Ara**, C bekliyor)
+1. **Hazırlık:** `docker compose up -d` → `git pull` (main). A'nın `s3a://tablolar/iot_esik` Delta'sı var mı kontrol (PR #6'da geldi).
+2. **K-11 çıkış kipi + sink:** `foreachBatch` + Delta **MERGE** (A1 zaten update kipinde).
+   - `s3a://tablolar/akis_iot_a1`: 10 dk rapor penceresi başına satır — `pencere_bas, pencere_bit, anahtar, deger, esik_asildi` + `bolge` (K-16)
+     + `olcum_sayisi, anomali_sayisi`. Anahtar (pencere_bas, anahtar).
+   - `s3a://tablolar/akis_iot_a2`: sensör başına satır + `son_gorulme TIMESTAMP` + `bolge`; susma geçişleri (sustu/döndü). Anahtar = sensör.
+   - A2'nin `son_gorulme` tablosu iş başlarken Delta'dan **geri okunacak** (yoksa yeniden başlatmada kaybolur → B7).
+   - Bölümleme yok (`partitionBy` yok, K-11 notu). Checkpoint `s3a://islenmis/_checkpoint/iot/<is>`.
+3. **K-12 tekrar ayıklama:** `dropDuplicates` + watermark; anahtar = **bütün alanlar** (B4: sensör+zaman tekil değil). Önce/sonra say
+   (beklenen birebir tekrar ~%0,20). Karar için Eren'e alternatif sun (watermark süresi B6'ya bağlı → geçici 2 dk).
+4. **A1 `--esik`** → `s3a://tablolar/iot_esik` (Delta, A'nınki); stub yalnız yedek.
+5. **Bellek:** A1 + A2 aynı uygulamada mı ayrı mı? Spark tek işte ~3 GB, Docker 6,6 GB → ölç ve karar ver.
+6. Doğrulama: DuckDB `delta_scan` ile tabloları oku (düz Parquet okuma yanlış, K-11 notu). C'ye şema + okuma biçimi gönder.
+7. B5 sonu: defter K-11/K-12, sunum §, B.csv, PR rol-b → main + merge.
+
+### Ekibe iletilecek (B4'ten, Eren gönderecek — 28 Kas ekip mesajına eklenebilir)
+- **A:** Toplu veride kurgulanmış susma yok (boşluklar rastgelelikle birebir açıklanıyor, `kanit/b4/toplu-bosluk.txt`) → T2 "veri kaybı" oranı
+  gürültü tabanı; raporda böyle yazılsın.
+- **C:** `akis_iot_a2` B5'te gelecek: sensör başına `son_gorulme` + susma geçişleri. Akışta susmalar ~5 dk sürüyor (pano "ne zamandır susuyor" için).
+  Tekrar ayıklamada (sensor_id, olay_zamani) anahtar olarak kullanılmasın (Z10 kirli veri tablosu için de geçerli): aynı ms'de farklı değerli ölçümler var.
+
+### Geçmiş notlar
+- 28 Kas: B3 kapandı (K-09d/e, `enj2` 40/40, en çok 3,67 s) → PR #7 merge (ba6c9a7). K-15 (`--son-gun 2026-11-23`), K-16 (`bolge`).
+  C'nin PR #3–4'ü, A'nın PR #6'sı alındı. Spark tek işte ~3 GB → uzun koşularda belleğe dikkat.
+- 25 Kas: B0–B3 main'e alındı (PR #2, merge 67d243d). Kural: her bölüm sonunda rol-b → main PR + merge.
 
 ## B0 alt adımları
 - [x] Depo klonlandı, `rol-b` dalı açıldı
