@@ -1,0 +1,15 @@
+# B4 / K-10 — eşik benzetimi · 2337311 ölçüm · 1226 s · yığın 2000 ms · gerçek susma 3: sensor-076 301 s, sensor-019 301 s, sensor-114 301 s
+
+simdi | esik_s | alarm | dogru | yanlis | yanlis(isinma) | kosu_sonu | kacirilan | gecikme_s (her susma: alarm yigini − gercek son olcum)
+olay | 2.5 | 4 | 3 | 0 | 0 | 1 | 0 | sensor-019 4.6, sensor-114 4.7, sensor-076 4.8
+olay | 3.0 | 4 | 3 | 0 | 0 | 1 | 0 | sensor-019 4.6, sensor-114 4.7, sensor-076 4.8
+olay | 4.0 | 4 | 3 | 0 | 0 | 1 | 0 | sensor-019 4.6, sensor-114 4.7, sensor-076 4.8
+olay | 5.0 | 4 | 3 | 0 | 0 | 1 | 0 | sensor-019 6.6, sensor-114 6.7, sensor-076 6.8
+olay | 10.0 | 3 | 3 | 0 | 0 | 0 | 0 | sensor-019 10.6, sensor-114 10.7, sensor-076 10.8
+olay | 30.0 | 3 | 3 | 0 | 0 | 0 | 0 | sensor-019 32.6, sensor-114 30.7, sensor-076 30.8
+duvar | 2.5 | 5 | 3 | 1 | 0 | 1 | 0 | sensor-019 2.6, sensor-114 2.7, sensor-076 2.8
+duvar | 3.0 | 4 | 3 | 0 | 0 | 1 | 0 | sensor-019 4.6, sensor-114 4.7, sensor-076 4.8
+duvar | 4.0 | 4 | 3 | 0 | 0 | 1 | 0 | sensor-019 4.6, sensor-114 4.7, sensor-076 4.8
+duvar | 5.0 | 4 | 3 | 0 | 0 | 1 | 0 | sensor-019 6.6, sensor-114 6.7, sensor-076 6.8
+duvar | 10.0 | 3 | 3 | 0 | 0 | 0 | 0 | sensor-019 10.6, sensor-114 10.7, sensor-076 10.8
+duvar | 30.0 | 3 | 3 | 0 | 0 | 0 | 0 | sensor-019 30.6, sensor-114 30.7, sensor-076 30.8

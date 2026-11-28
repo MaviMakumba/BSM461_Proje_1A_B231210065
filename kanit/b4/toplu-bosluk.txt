@@ -1,0 +1,80 @@
+# B4 / K-10 — toplu veride sensör başına gönderim aralığı ve susma boşlukları
+
+## Kapsam
+listede_sensor | veride_sensor | ayri_olcum | ilk | son
+200 | 200 | 2992725 | 2026-11-10 00:00:00.217000 | 2026-11-23 23:59:59.712000
+
+## Listede olup veride hiç olmayan / veride olup listede olmayan sensör
+tur | n | ornek
+listede var, veride yok | 0 | None
+veride var, listede yok | 0 | None
+
+## Aralık dağılımı — bütün sensörler (s)
+aralik_sayisi | ort | p50 | p90 | p99 | p999 | en_uzun | degisim_katsayisi
+2992525 | 80.83 | 55.54 | 186.10 | 381.59 | 581.97 | 1300.65 | 1.02
+
+## Düzenli mi rastgele mi? (değişim katsayısı ≈ 0 → sabit saat; ≈ 1 → rastgele/Poisson)
+dk_kovasi | sensor
+1.00 | 190
+1.10 | 10
+
+## Sensör başına ortalama aralık dağılımı (s)
+en_kisa | medyan | en_uzun | en_az_olcum | en_cok_olcum
+76.77 | 78.81 | 113.59 | 10647 | 15756
+
+## Sensör başına ortalama aralık — modele ve kurulum yılına göre
+model | sensor | ort_aralik | ort_en_uzun_bosluk | en_uzun_bosluk
+KM-5 | 47 | 80.29 | 814.67 | 1125.65
+SN-10 | 42 | 80.73 | 835.71 | 1209.81
+SN-12 | 37 | 83.28 | 835.98 | 1157.23
+TX-100 | 49 | 81.37 | 836.02 | 1300.65
+TX-200 | 25 | 82.89 | 811.97 | 1033.50
+
+## Kendi ortalamasının k katından uzun boşluk sayısı (bütün sensörler, 14 gün)
+k5 | k10 | k20 | bir_saatten_uzun
+21410 | 154 | 0 | 0
+
+## En uzun 25 boşluk
+sensor_id | model | kurulum_yili | bolge | bosluk_bas | dk | kat
+sensor-078 | TX-100 | 2019 | Ege | 2026-11-20 06:23:01.683000 | 21.70 | 11.80
+sensor-078 | TX-100 | 2019 | Ege | 2026-11-10 03:29:07.358000 | 20.60 | 11.20
+sensor-065 | SN-10 | 2023 | Akdeniz | 2026-11-21 13:46:17.443000 | 20.20 | 10.90
+sensor-141 | SN-10 | 2018 | Ege | 2026-11-10 12:25:37.147000 | 19.40 | 15.00
+sensor-117 | SN-12 | 2023 | Doğu Anadolu | 2026-11-15 05:43:53.749000 | 19.30 | 10.40
+sensor-156 | KM-5 | 2021 | Akdeniz | 2026-11-20 07:32:28.034000 | 18.80 | 10.10
+sensor-026 | SN-12 | 2024 | Doğu Anadolu | 2026-11-14 16:33:11.883000 | 18.40 | 10.00
+sensor-195 | SN-12 | 2024 | Güneydoğu | 2026-11-19 05:36:26.291000 | 18.40 | 9.90
+sensor-078 | TX-100 | 2019 | Ege | 2026-11-15 14:26:02.512000 | 18.30 | 9.90
+sensor-019 | TX-100 | 2023 | Doğu Anadolu | 2026-11-15 06:24:46.868000 | 18.00 | 12.40
+sensor-049 | SN-10 | 2022 | Marmara | 2026-11-14 02:16:19.251000 | 18.00 | 13.60
+sensor-182 | TX-100 | 2020 | Marmara | 2026-11-10 02:51:44.005000 | 18.00 | 9.60
+sensor-189 | SN-12 | 2024 | Marmara | 2026-11-21 22:07:49.970000 | 17.90 | 13.60
+sensor-199 | SN-10 | 2024 | İç Anadolu | 2026-11-19 16:56:17.548000 | 17.80 | 13.60
+sensor-162 | KM-5 | 2024 | Ege | 2026-11-12 23:04:38.222000 | 17.70 | 13.40
+sensor-006 | KM-5 | 2020 | Güneydoğu | 2026-11-22 15:25:05.420000 | 17.60 | 13.40
+sensor-182 | TX-100 | 2020 | Marmara | 2026-11-17 08:32:30.711000 | 17.60 | 9.40
+sensor-165 | SN-12 | 2024 | Karadeniz | 2026-11-21 16:26:58.287000 | 17.50 | 13.30
+sensor-114 | SN-10 | 2020 | Akdeniz | 2026-11-21 13:00:55.100000 | 17.40 | 11.90
+sensor-195 | SN-12 | 2024 | Güneydoğu | 2026-11-12 09:45:41.796000 | 17.30 | 9.30
+sensor-152 | SN-10 | 2024 | Doğu Anadolu | 2026-11-13 18:17:06.849000 | 17.30 | 12.20
+sensor-091 | TX-200 | 2019 | Marmara | 2026-11-10 12:05:00.602000 | 17.20 | 9.30
+sensor-143 | TX-100 | 2020 | İç Anadolu | 2026-11-12 18:40:32.078000 | 17.20 | 9.30
+sensor-052 | TX-200 | 2023 | İç Anadolu | 2026-11-18 03:23:40.039000 | 17.20 | 9.10
+sensor-114 | SN-10 | 2020 | Akdeniz | 2026-11-11 15:20:59.877000 | 17.20 | 11.80
+
+## Boşluğu (>10× kendi ortalaması) olan sensör sayısı ve boşluk süreleri
+sensor | bosluk | en_kisa_dk | medyan_dk | en_uzun_dk
+99 | 154 | 13.01 | 14.40 | 21.68
+
+## Sensörün verisi erken bitiyor / geç başlıyor mu? (ilk/son ölçümün genel uçlardan uzaklığı, saat)
+sensor_id | gec_baslama_saat | erken_bitis_saat
+sensor-119 | 0.00 | 0.20
+sensor-133 | 0.00 | 0.10
+sensor-197 | 0.00 | 0.10
+sensor-101 | 0.10 | 0.00
+sensor-140 | 0.10 | 0.00
+sensor-028 | 0.00 | 0.10
+sensor-180 | 0.10 | 0.00
+sensor-111 | 0.00 | 0.10
+sensor-176 | 0.10 | 0.00
+sensor-124 | 0.10 | 0.00
