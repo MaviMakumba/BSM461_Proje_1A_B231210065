@@ -1,13 +1,13 @@
 # B — İlerleme (Şablon 3 · IoT)
 
-> **Şu an:** B3 — A1 normal dışı sensör · kural bitti, **enjeksiyon deneyi kaldı** · Son güncelleme: 2026-11-25
+> **Şu an:** B4 — A2 susan sensör (K-10) · B0–B3 bitti ve main'de (PR #7, 28 Kas) · Son güncelleme: 2026-11-28
 > Kapsam (Ş3): **Z8** akış hattı (10) · README + docker-compose (Z12'nin parçası) · canlı gösterim ·
 > Z0 akış okları · Z11 ≥1 deney. (Z3 bu şablonda C'de.)
 > Kararlar → [`B-karar-defteri.md`](B-karar-defteri.md) · Ölçümler → `kanit/olcum/B.csv`
 
 | # | Bölüm | Çıktı | Hedef | Durum |
 |---|---|---|---|---|
-| B0 | Hazırlık | `rol-b` dalı, compose güncel, not dosyaları, README taslağı | 25 Kas | ⏳ yalnız README notu (K-02 cevabı) |
+| B0 | Hazırlık | `rol-b` dalı, compose güncel, not dosyaları, README taslağı | 25 Kas | ✅ 28 Kas (README "Kitten farklarımız") |
 | B1 | Kafka keşfi | 20 olay incelemesi; geç + tekrar olay örneği (→ C) | 25 Kas | ✅ 24 Kas (K-04) |
 | B2 | Konu tasarımı | bölüm sayısı hesabı, anahtar, acks/idempotent ölçümü | 27 Kas | ✅ 24 Kas (K-05/06/07) |
 | B3 | A1 — anomali | konsolda çalışan sorgu (5 s uyarı) | 29 Kas | ✅ 28 Kas (K-08, K-09a–e; enjeksiyon 40/40, en çok 3,67 s, 0 yanlış alarm) |
@@ -23,6 +23,7 @@
 - **28 Kas akşam:** B3 KAPANDI. K-09d ölçüldü (`enj1`: eski kural 13/40 > 5 s, 1 yanlış alarm) → K-09e: 1 dk kayan pencere, ≥15 (`enj2`: 40/40,
   en çok 3,67 s, 0 yanlış alarm). Çoklu ⚠ hatası düzeltildi. A'nın PR #6'sı alındı (`iot_esik` birebir). `enj2` sırasında bellek baskısıyla arka plan
   komutu durduruldu (deney bitmişti, veri tam); Spark tek işte ~3 GB tutuyor → B5'te uzun koşularda belleğe dikkat.
+- **B3 main'e alındı:** PR #7 merge (28 Kas, ba6c9a7).
 - **Sıradaki:** B4 (A2 susan sensör, K-10): akış verisinden sensör başına gönderim aralığı ve susma süreleri ölçülecek. Sonra B5 (2 Ara).
 0. **28 Kas yapılanlar:** C'nin PR #3–4'ü rol-b'ye alındı. Veri farkı çözüldü → **K-15** (`uretici.py --son-gun 2026-11-23`, sha256 14/14 aynı).
    **K-16** (A1/A2'ye `bolge`). Eşik stub'ı tekrar ayıklama hatası düzeltildi (etki ölçüldü, anomali sayısı değişmedi). README "Kitten farklarımız".
