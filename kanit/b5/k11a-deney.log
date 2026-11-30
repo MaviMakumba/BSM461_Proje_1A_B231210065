@@ -1,0 +1,12 @@
+silindi: s3://tablolar/_k11a_k11a-yok/ · 0 nesne
+[k11a-yok] A1 hazır (sink=yok) · üretici 600 s başlıyor 11:13:24 UTC
+k11a-yok (yok) | parquet_dosya 0 | parquet_bayt 0 | ort_dosya_bayt 0 | delta_surum 0 | toplam_nesne 0
+[k11a-yok] bitti · toplam 1.167.656 · yığın satırı: 312
+silindi: s3://tablolar/_k11a_k11a-append/ · 0 nesne
+[k11a-append] A1 hazır (sink=append) · üretici 600 s başlıyor 11:24:59 UTC
+k11a-append (append) | parquet_dosya 669 | parquet_bayt 3436532 | ort_dosya_bayt 5136 | delta_surum 83 | toplam_nesne 754
+[k11a-append] bitti · toplam 1.167.860 · yığın satırı: 81
+silindi: s3://tablolar/_k11a_k11a-merge/ · 0 nesne
+[k11a-merge] A1 hazır (sink=merge) · üretici 600 s başlıyor 11:36:22 UTC
+k11a-merge (merge) | parquet_dosya 577 | parquet_bayt 3321205 | ort_dosya_bayt 5755 | delta_surum 71 | toplam_nesne 650
+[k11a-merge] bitti · toplam 1.169.819 · yığın satırı: 70

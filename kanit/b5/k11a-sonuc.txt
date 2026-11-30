@@ -1,0 +1,20 @@
+# K-11a · A1 yazma biçimi ↔ yığın süresi (ilk 15 yığın hariç) · trigger 2 s · üretici --hiz 2000
+
+etiket | sink | sorgu | yigin | girdi_medyan | toplam_ms_medyan | toplam_ms_p95 | toplam_ms_en_cok | yazma_s_medyan | yazma_s_p95 | yazma_s_en_cok | yuzde_2s_asan
+dog1 | merge | a2 | 618 | 3900.0 | 600.0 | 748.0 | 1033 |  |  |  | 0.0
+dog1 | merge | a2_tablo | 26 |  |  |  |  | 1.695 | 2.577 | 3.091 | 0.0
+dog1 | merge | alarm | 618 | 3900.0 | 907.0 | 1434.0 | 2080 |  |  |  | 0.2
+dog1 | merge | alarm_tablo | 28 | 56565.0 | 13441.0 | 17313.0 | 19994 | 11.656 | 15.666 | 18.191 | 100.0
+dog1 | merge | sayim | 27 | 56563.0 | 9441.0 | 18977.0 | 19301 | 7.816 | 17.299 | 17.628 | 100.0
+k11a-append | append | alarm | 25 | 29248.0 | 16020.0 | 19089.0 | 19715 | 13.471 | 16.713 | 17.535 | 100.0
+k11a-append | append | sayim | 26 | 29250.0 | 16154.0 | 19681.0 | 19977 | 14.052 | 17.376 | 18.055 | 100.0
+k11a-merge | merge | alarm | 20 | 33141.0 | 17293.0 | 18174.0 | 18261 | 15.853 | 16.834 | 16.866 | 100.0
+k11a-merge | merge | sayim | 20 | 33145.0 | 17291.0 | 18382.0 | 18444 | 16.162 | 17.07 | 17.169 | 100.0
+k11a-yok | yok | alarm | 297 | 3898.0 | 1235.0 | 1713.0 | 3540 |  |  |  | 2.0
+
+## S3'teki tablo klasörü (deney sonunda)
+k11a-yok (yok) | parquet_dosya 0 | parquet_bayt 0 | ort_dosya_bayt 0 | delta_surum 0 | toplam_nesne 0
+k11a-append (append) | parquet_dosya 669 | parquet_bayt 3436532 | ort_dosya_bayt 5136 | delta_surum 83 | toplam_nesne 754
+k11a-merge (merge) | parquet_dosya 577 | parquet_bayt 3321205 | ort_dosya_bayt 5755 | delta_surum 71 | toplam_nesne 650
+dog1 _dog_a1_dog1/ | parquet_dosya 699 | parquet_bayt 4352977 | ort_dosya_bayt 6227 | delta_surum 86 | toplam_nesne 787
+dog1 _dog_a2_dog1/ | parquet_dosya 61 | parquet_bayt 300428 | ort_dosya_bayt 4925 | delta_surum 42 | toplam_nesne 105

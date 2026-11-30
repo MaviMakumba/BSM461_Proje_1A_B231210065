@@ -7,3 +7,6 @@ spark-warehouse/
 kanit/b3/*-ham.csv
 kanit/b3/.hazir-*
 kanit/b4/*-ham.csv
+kanit/b4/.hazir-*
+kanit/b5/.hazir-*
+kanit/b5/.dur-*

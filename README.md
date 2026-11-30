@@ -279,3 +279,34 @@ Kiti olduğu gibi kullanıyoruz; aşağıdaki değişiklikler dışında. Her bi
 ```bash
 docker compose exec araclar python araclar/uretici.py --grup B231210065 --sablon iot --toplu 3000000 --gun 14 --son-gun 2026-11-23
 ```
+
+## Akış hattımız (B · Z8): Kafka → Spark → Delta
+
+İki akış sorusu, iki ayrı Spark uygulaması. İkisi de **hızlı yol** (uyarı, 2 s'de bir, konsola) ve **kayıt yolu** (Delta tablosu, 30 s'de bir)
+olarak ayrılmıştır. Her 2 s'de tabloya yazmak yığını 1,2 s'den 16–17 s'ye çıkarıp 5 s'lik uyarı şartını bozuyordu (K-11a).
+
+```bash
+# 0) (İsteğe bağlı) temiz başlangıç: Kafka konusunu ve akış checkpoint'lerini sıfırla
+docker compose exec araclar python is/akis/konu_hazirla.py --sil-checkpoint
+
+# 1) A1 — son 10 dk normal dışı sensör (iki ayrı terminal)
+docker compose exec spark spark-submit is/akis/a1_anomali.py
+# 2) A2 — susan (veri göndermeyen) sensör
+docker compose exec spark spark-submit is/akis/a2_susan.py
+# 3) Veri
+docker compose exec araclar python araclar/uretici.py --grup B231210065 --sablon iot --hiz 2000
+```
+
+| Tablo | Satır | Anahtar | Önemli sütunlar |
+|---|---|---|---|
+| `s3a://tablolar/akis_iot_a1` | 10 dk rapor penceresi × sensör | (`pencere_bas`, `anahtar`) | `deger` = 10 dk sıçrama oranı (%) · `olcum_sayisi`, `anomali_sayisi` (10 dk) · `esik_asildi` = 1 dk kuralı en az bir kez tetiklendi · `en_kotu_dk_oran`, `_bas`, `_olcum`, `_anomali` · `bolge` · `guncellendi` |
+| `s3a://tablolar/akis_iot_a2` | sensör başına 1 (200 satır) | `anahtar` | `son_gorulme` · `esik_asildi` = şu an susuyor · `deger` = kaç saniyedir susuyor · `pencere_bit` = "şimdi" (en yeni olay saati) · `bolge` |
+
+- **Okurken `delta_scan` kullanın** (DuckDB: `SELECT * FROM delta_scan('s3://tablolar/akis_iot_a1')`). Tablolar MERGE ile güncellendiği için
+  klasördeki `*.parquet` dosyalarını düz okumak eski sürümleri de getirir (ölçüldü: 200 ↔ 100 satır).
+- Alarm için `esik_asildi`'yi kullanın; `deger` eşik değildir (A1'de eşik 1 dk pencerede: oran > %1 **ve** ≥ 15 sıçrama).
+- Checkpoint'ler `s3a://islenmis/_checkpoint/iot/` altında kalıcıdır: iş yeniden başlarsa kaldığı yerden devam eder. **Kafka konusunu
+  sıfırlarsanız checkpoint'i de sıfırlayın** (`--sil-checkpoint`), yoksa iş artık var olmayan ofsetleri arar.
+- A1 birebir tekrar eden mesajları ayıklar (ham mesajın özeti + olay saati, K-12). A2 başlarken son durumunu `akis_iot_a2`'den geri okur.
+- Deney betikleri (`is/olcum/b*.sh`) gerçek tablolara yazmaz (`--sink yok` ya da `_k11a_*`, `_dog_*` deney tabloları, `--checkpoint gecici`).
+- Bellek: A1 + A2 birlikte Spark kapsayıcısında en çok 4,33 GiB; bütün kit 5,61 / 6,62 GiB (ölçüm `kanit/b5/dog1-bellek.csv`).
