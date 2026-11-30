@@ -1,0 +1,13 @@
+silindi: s3://tablolar/_dog_a1_dog1/ · 0 nesne
+silindi: s3://tablolar/_dog_a2_dog1/ · 0 nesne
+[dog1] A1 + A2 hazır · ilk atak penceresi 12:20 UTC · bitiş 12:36:30 UTC
+→ 10 sensör · 3102 ölçülmüş atak sapması · konumlar 5,300 · 10/s/sensör · 30.0 s
+… atak 0: konum 5 s · pencere 12:20 · 244 s bekleniyor
+✓ atak 0: 3000 anormal ölçüm · 29.3 s
+… atak 1: konum 300 s · pencere 12:30 · 865 s bekleniyor
+✓ atak 1: 3000 anormal ölçüm · 29.9 s
+[dog1] işler kapandı · toplam 2.396.799
+# Kafka'dan okunan: 2407571 mesaj → kanit/b4/akis-dog1-ham.csv
+dog1 _dog_a1_dog1/ | parquet_dosya 699 | parquet_bayt 4352977 | ort_dosya_bayt 6227 | delta_surum 86 | toplam_nesne 787
+dog1 _dog_a2_dog1/ | parquet_dosya 61 | parquet_bayt 300428 | ort_dosya_bayt 4925 | delta_surum 42 | toplam_nesne 105
+[dog1] analiz bitti → kanit/b5/a1-sonuc-dog1.txt, a2-sonuc-dog1.txt, k11a-sonuc.txt, dog1-bellek.csv

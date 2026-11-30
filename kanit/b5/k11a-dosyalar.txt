@@ -1,0 +1,5 @@
+k11a-yok (yok) | parquet_dosya 0 | parquet_bayt 0 | ort_dosya_bayt 0 | delta_surum 0 | toplam_nesne 0
+k11a-append (append) | parquet_dosya 669 | parquet_bayt 3436532 | ort_dosya_bayt 5136 | delta_surum 83 | toplam_nesne 754
+k11a-merge (merge) | parquet_dosya 577 | parquet_bayt 3321205 | ort_dosya_bayt 5755 | delta_surum 71 | toplam_nesne 650
+dog1 _dog_a1_dog1/ | parquet_dosya 699 | parquet_bayt 4352977 | ort_dosya_bayt 6227 | delta_surum 86 | toplam_nesne 787
+dog1 _dog_a2_dog1/ | parquet_dosya 61 | parquet_bayt 300428 | ort_dosya_bayt 4925 | delta_surum 42 | toplam_nesne 105

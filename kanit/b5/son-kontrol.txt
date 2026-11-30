@@ -1,0 +1,23 @@
+# B5 son kontrol · varsayılan ayarlar · DuckDB delta_scan
+
+## akis_iot_a1
+[('pencere_bas', 'TIMESTAMP WITH TIME ZONE', 'YES', None, None, None), ('pencere_bit', 'TIMESTAMP WITH TIME ZONE', 'YES', None, None, None), ('anahtar', 'VARCHAR', 'YES', None, None, None), ('bolge', 'VARCHAR', 'YES', None, None, None), ('deger', 'DOUBLE', 'YES', None, None, None), ('esik_asildi', 'BOOLEAN', 'YES', None, None, None), ('olcum_sayisi', 'BIGINT', 'YES', None, None, None), ('anomali_sayisi', 'BIGINT', 'YES', None, None, None), ('en_kotu_dk_oran', 'DOUBLE', 'YES', None, None, None), ('en_kotu_dk_bas', 'TIMESTAMP WITH TIME ZONE', 'YES', None, None, None), ('en_kotu_dk_olcum', 'BIGINT', 'YES', None, None, None), ('en_kotu_dk_anomali', 'BIGINT', 'YES', None, None, None), ('guncellendi', 'TIMESTAMP WITH TIME ZONE', 'YES', None, None, None)]
+
+## akis_iot_a2
+[('anahtar', 'VARCHAR', 'YES', None, None, None), ('bolge', 'VARCHAR', 'YES', None, None, None), ('son_gorulme', 'TIMESTAMP WITH TIME ZONE', 'YES', None, None, None), ('esik_asildi', 'BOOLEAN', 'YES', None, None, None), ('deger', 'DOUBLE', 'YES', None, None, None), ('pencere_bas', 'TIMESTAMP WITH TIME ZONE', 'YES', None, None, None), ('pencere_bit', 'TIMESTAMP WITH TIME ZONE', 'YES', None, None, None), ('guncellendi', 'TIMESTAMP WITH TIME ZONE', 'YES', None, None, None)]
+┌─────────┬───────┬────────┬────────┬───────┐
+│ pencere │ satir │ olcum  │ alarm  │  bos  │
+│ varchar │ int64 │ int128 │ int128 │ int64 │
+├─────────┼───────┼────────┼────────┼───────┤
+│ 12:40   │   200 │ 350226 │      0 │     0 │
+└─────────┴───────┴────────┴────────┴───────┘
+
+┌───────┬────────┬────────────────────────────┬───────────────────────────────┐
+│ satir │ susan  │           simdi            │           son_yazma           │
+│ int64 │ int128 │  timestamp with time zone  │   timestamp with time zone    │
+├───────┼────────┼────────────────────────────┼───────────────────────────────┤
+│   200 │      1 │ 2026-11-30 12:46:14.055+00 │ 2026-11-30 12:46:54.726772+00 │
+└───────┴────────┴────────────────────────────┴───────────────────────────────┘
+
+checkpoint | parquet_dosya 0 | parquet_bayt 0 | ort_dosya_bayt 0 | delta_surum 0 | toplam_nesne 866
+[son] toplam 350.362

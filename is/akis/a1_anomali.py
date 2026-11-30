@@ -10,7 +10,26 @@
             update kipi, her yığında güncellenir. (K-09e, 28 Kas: 10 dk sabit pencere pencere sonunda 5 s'yi aşıyordu, başında oynaktı.)
             Aynı sensör için ⚠ 10 dk'lık rapor penceresinde bir kez basılır (kayan pencereler üst üste biner).
 Kurallar: K-04 earliest · K-09a eşik (bölge × saat, medyan ± 5 × dss) · bölge mesajdan değil sensorler.csv'den alınır
-(mesajlarda bölge eksik olabiliyor, B1/B3) · sensor_id'siz kayıt atılır. Tekrar ayıklama B5'te (K-12) eklenecek.
+(mesajlarda bölge eksik olabiliyor, B1/B3) · sensor_id'siz kayıt atılır.
+K-12 (Eren, 30 Kas): birebir tekrarlar ham mesajın özetiyle (xxhash64(value) + olay_zamani) ayıklanır, durum watermark (2 dk) kadar.
+(sensor_id, olay_zamani) anahtar OLAMAZ: k11a-merge verisinde 128.146 gerçek ölçümü (%11) atardı. Tekrar çiftleri ardışık ofsette, ≤ 1 ms arayla.
+
+B5 / K-11 — Delta çıktısı (oran kipi): s3a://tablolar/akis_iot_a1, satır = 10 dk rapor penceresi × sensör, anahtar
+(pencere_bas, anahtar). K-11b (Eren, 30 Kas) — satır İKİ şey taşır, iki ayrı sorgudan gelir:
+  alarm sorgusu (1 dk kayan pencere, K-09e) → esik_asildi + en_kotu_dk_* : o 10 dk'nın EN KÖTÜ 1 dk'sı (alarmlı pencere
+                  varsa onlar arasından, yoksa en yüksek oranlı). esik_asildi bir kez doğru olunca doğru kalır.
+  sayım sorgusu (10 dk sabit pencere)   → deger (10 dk'daki sıçrama oranı, %) + olcum_sayisi + anomali_sayisi (10 dk toplamı).
+  Neden ikisi: k11b ölçümünde en kötü dakika tek başına sağlam satırların %24'ünde %1'in üstünü gösterdi (alarm yokken);
+  10 dk toplamı sağlamda en çok %0,56, alarmda en az %5,08 → pano doğru okunur, alarmın nedeni de satırda kalır.
+  İki sorgunun yazması aynı sürücüde bir kilitle sıraya girer (aynı Delta tablosuna eşzamanlı MERGE çakışmasın).
+  K-11a (Eren, 30 Kas) — HIZLI YOL / KAYIT YOLU: uyarı veren `alarm` sorgusu (2 s) tabloya YAZMAZ; tabloya `alarm_tablo` (aynı 1 dk
+  kayan pencere) ve `sayim` sorguları --tablo-trigger (30 s) aralıkla yazar. Ölçüm (k11a): her 2 s yığında Delta'ya yazınca yığın
+  1,2 s'den 16–17 s'ye çıktı (%100'ü 2 s'yi aştı) → uyarı 5 s'yi tutamaz. Pano en çok ~30 s eski; uyarı etkilenmez.
+  --sink merge  : "varsa güncelle, yoksa ekle".
+  --sink append : her yığındaki güncel satırlar eklenir (aynı anahtar için çok satır, eksik sütunlar boş; okuyan birleştirmeli).
+  --sink yok    : yazma yok (B3/B4 hâli; K-11a karşılaştırması için).
+  Checkpoint varsayılan s3a://islenmis/_checkpoint/iot/a1-oran (kalıcı, ORTAK.md §6.2); --checkpoint gecici → /tmp (deneyler).
+  Okuyan taraf Delta'yı delta_scan ile okumalı (düz Parquet okuma eski sürüm dosyalarını da getirir, K-11 notu).
 
 Çalıştırma:
   docker compose exec spark spark-submit is/akis/a1_anomali.py --mod ikisi --trigger 2
@@ -32,7 +51,8 @@ ap.add_argument("--min-sicrama", type=int, default=15, help="K-09c/e: pencerede 
 ap.add_argument("--ham-kayit", default=None, help="oran kipi: her yığında güncellenen bütün pencere satırları (analiz için) CSV")
 ap.add_argument("--uyari-kayit", default=None, help="oran kipi: her YENİ ⚠ uyarısı (t_bitti dahil) CSV — K-09d tespit süresi")
 ap.add_argument("--trigger", type=float, default=2.0, help="mikro-yığın aralığı, saniye (K-08)")
-ap.add_argument("--esik", default="s3a://islenmis/_stub/iot_esik.parquet", help="K-09a eşik tablosu (A'nınki gelince değişecek)")
+ap.add_argument("--esik", default="s3a://tablolar/iot_esik",
+                help="K-09a eşik tablosu: A'nın Delta tablosu (30 Kas: stub ile 504/504 birebir). .parquet ile biterse düz Parquet (stub)")
 ap.add_argument("--k", type=float, default=5.0)
 ap.add_argument("--pencere", default="1 minute", help="oran kipi pencere uzunluğu (K-09e); anlik/pencere deneyleri 10 minutes ile koşmuştu")
 ap.add_argument("--kayma", default="10 seconds", help="oran kipi pencere adımı (K-09e); boş verilirse sabit pencere")
@@ -40,23 +60,34 @@ ap.add_argument("--watermark", default="2 minutes", help="GEÇİCİ: kesin değe
 ap.add_argument("--olcum", default=None, help="gecikme ölçümlerinin ekleneceği CSV (repo köküne göre)")
 ap.add_argument("--etiket", default="")
 ap.add_argument("--sure", type=int, default=0, help="hazır olduktan sonra kaç saniye çalışsın (0 = sonsuz)")
+ap.add_argument("--dur-dosyasi", default=None, help="bu dosya oluşunca iş temiz kapanır (deney betikleri; --sure ile)")
 ap.add_argument("--hazir-dosyasi", default=None, help="iş veri beklemeye başlayınca oluşturulur (deney betiği için)")
+ap.add_argument("--sink", default="merge", choices=["merge", "append", "yok"], help="K-11a: Delta'ya yazma biçimi (oran kipi)")
+ap.add_argument("--tablo", default="s3a://tablolar/akis_iot_a1", help="K-11: A1 Delta tablosu")
+ap.add_argument("--checkpoint", default="s3a://islenmis/_checkpoint/iot/a1-oran",
+                help="kalıcı checkpoint; 'gecici' → /tmp altında her koşuya yeni (B3/B4 deneyleri gibi)")
+ap.add_argument("--ilerleme-kayit", default=None, help="iş bitince her yığının süreleri (Spark recentProgress) bu CSV'ye (K-11a)")
+ap.add_argument("--tekrar", default="parmak", choices=["parmak", "yok"],
+                help="K-12: birebir tekrar ayıklama — ham mesajın xxhash64 özeti + olay_zamani (watermark kadar hatırlanır) | yok")
+ap.add_argument("--tablo-trigger", type=float, default=30.0, help="K-11a: kayıt yolu (tabloya yazan sorgular) kaç saniyede bir")
 a = ap.parse_args()
 
 spark = (SparkSession.builder.appName(f"a1-{a.mod}")
          .config("spark.sql.session.timeZone", "UTC")  # saat = UTC; eşik tablosuyla aynı (K-09a)
+         .config("spark.sql.streaming.numRecentProgressUpdates", "2000")   # K-11a: koşu boyunca bütün yığınların süresi
          .getOrCreate())
 spark.sparkContext.setLogLevel("WARN")
 
 SEMA = "olay_zamani STRING, sensor_id STRING, bolge STRING, sicaklik DOUBLE, nem DOUBLE, titresim DOUBLE"
 sensor = spark.read.option("header", True).csv("s3a://ham/boyut/iot/sensorler.csv").select("sensor_id", "bolge")
-esik = spark.read.parquet(a.esik)
+esik = spark.read.parquet(a.esik) if a.esik.endswith(".parquet") else spark.read.format("delta").load(a.esik)
 
 ham = (spark.readStream.format("kafka").option("kafka.bootstrap.servers", "kafka:29092")
        .option("subscribe", "sensorler").option("startingOffsets", "earliest").load())   # K-04
 
-olay = (ham.select(F.from_json(F.col("value").cast("string"), SEMA).alias("o"), F.col("timestamp").alias("kafka_zamani"))
-        .select("o.olay_zamani", "o.sensor_id", "o.sicaklik", "o.nem", "o.titresim", "kafka_zamani")
+olay = (ham.select(F.from_json(F.col("value").cast("string"), SEMA).alias("o"), F.col("timestamp").alias("kafka_zamani"),
+                  F.xxhash64("value").alias("parmak_izi"))       # K-12: ham mesajın 8 baytlık özeti (bütün alanlar)
+        .select("o.olay_zamani", "o.sensor_id", "o.sicaklik", "o.nem", "o.titresim", "kafka_zamani", "parmak_izi")
         .where(F.col("sensor_id").isNotNull())
         .withColumn("olay_zamani", F.to_timestamp("olay_zamani"))
         .join(F.broadcast(sensor), "sensor_id")                       # bölge boyut tablosundan
@@ -123,27 +154,113 @@ def asti(olcu):
     return F.coalesce(F.abs(F.col(olcu) - F.col(f"{olcu}_m")) > a.k * F.col(f"{olcu}_d"), F.lit(False))
 
 
-oran = (olay.join(F.broadcast(esik_genis), ["bolge", "saat"])
-        # üç ölçüsü de boş mesaj karşılaştırılamaz → paydaya girmesin (oranı yapay düşürmesin); kirli kayıt (Z10)
-        .where(F.col("sicaklik").isNotNull() | F.col("nem").isNotNull() | F.col("titresim").isNotNull())
-        .withColumn("anomali", asti("sicaklik") | asti("nem") | asti("titresim"))
-        .withWatermark("olay_zamani", a.watermark)
-        .groupBy(F.window("olay_zamani", a.pencere, a.kayma) if a.kayma else F.window("olay_zamani", a.pencere), "sensor_id")
+isaretli = (olay.join(F.broadcast(esik_genis), ["bolge", "saat"])
+            # üç ölçüsü de boş mesaj karşılaştırılamaz → paydaya girmesin (oranı yapay düşürmesin); kirli kayıt (Z10)
+            .where(F.col("sicaklik").isNotNull() | F.col("nem").isNotNull() | F.col("titresim").isNotNull())
+            .withColumn("anomali", asti("sicaklik") | asti("nem") | asti("titresim"))
+            .withWatermark("olay_zamani", a.watermark))
+if a.tekrar == "parmak":             # K-12 (Eren, 30 Kas): birebir tekrar = aynı ham mesaj. Durum watermark kadar tutulur, sonra silinir.
+    isaretli = isaretli.dropDuplicates(["parmak_izi", "olay_zamani"])
+oran = (isaretli
+        .groupBy(F.window("olay_zamani", a.pencere, a.kayma) if a.kayma else F.window("olay_zamani", a.pencere), "sensor_id", "bolge")
         .agg(F.count("*").alias("olcum_sayisi"), F.sum(F.col("anomali").cast("int")).alias("anomali_sayisi"),
              F.max("kafka_zamani").alias("son_kafka"))
         .select(F.col("window.start").alias("pencere_bas"), F.col("window.end").alias("pencere_bit"),
-                F.col("sensor_id").alias("anahtar"),
+                F.col("sensor_id").alias("anahtar"), "bolge",
                 F.round(100 * F.col("anomali_sayisi") / F.col("olcum_sayisi"), 3).alias("deger"),          # oran, %
                 ((100 * F.col("anomali_sayisi") / F.col("olcum_sayisi") > a.oran_esik)
                  & (F.col("anomali_sayisi") >= a.min_sicrama)).alias("esik_asildi"),             # K-09c
                 "olcum_sayisi", "anomali_sayisi", "son_kafka"))
 isaretli_once = set()
 
+# ── K-11: Delta çıktısı ──────────────────────────────────────────────────────────────────────────────────────
+A1_SUTUN = [("pencere_bas", "TIMESTAMP"), ("pencere_bit", "TIMESTAMP"), ("anahtar", "STRING"), ("bolge", "STRING"),
+            ("deger", "DOUBLE"), ("esik_asildi", "BOOLEAN"), ("olcum_sayisi", "BIGINT"), ("anomali_sayisi", "BIGINT"),
+            ("en_kotu_dk_oran", "DOUBLE"), ("en_kotu_dk_bas", "TIMESTAMP"), ("en_kotu_dk_olcum", "BIGINT"),
+            ("en_kotu_dk_anomali", "BIGINT"), ("guncellendi", "TIMESTAMP")]
+if a.mod == "oran" and a.sink != "yok":
+    # mode("ignore"): _delta_log varsa dokunmaz, yoksa boş tablo kurar. (CREATE TABLE IF NOT EXISTS delta.`yol` boş klasörü
+    # "var" sayıp tablo kurmuyordu — 30 Kas duman testi.)
+    (spark.createDataFrame([], ", ".join(f"{c} {t}" for c, t in A1_SUTUN))
+     .write.format("delta").mode("ignore").save(a.tablo))
+yazma_kilidi = threading.Lock()      # iki sorgu aynı tabloya yazıyor → commit'ler sıraya girsin (eşzamanlı MERGE çakışması olmasın)
+yazma_suresi = {}                    # (sorgu, yığın) → Delta yazma süresi (s), K-11a; kilit beklemesi dahil
+RAPOR_SONU = F.col("rapor_bas") + F.expr("INTERVAL 10 MINUTES")
+
+
+def a1_alarm_satirlari(df):
+    """Güncellenen 1 dk pencereleri → (10 dk rapor penceresi, sensör) başına en kötü dakika + esik_asildi."""
+    rapor = F.expr("timestamp_seconds(floor((unix_timestamp(pencere_bit) - 1) / 600) * 600)")
+    return (df.withColumn("rapor_bas", rapor)
+            .groupBy("rapor_bas", "anahtar", "bolge")
+            .agg(F.max(F.struct("esik_asildi", "deger", "anomali_sayisi", "olcum_sayisi", "pencere_bas")).alias("en"))
+            .select(F.col("rapor_bas").alias("pencere_bas"), RAPOR_SONU.alias("pencere_bit"), "anahtar", "bolge",
+                    F.col("en.esik_asildi").alias("esik_asildi"), F.col("en.deger").alias("en_kotu_dk_oran"),
+                    F.col("en.pencere_bas").alias("en_kotu_dk_bas"), F.col("en.olcum_sayisi").alias("en_kotu_dk_olcum"),
+                    F.col("en.anomali_sayisi").alias("en_kotu_dk_anomali"), F.current_timestamp().alias("guncellendi")))
+
+
+def tam_satir(df):                   # append için: eksik sütunlar boş
+    return df.select([F.col(c) if c in df.columns else F.lit(None).cast(t).alias(c) for c, t in A1_SUTUN])
+
+
+def a1_yaz(sorgu, kaynak, yigin_id, merge_sql):
+    t0 = time.time()
+    with yazma_kilidi:
+        if a.sink == "append":
+            (tam_satir(kaynak).write.format("delta").mode("append")
+             .option("txnAppId", f"a1-{sorgu}").option("txnVersion", yigin_id)   # aynı yığın yeniden gelirse ikinci kez eklenmez (B7)
+             .save(a.tablo))
+        else:
+            gorunum = f"a1_{sorgu}_kaynak"
+            kaynak.createOrReplaceTempView(gorunum)
+            kaynak.sparkSession.sql(merge_sql.format(tablo=a.tablo, gorunum=gorunum))
+    yazma_suresi[(sorgu, yigin_id)] = round(time.time() - t0, 3)
+
+
+ALARM_MERGE = """
+MERGE INTO delta.`{tablo}` t USING {gorunum} s
+ON t.pencere_bas = s.pencere_bas AND t.anahtar = s.anahtar
+WHEN MATCHED AND (t.en_kotu_dk_oran IS NULL OR (s.esik_asildi AND NOT t.esik_asildi)
+                  OR (s.esik_asildi = t.esik_asildi AND s.en_kotu_dk_oran >= t.en_kotu_dk_oran)) THEN UPDATE SET
+  esik_asildi = s.esik_asildi, en_kotu_dk_oran = s.en_kotu_dk_oran, en_kotu_dk_bas = s.en_kotu_dk_bas,
+  en_kotu_dk_olcum = s.en_kotu_dk_olcum, en_kotu_dk_anomali = s.en_kotu_dk_anomali, guncellendi = s.guncellendi
+WHEN NOT MATCHED THEN INSERT (pencere_bas, pencere_bit, anahtar, bolge, esik_asildi, en_kotu_dk_oran, en_kotu_dk_bas,
+  en_kotu_dk_olcum, en_kotu_dk_anomali, guncellendi)
+  VALUES (s.pencere_bas, s.pencere_bit, s.anahtar, s.bolge, s.esik_asildi, s.en_kotu_dk_oran, s.en_kotu_dk_bas,
+  s.en_kotu_dk_olcum, s.en_kotu_dk_anomali, s.guncellendi)"""
+
+SAYIM_MERGE = """
+MERGE INTO delta.`{tablo}` t USING {gorunum} s
+ON t.pencere_bas = s.pencere_bas AND t.anahtar = s.anahtar
+WHEN MATCHED THEN UPDATE SET deger = s.deger, olcum_sayisi = s.olcum_sayisi, anomali_sayisi = s.anomali_sayisi,
+  guncellendi = s.guncellendi
+WHEN NOT MATCHED THEN INSERT (pencere_bas, pencere_bit, anahtar, bolge, deger, esik_asildi, olcum_sayisi, anomali_sayisi, guncellendi)
+  VALUES (s.pencere_bas, s.pencere_bit, s.anahtar, s.bolge, s.deger, false, s.olcum_sayisi, s.anomali_sayisi, s.guncellendi)"""
+
+# Sayım sorgusu: 10 dk SABİT pencere (rapor penceresiyle aynı sınırlar) → 10 dk toplamı. update kipi her yığında pencerenin
+# o ana kadarki TAM sayısını verir → MERGE "değiştir" (toplama değil) → aynı yığın yeniden işlense de sonuç aynı.
+sayim = (isaretli.groupBy(F.window("olay_zamani", "10 minutes"), "sensor_id", "bolge")
+         .agg(F.count("*").alias("olcum_sayisi"), F.sum(F.col("anomali").cast("int")).cast("long").alias("anomali_sayisi"))
+         .select(F.col("window.start").alias("pencere_bas"), F.col("window.end").alias("pencere_bit"),
+                 F.col("sensor_id").alias("anahtar"), "bolge",
+                 F.round(100 * F.col("anomali_sayisi") / F.col("olcum_sayisi"), 3).alias("deger"),
+                 "olcum_sayisi", "anomali_sayisi", F.current_timestamp().alias("guncellendi")))
+
+
+def sayim_yigin(df, yigin_id):
+    df = df.persist()
+    df.count()                       # yığının hesabı kilitten ÖNCE biter → kilit yalnız Delta commit'i kadar tutulur
+    a1_yaz("sayim", df, yigin_id, SAYIM_MERGE)
+    df.unpersist()
+
 
 def oran_yigin(df, yigin_id):
+    df = df.persist()
     satirlar = df.collect()          # güncellenen pencere satırları (≈ etkin sensör sayısı kadar, küçük)
     t_bitti = time.time()
     if not satirlar:
+        df.unpersist()
         return
     if a.ham_kayit:                  # analiz için ham kayıt: her yığında her güncellenen satır
         yol = os.path.join("/kit", a.ham_kayit)
@@ -182,14 +299,30 @@ def oran_yigin(df, yigin_id):
         en_yeni = max(k[0] for k in isaretli_once)
         for k in [k for k in isaretli_once if k[0] < en_yeni - 1800]:
             isaretli_once.discard(k)
+    df.unpersist()                   # K-11a: hızlı yol tabloya YAZMAZ (her yığında yazma yığını 2 s'den 16 s'ye çıkarıyordu)
+
+
+def alarm_tablo_yigin(df, yigin_id):  # kayıt yolu: aynı 1 dk kayan pencere, seyrek trigger, yalnız tabloya
+    df = df.persist()
+    df.count()                       # hesap kilitten önce
+    a1_yaz("alarm_tablo", a1_alarm_satirlari(df), yigin_id, ALARM_MERGE)
+    df.unpersist()
 
 
 sorgular = []
 etiket = a.etiket or f"t{a.trigger}"
 if a.mod == "oran":
-    sorgular.append(oran.writeStream.outputMode("update").foreachBatch(oran_yigin)
-                    .option("checkpointLocation", f"/tmp/chk-a1-oran-{etiket}-{int(time.time())}")
+    chk = f"/tmp/chk-a1-oran-{etiket}-{int(time.time())}" if a.checkpoint == "gecici" else a.checkpoint
+    sorgular.append(oran.writeStream.queryName("alarm").outputMode("update").foreachBatch(oran_yigin)
+                    .option("checkpointLocation", chk)
                     .trigger(processingTime=f"{a.trigger} seconds").start())
+    if a.sink != "yok":              # K-11a kayıt yolu: iki sorgu yalnız tabloya yazar, --tablo-trigger (30 s); ayrı checkpoint'ler
+        for ad, df_, f in (("alarm_tablo", oran, alarm_tablo_yigin), ("sayim", sayim, sayim_yigin)):
+            chk_s = (f"/tmp/chk-a1-{ad}-{etiket}-{int(time.time())}" if a.checkpoint == "gecici"
+                     else a.checkpoint + "-" + ad.replace("_", "-"))
+            sorgular.append(df_.writeStream.queryName(ad).outputMode("update").foreachBatch(f)
+                            .option("checkpointLocation", chk_s)
+                            .trigger(processingTime=f"{a.tablo_trigger} seconds").start())
 if a.mod in ("anlik", "ikisi"):
     sorgular.append(uzun.where("anomali").writeStream.foreachBatch(anlik_yigin)
                     .option("checkpointLocation", f"/tmp/chk-a1-anlik-{etiket}-{int(time.time())}")
@@ -219,8 +352,27 @@ if a.hazir_dosyasi:
 if a.sure:
     while not (a.hazir_dosyasi and os.path.exists(os.path.join("/kit", a.hazir_dosyasi))):
         time.sleep(0.5)
-    time.sleep(a.sure)
+    bitis = time.time() + a.sure     # --sure dolunca YA DA --dur-dosyasi oluşunca temiz kapanış (ölçümler ve son tablo yazılır)
+    while time.time() < bitis and not (a.dur_dosyasi and os.path.exists(os.path.join("/kit", a.dur_dosyasi))):
+        time.sleep(0.5)
     for q in sorgular:
         q.stop()
 else:
-    spark.streams.awaitAnyTermination()
+    try:
+        spark.streams.awaitAnyTermination()
+    except KeyboardInterrupt:
+        pass
+
+if a.ilerleme_kayit:                 # K-11a: her yığının süreleri (ms) — yazma biçimlerinin yığın süresine etkisi
+    yol = os.path.join("/kit", a.ilerleme_kayit)
+    yeni = not os.path.exists(yol)
+    with open(yol, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if yeni:
+            w.writerow(["etiket", "sink", "sorgu", "yigin", "girdi_satir", "toplam_ms", "addBatch_ms", "yazma_s"])
+        for q in sorgular:
+            for p in q.recentProgress:
+                if p["numInputRows"]:
+                    d = p["durationMs"]
+                    w.writerow([a.etiket, a.sink, q.name, p["batchId"], p["numInputRows"], d.get("triggerExecution"),
+                                d.get("addBatch"), yazma_suresi.get((q.name, p["batchId"]), "")])

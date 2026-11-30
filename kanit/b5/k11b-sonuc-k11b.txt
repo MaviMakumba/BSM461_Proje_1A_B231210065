@@ -1,0 +1,47 @@
+# K-11b · etiket k11b · aynı Kafka verisi · rapor penceresi 10 dk × sensör (verisi medyan pencerenin yarısından az olan uç pencereler hariç)
+
+## Rapor pencereleri
+rapor | doluluk | satir | alarmli_satir
+10:20 | 1.310 | 200 | 0
+10:30 | 1.320 | 200 | 10
+10:40 | 1.000 | 200 | 10
+
+## Alarm satırları: iki tanımda deger (%) ve sayılar
+rapor | doluluk | sensor_id | deger_a_enkotu_dk | anomali_a | olcum_a | deger_b_10dk | anomali_b | olcum_b
+10:30 | 1.320 | sensor-050 | 34.800 | 301 | 865 | 5.140 | 314 | 6106
+10:30 | 1.320 | sensor-051 | 33.670 | 302 | 897 | 5.200 | 316 | 6074
+10:30 | 1.320 | sensor-052 | 42.920 | 300 | 699 | 7.160 | 312 | 4355
+10:30 | 1.320 | sensor-053 | 34.550 | 304 | 880 | 5.100 | 313 | 6132
+10:30 | 1.320 | sensor-054 | 34.640 | 301 | 869 | 5.080 | 313 | 6166
+10:30 | 1.320 | sensor-055 | 34.670 | 302 | 871 | 5.200 | 320 | 6153
+10:30 | 1.320 | sensor-056 | 36.950 | 303 | 820 | 5.370 | 323 | 6018
+10:30 | 1.320 | sensor-057 | 34.320 | 302 | 880 | 5.170 | 313 | 6058
+10:30 | 1.320 | sensor-058 | 34.250 | 300 | 876 | 5.170 | 317 | 6128
+10:30 | 1.320 | sensor-059 | 35.080 | 302 | 861 | 5.260 | 318 | 6045
+10:40 | 1.000 | sensor-050 | 36.190 | 300 | 829 | 6.640 | 315 | 4744
+10:40 | 1.000 | sensor-051 | 36.500 | 300 | 822 | 6.780 | 311 | 4588
+10:40 | 1.000 | sensor-052 | 43.450 | 302 | 695 | 8.980 | 311 | 3464
+10:40 | 1.000 | sensor-053 | 34.560 | 301 | 871 | 6.710 | 310 | 4623
+10:40 | 1.000 | sensor-054 | 33.820 | 300 | 887 | 6.450 | 307 | 4760
+10:40 | 1.000 | sensor-055 | 34.750 | 302 | 869 | 6.800 | 314 | 4616
+10:40 | 1.000 | sensor-056 | 33.590 | 301 | 896 | 6.740 | 317 | 4705
+10:40 | 1.000 | sensor-057 | 35.080 | 301 | 858 | 6.520 | 310 | 4751
+10:40 | 1.000 | sensor-058 | 35.170 | 300 | 853 | 6.730 | 308 | 4575
+10:40 | 1.000 | sensor-059 | 35.800 | 300 | 838 | 6.880 | 315 | 4576
+
+## Tutarsız satır: alarm VAR ama satırdaki sayı A1 kuralını (oran > %1 VE ≥ 15 sıçrama) geçmiyor
+alarmli | tutarsiz_a | tutarsiz_b
+20 | 0 | 0
+
+## Sağlam satırlar (alarm yok): deger (%) dağılımı
+satir | a_medyan | a_p99 | a_en_cok | b_medyan | b_p99 | b_en_cok
+580 | 0.824 | 1.684 | 4.082 | 0.293 | 0.475 | 0.555
+
+## Ters tutarsızlık: alarm YOK ama satırdaki oran %1'in üstünde (okuyan 'oran eşiği geçmiş, neden alarm yok?' der; kural oran > %1 VE ≥ 15 sıçrama)
+saglam_satir | oran_1_ustu_a | bu_satirlarda_en_cok_sicrama_a | oran_1_ustu_b
+580 | 138 | 10 | 0
+
+## Ayrım: alarm satırının EN KÜÇÜK değeri ÷ sağlam satırın EN BÜYÜK değeri (büyük = panoda kolay ayrılır)
+alarm_en_kucuk_a | saglam_en_buyuk_a | ayrim_a | alarm_en_kucuk_b | saglam_en_buyuk_b | ayrim_b
+33.590 | 4.080 | 8.200 | 5.080 | 0.550 | 9.200
+
