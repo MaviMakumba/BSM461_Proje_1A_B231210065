@@ -1,0 +1,32 @@
+# K-09d enjeksiyon sonucu · etiketler dog1 · A1 oran kuralı (etiketin kuralı için karar defterine bak: enj1 = 10 dk sabit/≥12, enj2 = 1 dk kayan/≥15; trigger 2 s)
+
+## Konuma göre tespit süresi (s) — konum = atağın 10 dk'lık pencere içinde başladığı saniye
+konum_s | tespit_edilen | en_az | medyan | en_cok | 5 s içinde
+5 | 10/10 | 3.56 | 3.56 | 3.56 | 10/10
+300 | 10/10 | 3.39 | 3.39 | 3.39 | 10/10
+TÜMÜ | 20/20 | 3.39 | 3.475 | 3.56 | 20/20
+
+## Yanlış alarm: saldırılmayan sensörde ⚠ = 0 · saldırılan sensörde atak dışı ⚠ = 0
+
+## Sensör başına
+etiket | konum_s | sensor | tespit_s | uyari_penceresi_bas | ilk ⚠ anında anomali/ölçüm
+dog1 | 5 | sensor-050 | 3.56 | 12:20:00 | 31/106
+dog1 | 5 | sensor-051 | 3.56 | 12:20:00 | 31/109
+dog1 | 5 | sensor-052 | 3.56 | 12:20:00 | 31/84
+dog1 | 5 | sensor-053 | 3.56 | 12:20:00 | 31/89
+dog1 | 5 | sensor-054 | 3.56 | 12:20:00 | 31/94
+dog1 | 5 | sensor-055 | 3.56 | 12:20:00 | 31/112
+dog1 | 5 | sensor-056 | 3.56 | 12:20:00 | 31/88
+dog1 | 5 | sensor-057 | 3.56 | 12:20:00 | 31/99
+dog1 | 5 | sensor-058 | 3.56 | 12:20:00 | 31/96
+dog1 | 5 | sensor-059 | 3.56 | 12:20:00 | 31/98
+dog1 | 300 | sensor-050 | 3.39 | 12:35:00 | 20/35
+dog1 | 300 | sensor-051 | 3.39 | 12:35:00 | 20/37
+dog1 | 300 | sensor-052 | 3.39 | 12:35:00 | 20/41
+dog1 | 300 | sensor-053 | 3.39 | 12:35:00 | 20/35
+dog1 | 300 | sensor-054 | 3.39 | 12:35:00 | 20/39
+dog1 | 300 | sensor-055 | 3.39 | 12:35:00 | 20/34
+dog1 | 300 | sensor-056 | 3.39 | 12:35:00 | 20/35
+dog1 | 300 | sensor-057 | 3.39 | 12:35:00 | 20/41
+dog1 | 300 | sensor-058 | 3.39 | 12:35:00 | 20/34
+dog1 | 300 | sensor-059 | 3.39 | 12:35:00 | 20/43

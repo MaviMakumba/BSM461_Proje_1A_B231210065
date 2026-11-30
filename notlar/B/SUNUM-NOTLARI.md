@@ -347,13 +347,15 @@ gelenlere bakmak yetmez, **listeyle** karşılaştırmak gerekir. Zorluk: geç k
 - **Neden iki susmayı kaçırdı?** Spark yalnız **sesini duyduğu** sensör için hafıza açıyor. Hiç ses vermeyeni asla fark etmiyor. Listeyle yoklama yapan ise görüyor.
 - **Pencerede sayım** (dakikada 0 ölçüm = sustu) hiç olmadı: Spark gelmeyen sensör için "0" satırı üretmez; ayrıca watermark yüzünden ≥2 dk gecikir.
 
-**Kendi cümlem (taslak):** "Susan sensörü, son ölçümünün olay saatini bütün sensörlerin en yeni olay saatiyle karşılaştırarak buluyorum. İki yöntemi
+**Kendi cümlem:** "Susan sensörü, son ölçümünün olay saatini bütün sensörlerin en yeni olay saatiyle karşılaştırarak buluyorum. İki yöntemi
 aynı canlı veride yarıştırdım: listeyle yoklama yapan yöntem yedi susmanın yedisini en çok 5,1 saniyede, yanlış alarmsız yakaladı; Spark'ın durumlu
 zaman aşımı üç saniye geç kaldı ve hiç veri göndermeyen sensörü göremedi."
 
 ### 7.5 Soru-cevap
 - *S: 5 s sınırını tutturuyor musunuz?* → Medyan 5,0, en çok 5,1 s — sınırda. Bir sensörün sustuğunu normal sessizlik (~2 s) geçmeden bilemezsiniz;
   alarm ondan sonra en geç bir yığında (2 s) çıkıyor.
+  **⚠ 30 Kas güncellemesi:** B5 doğrulamasında (`dog1`) bir susma **6,3 s**'de yakalandı → toplam 10 susmada 4,5–6,3 s; tasarımın tavanı ~7 s
+  (yığın sınırı). Bu cevabı artık "medyan ~5, en kötü 6,3; nedenini ayrıştırdık, K-10b'de kısa yığınla ölçtük" diye ver (bkz. §16.4).
 - *S: Ağ kopması ile susmayı nasıl ayırıyorsunuz?* → Susmada olay saatindeki boşluk sonradan hiç dolmadı (7/7). Ağ kopmasında geç veri gelince
   boşluk dolar ve alarm "döndü" satırıyla kapanır. Bunu Kafka'yı durdurarak sınayacağım (B8).
 - *S: İş yeniden başlarsa son görülme tablosu ne olur?* → Şu an sürücü belleğinde; B5'te Delta'ya yazılıp başlangıçta geri okunacak, B7'de sınanacak.
@@ -427,3 +429,78 @@ fark bizim tabloda kesin ortaya çıkar → C'nin panosu `delta_scan` kullanmal�
 **Hoca sorarsa:** *"Panonuz neden eski uyarı göstermiyor?"* → Delta'yı defteriyle birlikte okuyoruz; düz Parquet okumanın neden yanlış
 olduğunu ölçtük (200 ↔ 100).
 - **C (servis/pano/kalite):** [eklenecek]
+
+## 16. Akış sonuçları tabloya nasıl yazılıyor? (B5 — K-11b, K-11c)
+
+### 16.1 A1 tablosunda bir satır ne anlatıyor? (K-11b)
+**Basit anlatım:** Spark her sensöre 10 saniyede bir, "son 1 dakika" penceresinden bakıyor. Bu, günde 1,7 milyon küçük pencere demek;
+panoya bunların hepsi yazılmaz. Panoda her sensör için **10 dakikada bir satır** var. Satırda iki sayı duruyor:
+- **10 dakikanın toplamı** (`deger`): "Bu 10 dakikada sensörün ölçümlerinin yüzde kaçı sıçramaydı?"
+- **En kötü dakika** (`en_kotu_dk_oran`): "Alarmı tetikleyen dakikada oran neydi?"
+
+**Örnek (gerçek satır):** sensor-050, 10:30–10:40 → 10 dakikada 6.106 ölçümün 314'ü sıçrama (%5,14); en kötü dakikada 865 ölçümün 301'i (%34,8). Alarm: var.
+
+**Neden ikisi birden? (ölçtüm, `k11b`, 600 satır):**
+- Yalnız en kötü dakikayı yazsaydım, **sağlam sensörlerin satırlarının %24'ü %1'in üstünde** görünecekti (en çok %4,08) ama alarm yok. Panoya bakan
+  biri "%4 yazıyor, neden alarm yok?" derdi. Nedeni: kural "oran > %1 **ve** en az 15 sıçrama"; sağlam sensör bir dakikada en çok 10 sıçrama yapıyor.
+- 10 dakikalık toplamda sağlam sensörler en çok **%0,56**, alarmlı satırlar en az **%5,08** → arada büyük boşluk, pano kendiliğinden doğru okunuyor.
+- En kötü dakika da kalıyor, çünkü alarmın **neden** çıktığını o gösteriyor.
+
+**Teknik ayrıntı:** A1'de iki sorgu var: `alarm` (1 dk kayan pencere) ve `sayim` (10 dk sabit pencere). Kayan pencereler üst üste bindiği için
+10 dakikalık toplam onlardan toplanamıyor; bu yüzden ayrı sorgu. İkisi aynı Delta tablosuna MERGE ile yazıyor; Delta'da aynı anda iki MERGE
+çakışacağı için yazmalar bir kilitle sıraya giriyor. Tablodaki değerleri çevrimdışı hesapla karşılaştırdım: birebir aynı.
+
+**Hoca sorarsa:**
+- *"Satırda %5 yazıyor, eşiğiniz %1 değil miydi, neden alarm bu kadar geç değil?"* → Eşik 1 dakikalık pencerede. %5'lik 10 dakika, içinde
+  %34'lük bir dakika olduğunu gösteriyor; o dakika da satırda yazıyor.
+- *"Neden yalnız alarmları yazmadınız?"* → O zaman pano "bu sensör sağlam" ile "bu sensörden veri gelmedi"yi ayıramazdı.
+
+### 16.2 A2 tablosu ve işin hafızası (K-11c)
+**Basit anlatım:** A2 tablosu 200 satırlık bir **yoklama listesi**: her sensörün son görüldüğü an, şu an susuyor mu, kaç saniyedir susuyor.
+Bu liste aynı zamanda işin **hafızası**: iş kapanıp açılınca kimin ne zamandır sustuğunu bu listeden hatırlıyor.
+
+**Benzetme:** Nöbetçi öğretmen yoklamayı kafasında tutarsa nöbet değişiminde unutulur; deftere yazarsa yeni gelen defterden devam eder.
+
+**Ölçülen:** İşi iki kez arka arkaya çalıştırdım. İkinci açılışta "200 sensörün son görülmesi, 1 susan geri okundu" yazdı; aynı susma için
+**ikinci alarm çıkmadı**.
+
+**Neden geçmiş kaydı (her susma ayrı satır) değil?** Soru "şu an susan sensör". Geçmiş kaydı "şu an"ı dolaylı verir ve hafıza için ayrı
+bir tablo daha gerektirirdi. Gerekirse bu tablonun üstüne eklenebilir.
+
+**Hoca sorarsa:** *"İş çökerse susan sensörü unutur mu?"* → Hayır, hafıza Delta'da; denedik (200/200, tekrar alarm yok). Çökme deneyi B7'de.
+
+### 16.3 Aynı mesaj iki kez gelirse? (K-12 — tekrar ayıklama)
+**Basit anlatım:** Üretici bazı mesajları iki kez gönderiyor (%0,2). Mesajlarda "olay numarası" yok, yani "bu mesajı gördüm mü?" sorusunu
+mesajın kendisinden cevaplamak gerekiyor. Her mesajın **parmak izini** (8 baytlık özet) alıp olay saatiyle birlikte hatırlıyorum; aynı parmak
+izi tekrar gelirse atıyorum.
+
+**Benzetme:** Kapıdaki görevli gelenin kimliğinin fotokopisini değil, kimlik numarasını deftere yazar — aynı kişi ikinci kez girerse anlar ve defter dolmaz.
+
+**Ölçülen (1,17 milyon mesaj):**
+- Atılan tekrar: **2.351** (%0,201) → kalan **1.169.819**, üreticinin "gönderdim" dediği sayının **tam kendisi**.
+- "Sensör + zaman" anahtar olsaydı **128.146 gerçek ölçüm** (%11) atılacaktı — aynı milisaniyede aynı sensörden farklı değerler var.
+- Tekrarlar hep **arka arkaya** geliyor (ardışık ofset, en çok 1 ms arayla) → kısa süre hatırlamak yetiyor.
+- Alarm kararına etkisi neredeyse sıfır (oran 0,0002 puan değişti) ama sayılar doğru olsun diye ayıklıyorum.
+- Akışta da aynısı çıktı: tabloya yazılan toplam, çevrimdışı ayıklanmış sayıyla birebir (1.169.357).
+
+**Hoca sorarsa:** *"Idempotent üretici varken neden tekrar?"* → Idempotent üretici ağ hatasındaki yeniden denemeyi önler; uygulama aynı
+olayı iki kez gönderirse Kafka bunları iki ayrı mesaj sayar. Bu yüzden ayıklama tüketici tarafında (Spark'ta).
+
+### 16.4 Uyarı ile kayıt neden ayrı? (K-11a — hızlı yol / kayıt yolu)
+**Basit anlatım:** Uyarı (alarm) her 2 saniyede bir çıkıyor. Panonun okuduğu tablo ise 30 saniyede bir güncelleniyor. İkisini ayırdım.
+
+**Benzetme:** Hastanede monitör alarmı anında öter; hemşire hasta dosyasına notu birkaç dakikada bir yazar. Dosyaya yazmak alarmı geciktirmez.
+
+**Neden? (ölçtüm):**
+- Her 2 saniyede tabloya yazınca bir yığın **1,2 saniyeden 17 saniyeye** çıktı → uyarı 5 saniyeyi tutamazdı.
+- Akış dışında tek bir küçük tablo yazması bile 1–1,3 saniye → "hızlandırırız" seçeneği de sığmıyordu.
+- Ayırınca (25 dk'lık doğrulama, A1 + A2 birlikte, tabloya yazarken): **20 atağın 20'si en çok 3,56 saniyede**, yanlış alarm 0;
+  susan sensör 5/5, yanlış alarm 0. Tablo yazması 30 saniyeye sığdı (en çok 20 s).
+- **Bedeli:** Pano en çok ~50 saniye geriden gelir. Bir de küçük dosya birikiyor (25 dk'da 699 dosya) → uzun koşuda `OPTIMIZE` gerekir.
+- **Bellek:** A1 + A2 birlikte Spark'ta en çok 4,33 GiB; bütün sistem 6,6 GiB'in 5,6'sı.
+
+**Dürüst not (A2):** Doğrulamada bir susma **6,3 saniyede** yakalandı (B4'te en çok 5,1 görmüştüm). Nedenini ayırdım: yeni tasarım değil,
+2 saniyelik yığının sınırı — susma yığının kötü anına denk gelince 2 saniyeye kadar bekliyor. Tasarımın tavanı ~7 s. B6'da daha kısa yığın /
+daha düşük eşikle ölçeceğim (K-10b).
+
+**Hoca sorarsa:** *"Pano neden canlı değil?"* → Uyarı canlı (≤ 3,6 s); pano yarım dakikada bir. Her 2 saniye yazmak uyarıyı 17 saniyeye çıkarıyordu.

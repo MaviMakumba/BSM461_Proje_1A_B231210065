@@ -11,7 +11,7 @@ HZ="kanit/b4/.hazir-$ET"; AK="kanit/b4/a2-alarmlar.csv"
 rm -f "$HZ"
 export MSYS_NO_PATHCONV=1
 docker compose exec -T araclar python is/akis/konu_hazirla.py > /dev/null
-docker compose exec -T spark spark-submit is/akis/a2_susan.py --mod ikisi --trigger 2 --esik-s "$ESIK" --yok-say "$YOK" \
+docker compose exec -T spark spark-submit is/akis/a2_susan.py --mod ikisi --trigger 2 --esik-s "$ESIK" --yok-say "$YOK" --sink yok --checkpoint gecici \
   --etiket "$ET" --alarm-kayit "$AK" --sure 7200 --hazir-dosyasi "$HZ" > "kanit/b4/a2-$ET.log" 2>&1 &
 SP=$!
 until [ -f "$HZ" ]; do sleep 1; done

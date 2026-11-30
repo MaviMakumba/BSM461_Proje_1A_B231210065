@@ -285,7 +285,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   1 dk pencere "son 10 dakikada normal dışı" sorusunu değiştirmez: tespit 1 dk'lık kayan sayımla, rapor satırı yine 10 dk pencere başına
   (`akis_iot_a1`: o 10 dk'da en az bir kez tetiklendiyse `esik_asildi`) → B5'te foreachBatch MERGE ile.
   "Canlı tahmini" sütunu ölçüm değil; seçilen kural canlıda yeniden enjeksiyonla ölçülecek (`enj2`).
-- **Seçim (Eren): R4b. Gerekçe cümlesi asistan taslağıdır, Eren'in onayı bekleniyor:** *"Enjeksiyon deneyinde 10 dakikalık sabit pencere
+- **Seçim (Eren): R4b. Gerekçe (Eren, 30 Kas):** *"Enjeksiyon deneyinde 10 dakikalık sabit pencere
   pencere sonunda 5 saniyeyi aştı ve pencere başında yanlış alarm verdi; ikisinin kökü paydanın sürekli büyümesi. Aynı veride yedi kuralı
   karşılaştırdım; 1 dakikalık kayan pencere her ikisini de çözdü. Eşiği 15 seçtim çünkü sağlam sensörlerin bir dakikadaki en yüksek
   sıçrama sayısı 10 ölçüldü; 15, bunun 5 üstünde ve tespite yalnızca 0,3 saniye ekliyor. Canlı deneyde 40 atağın 40'ı en çok 3,67
@@ -334,7 +334,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
 
   A'nın farkı: zaman aşımı ancak bir sonraki yığında işleniyor (+2,4–3,1 s); durum yalnız veri gönderen sensöre açılıyor; watermark 0 s geriye
   tarihli geç mesajları attığı için koşu başında susan sensörün durumu hiç açılmadı. C'yi ölçmeden eledik: Spark gelmeyen anahtar için satır üretmez.
-- **Seçim (Eren): B. Gerekçe cümlesi asistan taslağıdır, Eren'in onayı bekleniyor:** *"Susan sensörü, sensörün gönderdiği son ölçümün olay
+- **Seçim (Eren): B. Gerekçe (Eren, 30 Kas):** *"Susan sensörü, sensörün gönderdiği son ölçümün olay
   saatini bütün sensörlerdeki en yeni olay saatiyle karşılaştırarak buluyorum; çünkü sensör sustuktan sonra eski ölçümleri iki dakika boyunca
   geç gelmeye devam ediyor ve varış saatine bakmak susmayı iki dakika geç gösteriyordu. İki yöntemi aynı canlı veride yarıştırdım: sensör
   listesiyle yoklama yapan yöntem yedi susmanın yedisini en çok 5,1 saniyede ve yanlış alarmsız yakaladı; Spark'ın durumlu zaman aşımı ise
@@ -403,14 +403,163 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   Diğer B3 betikleri `sensor_id` + zaman dahil ayıkladığı için etkilenmedi (kontrol edildi).
 - **Hoca sorarsa:** *"Eşiklerinizde hata çıktı mı?"* → Evet, bir tane. Bulduk, etkisini ölçtük, sonuç değişmedi; defterde duruyor.
 
+### K-11b · `akis_iot_a1` satırı = **10 dk toplamı + en kötü dakika birlikte** (iki sorgu, bir tablo) — `ÖLÇÜLDÜ` (B5, 30 Kas · `k11b`)
+- **Bağlam:** Tespit 1 dk kayan pencereyle (K-09e), rapor 10 dk pencereyle. Kayan pencereler günde ~1,7 milyon satır üretir (200 × 6 × 1.440) —
+  panoya bu yazılmaz. Satır = (10 dk rapor penceresi, sensör), günde 28.800. Soru: bu satır hangi sayıları göstersin?
+- **Alternatifler:** (a) en kötü dakika (o 10 dk'daki en yüksek 1 dk oranı ve onun sayıları) · (b) 10 dk toplamı (o 10 dk'daki bütün ölçümler) ·
+  (c) yalnız alarm satırları · (3) a + b birlikte. Alarm (`esik_asildi`) hepsinde aynı 1 dk kuralından gelir; fark yalnız gösterilen sayıda.
+- **Ölçüm (`kanit/b5/k11b-sonuc-k11b.txt`, `is/olcum/b5_k11b_satir.py`):** enjeksiyon koşusu `k11b` (3,1 M mesaj, 2 atak × 10 sensör), aynı
+  veride iki tanım çevrimdışı hesaplandı; 600 sensör-pencere (20 alarmlı, 580 sağlam).
+
+  | | (a) en kötü dakika | (b) 10 dk toplamı |
+  |---|---|---|
+  | Alarm satırları (20) | %33,6 – %43,5 | %5,08 – %8,98 |
+  | Sağlam satırlar (580): medyan / en çok | %0,82 / **%4,08** | %0,29 / **%0,56** |
+  | Alarm var, satırdaki sayı kuralı geçmiyor | 0 | 0 |
+  | **Alarm yok, satır %1'in üstünü gösteriyor** | **138 / 580 (%24)** | **0** |
+  | Ayrım (alarm en küçük ÷ sağlam en büyük) | 8,2 kat | 9,2 kat |
+
+  (a)'nın sorunu: kural "oran > %1 **ve** ≥ 15 sıçrama"; sağlam sensör bir dakikada en çok 10 sıçrama yapıyor ama az ölçümlü dakikada oranı
+  %4'e çıkabiliyor → panoda "%4 ama alarm yok" görünür. Koşu başındaki yarım pencerede bir sağlam satır %50 gösterdi (2 ölçümden 1).
+- **Seçim (Eren, 30 Kas): (3).** Satır: `deger` = 10 dk sıçrama oranı, `olcum_sayisi` / `anomali_sayisi` = 10 dk toplamı, `esik_asildi` = 1 dk
+  kuralı o 10 dk'da en az bir kez tetiklendi, `en_kotu_dk_oran` / `_bas` / `_olcum` / `_anomali` = alarmın çıktığı (yoksa en kötü) dakika.
+- **Gerekçe (Eren, 30 Kas):** *"Tablodaki her satır bir sensörün 10 dakikasını anlatıyor ve iki sayı taşıyor: o 10 dakikanın
+  toplam sıçrama oranı ve alarmın çıktığı en kötü dakika. İkisini aynı veride karşılaştırdım: yalnız en kötü dakikayı yazınca sağlam sensörlerin
+  satırlarının dörtte biri, alarm olmadığı hâlde %1'in üstünde görünüyordu; 10 dakikalık toplamda sağlam sensörler en çok %0,56'da kaldı,
+  alarmlı satırlar en az %5,08 oldu. Toplam panoyu doğru okutuyor, en kötü dakika da alarmın nedenini gösteriyor; bu yüzden ikisini birlikte
+  tutuyorum."*
+- **Nasıl uygulandı:** A1'de iki akış sorgusu — `alarm` (1 dk kayan, K-09e; en kötü dakika + `esik_asildi`) ve `sayim` (10 dk sabit pencere;
+  toplam). İkisi de aynı tabloya `foreachBatch` + MERGE ile, anahtar (pencere_bas, anahtar). Aynı tabloya eşzamanlı iki MERGE Delta'da çakışır
+  → yazmalar sürücüde bir kilitle sıraya girer; yığının hesabı kilitten önce biter. Kayan pencereler üst üste bindiği için 10 dk toplamı
+  onlardan toplanamaz; ayrı sorgu bu yüzden. İki sorgunun ayrı checkpoint'i var → yeniden başlatmada Spark iki durumu da geri yükler.
+  update kipi her yığında pencerenin **o ana kadarki tam** değerini verir → MERGE "değiştir" yapar (toplamaz) → aynı yığın iki kez işlense
+  de sonuç aynı (B7 için önemli).
+- **Doğrulama (duman testi, aynı `k11b` verisi):** Delta tablosundaki değerler çevrimdışı hesapla birebir aynı (ör. sensor-050 10:30: %5,142 ·
+  314/6.106 · en kötü dakika %34,80 · 301/865); 20 alarm satırı; hiçbir satırda boş sütun yok.
+- **Bedeli:** Kafka iki kez okunur ve ayrıştırılır (iki sorgu); durum: 200 sensör × birkaç açık 10 dk pencere (küçük). Yığın süresine
+  etkisi K-11a'da ölçülüyor. Bir hata bulundu ve düzeltildi: yol tabanlı `CREATE TABLE IF NOT EXISTS` boş kalmış S3 klasörünü "tablo var"
+  sayıyordu → tablo `mode("ignore")` ile kuruluyor (`_delta_log`'a bakar).
+- **Hoca sorarsa:**
+  - *"Neden iki ayrı sayı?"* → Biri panoyu doğru okutmak için (10 dk toplamı), biri alarmı açıklamak için (en kötü dakika). Yalnız en kötü
+    dakikada sağlam satırların %24'ü eşik üstü görünüyordu; ölçtük.
+  - *"Aynı tabloya iki sorgu yazınca çakışmıyor mu?"* → Delta'da eşzamanlı iki MERGE çakışır; yazmaları aynı süreçte kilitle sıraya
+    soktuk, hesaplar paralel kalıyor.
+  - *"Satırda %5 yazıyor ama alarm var, eşik %1 değil miydi?"* → Eşik 1 dakikalık pencerede; 10 dakikalık oranın %5 olması o 10 dakikada
+    bir dakikanın %34'e çıktığını gösteriyor — o da satırda (`en_kotu_dk_oran`).
+
+### K-11c · `akis_iot_a2` satırı = **sensör başına tek satır (anlık durum)**, aynı tablo A2'nin hafızası — `KARAR + DOĞRULANDI` (B5, 30 Kas)
+- **Bağlam:** A2'nin `son_gorulme` tablosu sürücü belleğindeydi → iş durunca kayboluyordu (K-10 bedeli). Pano "şu an kim susuyor, ne zamandır" diye soruyor.
+- **Alternatifler:** (a) sensör başına tek satır, 200 satır, her yığında MERGE (anlık durum) · (b) her susma olayı ayrı satır (geçmiş kaydı:
+  "sustu 10:15:03, döndü 10:20:11").
+- **Seçim (Eren, 30 Kas): (a).** Sütunlar: `anahtar`, `bolge`, `son_gorulme`, `esik_asildi` (= şu an susuyor), `deger` (= şimdi − son_gorulme, s),
+  `pencere_bas` (= son_gorulme; hiç görülmediyse işin ilk "şimdi"si), `pencere_bit` (= şimdi), `guncellendi`. Sözleşmedeki (ORTAK §6.3) A2 satırıyla uyumlu.
+- **Gerekçe (Eren, 30 Kas):** *"A2 tablosunda her sensör tek satır: son görülme zamanı, şu an susuyor mu ve kaç saniyedir
+  susuyor. Pano 'şu an hangi sensörler susuyor' sorusunu tek sorguyla cevaplıyor ve aynı tablo işin hafızası oluyor: iş yeniden başlayınca son
+  görülmeleri buradan geri okuyor. Denemede ikinci başlatmada 200 sensörün hepsi geri yüklendi ve aynı susma için ikinci alarm çıkmadı. Her
+  susmayı ayrı satır yazmak geçmişi gösterirdi ama hafıza için ayrı bir tablo daha gerektirirdi; soru 'şu an susan sensör' olduğu için anlık
+  durumu seçtim."*
+- **Doğrulama (duman testi, `k11b` verisi, iki ardışık koşu):** 1. koşu 200 satır yazdı (1 susan: sensor-171, 168 s); 2. koşu başında
+  "↺ geri okundu: 200 sensörün son görülmesi, 1 susan" → aynı susma için yeni alarm 0.
+- **Bedeli:** Geçmiş susmalar tabloda yok (yalnız iş günlüğünde / `--alarm-kayit` CSV'de). Gerekirse (b) bu tablonun üstüne eklenebilir.
+  Her yığında 200 satır MERGE (küçük; süresi K-11a'da).
+- **Hoca sorarsa:** *"İş çökerse susan sensörü unutur mu?"* → Hayır; hafıza Delta tablosunda, başlarken geri okunuyor. Ölçtük (200/200,
+  tekrar alarm 0). B7'de çökme deneyiyle de sınanacak.
+
+### K-12 · Tekrar ayıklama = **ham mesajın parmak izi** (`xxhash64(value)` + `olay_zamani`, `dropDuplicates` + watermark) — `ÖLÇÜLDÜ` (B5, 30 Kas · `k11a-merge`)
+- **Bağlam:** Üretici mesajların ~%0,2'sini iki kez gönderiyor (B1); idempotent üretici bunu önlemiyor (uygulama iki ayrı `send`). Mesajda olay
+  kimliği yok. B4: (sensor_id, olay_zamani) tekil değil.
+- **Ölçüm (`kanit/b5/k12-sonuc-k11a-merge.txt`, `is/olcum/b5_k12_tekrar.py`; 1.172.170 mesaj, `--hiz 2000`, 10 dk):**
+
+  | Anahtar | Atılan | Not |
+  |---|---|---|
+  | (i) ham mesaj (value baytları) | 2.351 (%0,201) | kalan **1.169.819 = üreticinin "gönderildi" sayısı**, birebir |
+  | (ii) ayrıştırılmış bütün alanlar | 2.351 | (i) ile aynı |
+  | (iii) (sensor_id, olay_zamani) | 130.497 (%11,1) | **128.146 gerçek ölçümü** yanlışlıkla atar |
+
+  Tekrar çiftleri: 2.351'in hepsi aynı bölümde, **ardışık ofsette**, CreateTime farkı en çok **1 ms** → ayıklama durumunu kısa süre tutmak yeter.
+  A1'e etkisi: sıçrama 3.459 → 3.454, oran farkı 0,0002 puan (alarm kararı değişmiyor); ölçüm sayıları ayıklanmazsa %0,2 şişik kalır.
+- **Alternatifler:** (1) ayıklama yok · (2) ham mesajın 8 baytlık özeti + olay_zamani · (3) ham mesajın tamamı + olay_zamani · (iii) elendi (ölçümle).
+- **Seçim (Eren, 30 Kas): (2).** A1'de `isaretli.dropDuplicates(["parmak_izi", "olay_zamani"])`, watermark (şimdilik 2 dk, K-13) geçince durum
+  silinir. A2'de ayıklama yok: A2 sensör başına en büyük olay saatini tutuyor, tekrar sonucu değiştirmez.
+- **Gerekçe (Eren, 30 Kas):** *"Mesajlarda olay kimliği olmadığı için tekrarı mesajın kendisinden tanıyorum: her mesajın
+  8 baytlık özetini ve olay saatini anahtar yaptım. Ölçümde bu yöntem 2.351 tekrarı attı ve geriye üreticinin gönderdiği sayının tam kendisi
+  kaldı. Sensör ve zamanı anahtar yapsaydım aynı milisaniyedeki farklı ölçümler yüzünden gerçek ölçümlerin %11'ini atacaktım. Tekrarlar
+  hemen arka arkaya, en çok 1 ms arayla geldiği için watermark süresi kadar hatırlamak fazlasıyla yetiyor; mesajın tamamı yerine özetini
+  tutmak da 1 GB'lık sürücü belleğini koruyor."*
+- **Doğrulama (duman testi, aynı veri):** akışta tabloya yazılan toplam ölçüm 1.169.357, sıçrama 3.454 → çevrimdışı ayıklanmış sayıyla birebir.
+- **Bedeli:** Durum = watermark süresince görülen mesaj başına ~16 bayt anahtar (2 dk × 2.000/s ≈ 240 bin anahtar, sorgu başına); A1'in üç
+  sorgusu da ayrı tutar. Bellek ve yığın süresine etkisi doğrulama koşusunda (`dog1`) ölçülüyor. 64 bitlik özette iki farklı mesajın çakışma
+  olasılığı ~240 bin² / 2⁶⁵ ≈ 10⁻⁹ (hesap). Watermark'tan geç gelen tekrar yakalanamaz — ama o mesaj zaten geç olduğu için pencereden atılır.
+- **Hoca sorarsa:**
+  - *"Idempotent üretici açıkken neden tekrar var, neden Spark'ta ayıklıyorsunuz?"* → Idempotent üretici yalnızca ağ kaynaklı yeniden
+    denemeyi önler; uygulama aynı olayı iki kez gönderirse Kafka iki ayrı mesaj görür. Tekrarlar ardışık ofsette ayrı mesaj olarak duruyor.
+  - *"Neden sensör + zaman değil?"* → Ölçtük: %11 gerçek ölçüm giderdi.
+  - *"Hash çakışırsa?"* → Olasılık milyarda bir mertebesinde; çakışsa bile bir ölçüm eksik sayılır, alarm kararına etkisi yok.
+
+### K-11a · Yazma biçimi = **hızlı yol / kayıt yolu ayrımı** (uyarı 2 s'de konsola; tablo 30 s'de bir Delta MERGE) — `ÖLÇÜLDÜ` (B5, 30 Kas · `k11a-*`, `dog1`)
+- **Bağlam:** İlk tasarımda her 2 s'lik yığın önce uyarıyı basıyor, sonra tabloya MERGE ediyordu. Soru: tabloya yazmak uyarıyı geciktiriyor mu?
+- **Ölçüm 1 — her yığında yazma (`kanit/b5/k11a-sonuc.txt`; aynı yük `--hiz 2000`, 10'ar dk):**
+
+  | | yazmasız | append her yığında | MERGE her yığında |
+  |---|---|---|---|
+  | yığın süresi medyan / en çok | **1,2 / 3,5 s** | 16,0 / 19,7 s | 17,3 / 18,4 s |
+  | 2 s'yi aşan yığın | %2 | %100 | %100 |
+
+  Fark MERGE↔append değil, Delta'ya yazmanın kendisi. Tanı (`kanit/b5/delta-yazma-tani.txt`): akış dışında tek başına 200 satırlık MERGE
+  1,0–1,3 s → kusursuz ayarla bile her 2 s'lik yığına iki tablo için ≥ 2 s eklenir; A2'nin ~5 s'lik gecikmesine ≥ 1 s eklenir.
+- **Alternatifler:** (1) hızlı yol / kayıt yolu ayrımı · (2) tek yol, Delta yazmasını hızlandır (bellek, tek dosya) · (3) her yığında yaz, uyarı
+  15–35 s'ye çıksın. (2) ayrıca denenmedi: tanı ölçümü en iyi hâlinin bile sığmadığını gösteriyor. (3) kartı (5 s) karşılamıyor.
+- **Seçim (Eren, 30 Kas): (1).** A1: `alarm` (2 s, yalnız uyarı) + `alarm_tablo` (aynı 1 dk kayan pencere) ve `sayim` (10 dk) → 30 s'de bir
+  MERGE, ayrı checkpoint'ler. A2: alarm her yığında; 200 satırlık durum arka planda 30 s'de bir (akışı bekletmeden).
+- **Ölçüm 2 — doğrulama `dog1` (25 dk, 2,4 M mesaj; A1 + A2 aynı anda, tablolara yazarken, K-12 ayıklama açık, 2 atak × 10 sensör enjekte):**
+
+  | | Sonuç |
+  |---|---|
+  | A1 tespit (`kanit/b5/a1-sonuc-dog1.txt`) | **20/20 · en çok 3,56 s · yanlış alarm 0** |
+  | A1 alarm yığını | medyan 0,91 s · p95 1,43 s · en çok 2,08 s (%0,2'si 2 s'yi aştı) |
+  | A1 tablo yazması (30 s'de bir) | alarm_tablo medyan 13,4 s / en çok 20,0 s · sayım 9,4 / 19,3 s → 30 s'ye sığıyor; pano en çok ~50 s eski |
+  | A2 tespit (`kanit/b5/a2-sonuc-dog1.txt`) | **5/5 · yanlış alarm 0** (baştan susan, hiç göndermeyen dahil) · ortadaki 3 susma: 5,2 / 5,2 / **6,3 s** (aşağıda) |
+  | A2 yığını / tablo yazması | yığın medyan 0,60 s, en çok 1,03 s · tablo yazması medyan 1,7 s (arka planda) |
+
+- **Gerekçe (taslak — Eren'in onayı bekleniyor):** *"Uyarıyı ve tabloya yazmayı iki ayrı yola ayırdım. Her iki saniyede tabloya yazınca yığın
+  süresi 1,2 saniyeden 17 saniyeye çıkıyordu ve uyarı beş saniyeyi tutamazdı; tek bir yazma, akıştan bağımsız ölçüldüğünde bile bir saniyenin
+  üstünde. Ayırınca uyarı yine iki saniyede çıktı, tablo otuz saniyede bir güncellendi: doğrulama koşusunda 20 atağın 20'si en çok 3,56
+  saniyede, tablo yazarken ve tekrar ayıklarken yakalandı. Bedeli, panonun en çok yarım dakika geriden gelmesi; uyarının kendisi değil."*
+- **Son kontrol (varsayılan ayarlar, `kanit/b5/son-kontrol.txt`):** `akis_iot_a1` (13 sütun) ve `akis_iot_a2` (8 sütun) kuruldu, checkpoint
+  `s3a://islenmis/_checkpoint/iot/` altında; A1 350.226 ölçüm (üretici 350.362), A2 200 satır.
+- **Bedeli:** Pano ≤ ~50 s eski. A1'in 1 dk kayan penceresi iki kez hesaplanır (durum küçük); Kafka 3 kez okunur. **Küçük dosya:** `dog1`'de
+  A1 tablosunda 25 dk'da 699 dosya (ort. 6 KB), 86 sürüm → günde ~40 bin dosya. Uzun koşuda periyodik `OPTIMIZE` + `VACUUM` gerekir (Z4
+  ile bağlantı; B8/B9'da ele alınacak). A2 çökerse tablo en çok ~30 s eski kalır → geri okunan son görülme ≤ 30 s geride (B7'de ölçülecek).
+- **Hoca sorarsa:**
+  - *"Pano neden anlık değil?"* → Uyarı anlık (≤ 3,6 s); pano 30 s'de bir. Her 2 s yazmak uyarıyı 17 s'ye çıkarıyordu, ölçtük.
+  - *"Delta yazmasını hızlandırmayı denediniz mi?"* → Akış dışında tek bir küçük MERGE bile 1–1,3 s; 2 s'lik yığına iki tane sığmaz.
+
+### K-11d · A1 ve A2 **ayrı Spark uygulamaları** olarak çalışır — `ÖLÇÜLDÜ` (B5, 30 Kas · `dog1`)
+- **Bağlam:** Docker'a 6,6 GiB ayrılmış; tek Spark işi B3'te ~3 GB tutmuştu. A1 (3 sorgu) + A2 birlikte sığar mı, tek uygulamada mı toplanmalı?
+- **Ölçüm (`kanit/b5/dog1-bellek.csv`, 10 s'de bir, 106 örnek):** Spark kapsayıcısı (A1 + A2) medyan 4,12, **en çok 4,33 GiB**; Kafka 0,83,
+  S3 0,48, araçlar 0,15 → kit toplamı en çok **5,61 / 6,62 GiB** (~1 GiB pay). CPU en çok %1.358 (16 çekirdekte).
+- **Seçim:** ayrı uygulamalar (B5 kapanışında Eren "kalan işleri halledelim" dedi; açık seçim sorulmadı → **önerinin uygulandığı not edildi**,
+  itiraz gelirse değişir). Neden: biri çökerse diğeri etkilenmez, ayrı yeniden başlatılır (B7); ölçüm ikisinin birlikte sığdığını gösteriyor.
+- **Bedeli:** İki JVM (~1 GiB ek). Pay 1 GiB → B8'in tepe yük denemesinde bellek ilk sınır olabilir; orada ölçülecek.
+
+### Düzeltme (30 Kas) · K-10'un "en çok 5,1 s" iddiası: `dog1`'de bir susma **6,3 s**'de yakalandı — tasarımın kendi tavanı ~7 s
+- **Ne oldu:** `dog1`'de ortadaki 3 susmanın gecikmesi 5,2 / 5,2 / 6,3 s (B4 `yaris1`'de 7 susma, en çok 5,1 s).
+- **Kök neden (ölçüldü, `kanit/b4/a2-alarmlar.csv`):** gecikme = (eşik aşıldığında görülen şimdi − son ölçüm) + işleme payı. İşleme payı `dog1`'de
+  1,04–1,16 s, `yaris1`'de 0,69–1,07 s → **yeni tasarım (tablo yazma, A1 aynı anda) A2'yi yavaşlatmadı.** Fark ilk terimde: 4,16 / 4,16 /
+  **5,25 s** — susma 2 s'lik yığının kötü anına düşünce eşik (4 s) aşıldıktan sonra bir sonraki yığına kadar 0–2 s bekleniyor.
+  K-10 tasarımının tavanı ≈ eşik 4 + yığın 2 + işleme ~1 ≈ **7 s**; B4'teki 7 susma şansla alt tarafa düşmüştü.
+- **Etki:** Kartın 5 s şartı A2'de her susmada tutmuyor. Raporda "en çok 5,1 s" yazılmayacak; "4,5–6,3 s (10 susma), tasarım tavanı ~7 s".
+- **Yapılacak (B6'nın ilk işi, K-10b):** A2 `--trigger 1` ve/veya `--esik-s 3` (B4 benzetimi: sağlam en uzun sessizlik 2,04–2,11 s) → aynı
+  yöntemle canlı ölçüm; hedef tavan ≤ 5 s ve yanlış alarm 0.
+- **Hoca sorarsa:** *"Susan sensör 5 saniyede yakalanıyor mu?"* → Çoğunlukla; en kötü ölçülen 6,3 s. Nedenini ayrıştırdık (yığın sınırı), çözümü ölçtük/ölçüyoruz (K-10b).
+
 ---
 
 ## Bekleyen kararlar (bölüm geldikçe yukarıya taşınır)
 
 | Kod | Karar | Bölüm | Ölçüm planı (kısa) |
 |---|---|---|---|
-| K-11 | Çıkış kipi (append/update) ve sink (Delta). Not (28 Kas): A1 K-09b gereği MERGE → Delta eski dosyaları klasörde bırakır; okuyan taraf `delta_scan` kullanmalı (ölçüldü: düz okuma 200, doğrusu 100). Akış tabloları bölümlenmeyecek (`partitionBy` yok) | B5 | — |
-| K-12 | Tekrar ayıklama anahtarı (`dropDuplicates` + watermark). ⚠ B4: (sensor_id, olay_zamani) tekil değil → mesaj içeriğinin tamamı | B5 | önce/sonra sayım |
+| K-10b | A2 tavanı ≤ 5 s: `--trigger 1` ve/veya `--esik-s 3` (dog1'de 6,3 s, yukarıdaki düzeltme) | **B6 ilk iş** | aynı canlı yöntem (b4_a2_analiz): tavan, yanlış alarm |
 | K-13 | Watermark süresi | B6 | kart oranı ↔ 0,3 → kaçırılan olay sayısı |
 | K-14 | Teslim garantisi (en az bir kez ↔ tam bir kez) | B7 | yeniden başlatmada kayıp/çift sayım |
 

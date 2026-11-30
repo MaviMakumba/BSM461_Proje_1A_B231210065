@@ -1,0 +1,53 @@
+
+:::: ERRORS
+	unknown resolver null
+
+	unknown resolver null
+
+
+12:15:34 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+12:15:50 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+HAZIR — veri bekleniyor
+🔇 [tablo] yığın 1: sensor-057 SUSTU · son ölçüm 12:14:57 · şimdi−son 62.2 s · son ölçümden 63.4 s sonra
+🔇 [tablo] yığın 4: sensor-001 SUSTU · HİÇ veri yok · şimdi−son nan s · son ölçümden nan s sonra
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 63.33% for 12 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 58.46% for 13 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 63.33% for 12 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 63.33% for 12 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+12:16:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+12:16:23 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+12:16:23 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+🔈 [tablo] yığın 122: sensor-057 döndü · 303.7 s sessizdi
+🔇 [tablo] yığın 123: sensor-152 SUSTU · son ölçüm 12:19:59 · şimdi−son 4.2 s · son ölçümden 5.2 s sonra
+🔈 [tablo] yığın 272: sensor-152 döndü · 301.8 s sessizdi
+🔇 [tablo] yığın 273: sensor-019 SUSTU · son ölçüm 12:24:59 · şimdi−son 4.2 s · son ölçümden 5.2 s sonra
+🔈 [tablo] yığın 422: sensor-019 döndü · 301.9 s sessizdi
+🔇 [tablo] yığın 424: sensor-114 SUSTU · son ölçüm 12:29:59 · şimdi−son 5.2 s · son ölçümden 6.3 s sonra
+🔈 [tablo] yığın 572: sensor-114 döndü · 301.2 s sessizdi
