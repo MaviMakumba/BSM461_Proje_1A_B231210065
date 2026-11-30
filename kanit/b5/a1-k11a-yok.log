@@ -1,0 +1,11 @@
+11:13:13 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+11:13:24 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 10317 milliseconds
+HAZIR — veri bekleniyor
+11:13:28 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2626 milliseconds
+11:14:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2060 milliseconds
+11:14:37 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 3548 milliseconds
+11:14:41 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 3452 milliseconds
+11:14:43 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2151 milliseconds
+11:14:46 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 3211 milliseconds
+11:15:16 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2171 milliseconds
+11:23:54 WARN TaskSetManager: Lost task 0.0 in stage 3137.0 (TID 40478) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 1570 cancelled part of cancelled job group 2b6ecb7d-fb5a-4ff8-a9f1-8c8c896038e9)

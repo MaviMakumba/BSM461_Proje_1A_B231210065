@@ -1,0 +1,4 @@
+↺ akis_iot_a2'den geri okundu: 200 sensörün son görülmesi, 1 susan, şimdi 10:47:47
+11:11:52 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+11:12:19 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 26460 milliseconds
+HAZIR — veri bekleniyor

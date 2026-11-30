@@ -1,0 +1,73 @@
+10:19:38 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+10:19:42 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 3797 milliseconds
+HAZIR — veri bekleniyor
+⚠ yığın 312: sensor-056 normal dışı · pencere 10:30 · oran %29.703 (30/101) · Kafka'dan 0.64 s sonra
+⚠ yığın 312: sensor-054 normal dışı · pencere 10:30 · oran %32.967 (30/91) · Kafka'dan 0.64 s sonra
+⚠ yığın 312: sensor-051 normal dışı · pencere 10:30 · oran %28.302 (30/106) · Kafka'dan 0.64 s sonra
+⚠ yığın 312: sensor-050 normal dışı · pencere 10:30 · oran %30.0 (30/100) · Kafka'dan 0.64 s sonra
+⚠ yığın 312: sensor-058 normal dışı · pencere 10:30 · oran %29.412 (30/102) · Kafka'dan 0.64 s sonra
+⚠ yığın 312: sensor-059 normal dışı · pencere 10:30 · oran %30.693 (31/101) · Kafka'dan 0.64 s sonra
+⚠ yığın 312: sensor-057 normal dışı · pencere 10:30 · oran %33.708 (30/89) · Kafka'dan 0.64 s sonra
+⚠ yığın 312: sensor-055 normal dışı · pencere 10:30 · oran %30.693 (31/101) · Kafka'dan 0.64 s sonra
+⚠ yığın 312: sensor-052 normal dışı · pencere 10:30 · oran %37.975 (30/79) · Kafka'dan 0.64 s sonra
+⚠ yığın 312: sensor-053 normal dışı · pencere 10:30 · oran %34.091 (30/88) · Kafka'dan 0.64 s sonra
+⚠ yığın 759: sensor-053 normal dışı · pencere 10:45 · oran %55.556 (20/36) · Kafka'dan 0.60 s sonra
+⚠ yığın 759: sensor-054 normal dışı · pencere 10:45 · oran %44.444 (20/45) · Kafka'dan 0.60 s sonra
+⚠ yığın 759: sensor-059 normal dışı · pencere 10:45 · oran %55.556 (20/36) · Kafka'dan 0.60 s sonra
+⚠ yığın 759: sensor-057 normal dışı · pencere 10:45 · oran %45.455 (20/44) · Kafka'dan 0.60 s sonra
+⚠ yığın 759: sensor-051 normal dışı · pencere 10:45 · oran %64.516 (20/31) · Kafka'dan 0.60 s sonra
+⚠ yığın 759: sensor-056 normal dışı · pencere 10:45 · oran %52.632 (20/38) · Kafka'dan 0.60 s sonra
+⚠ yığın 759: sensor-050 normal dışı · pencere 10:45 · oran %57.143 (20/35) · Kafka'dan 0.60 s sonra
+⚠ yığın 759: sensor-052 normal dışı · pencere 10:45 · oran %68.966 (20/29) · Kafka'dan 0.60 s sonra
+⚠ yığın 759: sensor-055 normal dışı · pencere 10:45 · oran %48.78 (20/41) · Kafka'dan 0.60 s sonra
+⚠ yığın 759: sensor-058 normal dışı · pencere 10:45 · oran %44.444 (20/45) · Kafka'dan 0.60 s sonra
+10:47:48 ERROR MicroBatchExecution: Query [id = 79d05670-8ca0-4b48-a163-db6a3eb2ed32, runId = 1238c12a-58e0-45bb-b015-9184c255c7c1] terminated with error
+py4j.Py4JException: Error while sending a command.
+	at py4j.CallbackClient.sendCommand(CallbackClient.java:397) ~[py4j-0.10.9.7.jar:?]
+	at py4j.CallbackClient.sendCommand(CallbackClient.java:356) ~[py4j-0.10.9.7.jar:?]
+	at py4j.reflection.PythonProxyHandler.invoke(PythonProxyHandler.java:106) ~[py4j-0.10.9.7.jar:?]
+	at jdk.proxy3.$Proxy49.call(Unknown Source) ~[?:?]
+	at org.apache.spark.sql.execution.streaming.sources.PythonForeachBatchHelper$.$anonfun$callForeachBatch$1(ForeachBatchSink.scala:53) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.sources.PythonForeachBatchHelper$.$anonfun$callForeachBatch$1$adapted(ForeachBatchSink.scala:53) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.sources.ForeachBatchSink.addBatch(ForeachBatchSink.scala:34) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$runBatch$17(MicroBatchExecution.scala:732) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$6(SQLExecution.scala:125) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLExecution.scala:201) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$1(SQLExecution.scala:108) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExecution.scala:66) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$runBatch$16(MicroBatchExecution.scala:729) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTaken(ProgressReporter.scala:427) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTaken$(ProgressReporter.scala:425) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution.reportTimeTaken(StreamExecution.scala:67) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.runBatch(MicroBatchExecution.scala:729) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$runActivatedStream$2(MicroBatchExecution.scala:286) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) ~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTaken(ProgressReporter.scala:427) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTaken$(ProgressReporter.scala:425) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution.reportTimeTaken(StreamExecution.scala:67) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$runActivatedStream$1(MicroBatchExecution.scala:249) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.ProcessingTimeExecutor.execute(TriggerExecutor.scala:67) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.runActivatedStream(MicroBatchExecution.scala:239) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution.$anonfun$runStream$1(StreamExecution.scala:311) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) ~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution.org$apache$spark$sql$execution$streaming$StreamExecution$$runStream(StreamExecution.scala:289) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution$$anon$1.$anonfun$run$1(StreamExecution.scala:211) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.JobArtifactSet$.withActiveJobArtifactState(JobArtifactSet.scala:94) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution$$anon$1.run(StreamExecution.scala:211) [spark-sql_2.12-3.5.3.jar:3.5.3]
+Caused by: py4j.Py4JNetworkException: Error while sending a command: c
+p0
+call
+ro4456
+L842
+e
+
+	at py4j.ClientServerConnection.sendCommand(ClientServerConnection.java:253) ~[py4j-0.10.9.7.jar:?]
+	at py4j.CallbackClient.sendCommand(CallbackClient.java:384) ~[py4j-0.10.9.7.jar:?]
+	... 33 more
+Caused by: py4j.Py4JException: Received empty command
+	at py4j.ClientServerConnection.sendCommand(ClientServerConnection.java:236) ~[py4j-0.10.9.7.jar:?]
+	at py4j.CallbackClient.sendCommand(CallbackClient.java:384) ~[py4j-0.10.9.7.jar:?]
+	... 33 more

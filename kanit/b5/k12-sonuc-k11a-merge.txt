@@ -1,0 +1,17 @@
+# K-12 tekrar ayıklama · etiket k11a-merge · Kafka'daki bütün mesajlar
+
+## 1. Anahtar seçenekleri — kaç mesaj atılır
+anahtar | kalan | atılan | atılan %
+(i) ham mesaj (value) | 1,169,819 | 2,351 | 0.201
+(ii) ayrıştırılmış bütün alanlar | 1,169,819 | 2,351 | 0.201
+(iii) (sensor_id, olay_zamani) [sensor_id'li 1,171,708 mesaj] | 1,041,211 | 130,497 | 11.137
+→ (iii)'ün fazladan attığı GERÇEK ölçüm (sensor_id'li mesajlarda): 128,146
+
+## 2. Birebir tekrarlar ne kadar arayla geldi (Kafka CreateTime)
+kopya 2,351 · bir mesajın en çok kopya sayısı 2 · aynı bölümde 2,351/2,351 · en büyük ofset farkı 1 · CreateTime farkı: p99 0.000 s, en çok 0.001 s
+
+## 3. A1'e etkisi (A1'in saydığı mesajlar: sensor_id'li, eşikle eşleşen, en az bir ölçüsü dolu)
+durum | ölçüm | sıçrama | oran %
+ayıklamasız | 1,171,708 | 3,459 | 0.2952
+ham mesajla ayıklanmış | 1,169,357 | 3,454 | 0.2954
+fark | 2,351 | 5 | -0.0002 puan
