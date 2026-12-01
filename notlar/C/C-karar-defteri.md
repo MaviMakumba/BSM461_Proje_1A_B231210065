@@ -50,7 +50,7 @@
 - **Gerekçe (Ölçüm):**
   - 200 sensör arasında olay dağılımı: en az **10.673**, ortanca **15.382**, en çok **15.777** (`sensor-163`).
   - Çarpıklık oranı (en çok / ortanca): **1.03×** (en az olaya göre **1.47×**).
-  - Spark 3.5 (AQE kapalı, 16 shuffle bölümü) üzerinde 3M satırda tuzlamasız süre **1.52 s**, tuzlamalı (`N=10`) süre **1.44 s** (fark yalnızca **-0.08 s**).
+  - Spark 3.5 (AQE kapalı, 16 shuffle bölümü) üzerinde 3M satırda tuzlamasız süre **1.97 s**, tuzlamalı (`N=10`) süre **2.24 s** (fark **+0.26 s**).
 - **Bedeli / Sınırı:** Çarpıklık 1.03× gibi dengeli bir düzeydeyken tuzlama ikinci bir *shuffle* aşaması ekleyerek gereksiz karmaşıklık yaratır. Ancak ileride tek bir bölgenin veya tek bir sensörün trafiği 10×–50× artarsa `N=10` tuzlama devreye alınmalıdır.
 
 ### K-C05 · Servis Deposu Seçimi (MongoDB 7.0) ve İndeks Tasarımı (Z6) — `ÖLÇÜLDÜ`
@@ -74,6 +74,7 @@
 1. **30 günlük veri hacmini ve bant genişliğini nasıl hesapladınız?** → `kanit/c_tani_olcek_kirli.txt` (143.54 B/olay × 2.000/s = 692.98 GB/30 gün; 3 kopya 2.08 TB (2078.95 GB); tepe 4.59 Mbps).
 2. **Ham veride hangi kirli kayıtları buldunuz ve ne yaptınız?** → 6.030 tam tekrar silindi, 6.038 eksik alanlı kayıt `s3://islenmis/iot/karantina` altına ayrıldı; 2.987.912 temiz kayıt Parquet'e dönüştürüldü.
 3. **JSONL yerine Parquet kullanmak ne kazandırdı?** → 410.66 MB → 77.14 MB (%81.2 disk tasarrufu) ve 1.05 s → 0.22 s (9.2× hızlı okuma).
-4. **Neden tuzlama (salting) uygulamadınız?** → Sensör başı olay çarpıklığı yalnızca 1.03× olduğu için tuzlama ek shuffle maliyeti getiriyor (`1.52 s` vs `1.44 s`).
+4. **Neden tuzlama (salting) uygulamadınız?** → Sensör başı olay çarpıklığı yalnızca 1.03× olduğu için tuzlama ek shuffle maliyeti getiriyor (`1.97 s` vs `2.24 s`).
 5. **Servis katmanında neden doğrudan S3 yerine MongoDB kullandınız ve p99 kaç çıktı?** → Tekil nokta sorguları ve sıralı listeler için indekslenmiş MongoDB koleksiyonları kullanıldı; 1.000 sorguda `p99 = 0.47 ms` ölçüldü (hedef `≤ 2000 ms`).
+
 
