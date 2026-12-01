@@ -1,10 +1,10 @@
 === Z3 SICAK NOKTA (SKEW) VE TUZLAMA ÖLÇÜMÜ (SPARK 3.5) ===
 Toplam geçerli sensör anahtarı : 200
-Sensör başı olay (en az / ortanca / en çok) : 10,774 / 15,373 / 15,846
+Sensör başı olay (en az / ortanca / en çok) : 10,673 / 15,382 / 15,777
 Çarpıklık oranı (en çok / ortanca)          : 1.03x
-En yoğun 3 sensör : [('sensor-163', 15846), ('sensor-105', 15718), ('sensor-191', 15695)]
+En yoğun 3 sensör : [('sensor-163', 15777), ('sensor-105', 15715), ('sensor-108', 15697)]
 
 --- Performans Karşılaştırması (3M Satır, AQE Kapalı, 16 Shuffle Bölümü) ---
-Tuzlamasız (Standart groupBy + join) süresi : 1.52 s (200 satır)
-Tuzlamalı  (N=10 iki aşamalı + join) süresi : 1.44 s (200 satır)
-Fark / Yorum : -0.08 s
+Tuzlamasız (Standart groupBy + join) süresi : 1.97 s (200 satır)
+Tuzlamalı  (N=10 iki aşamalı + join) süresi : 2.24 s (200 satır)
+Fark / Yorum : +0.26 s
