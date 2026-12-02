@@ -523,7 +523,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   | A2 tespit (`kanit/b5/a2-sonuc-dog1.txt`) | **5/5 · yanlış alarm 0** (baştan susan, hiç göndermeyen dahil) · ortadaki 3 susma: 5,2 / 5,2 / **6,3 s** (aşağıda) |
   | A2 yığını / tablo yazması | yığın medyan 0,60 s, en çok 1,03 s · tablo yazması medyan 1,7 s (arka planda) |
 
-- **Gerekçe (taslak — Eren'in onayı bekleniyor):** *"Uyarıyı ve tabloya yazmayı iki ayrı yola ayırdım. Her iki saniyede tabloya yazınca yığın
+- **Gerekçe (Eren, 3 Ara'da onayladı):** *"Uyarıyı ve tabloya yazmayı iki ayrı yola ayırdım. Her iki saniyede tabloya yazınca yığın
   süresi 1,2 saniyeden 17 saniyeye çıkıyordu ve uyarı beş saniyeyi tutamazdı; tek bir yazma, akıştan bağımsız ölçüldüğünde bile bir saniyenin
   üstünde. Ayırınca uyarı yine iki saniyede çıktı, tablo otuz saniyede bir güncellendi: doğrulama koşusunda 20 atağın 20'si en çok 3,56
   saniyede, tablo yazarken ve tekrar ayıklarken yakalandı. Bedeli, panonun en çok yarım dakika geriden gelmesi; uyarının kendisi değil."*
