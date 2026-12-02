@@ -1,0 +1,11 @@
+silindi: s3://tablolar/_dog_a1_k10b1/ · 0 nesne
+silindi: s3://tablolar/_dog_a2_k10b1/ · 0 nesne
+[k10b1] A1 + A2 hazır · ilk atak penceresi 18:30 UTC · bitiş 18:46:30 UTC
+→ 10 sensör · 3102 ölçülmüş atak sapması · konumlar 5,300 · 10/s/sensör · 30.0 s
+… atak 0: konum 5 s · pencere 18:30 · 462 s bekleniyor
+✓ atak 0: 3000 anormal ölçüm · 29.4 s
+… atak 1: konum 300 s · pencere 18:40 · 865 s bekleniyor
+✓ atak 1: 3000 anormal ölçüm · 30.0 s
+[k10b1] işler kapandı · toplam 2.822.662
+# Kafka'dan okunan: 2834321 mesaj → kanit/b4/akis-k10b1-ham.csv
+[k10b1] analiz bitti (A2 T=1 s, E=3 s) → kanit/b6/a1-sonuc-k10b1.txt, a2-sonuc-k10b1.txt, k10b1-bellek.csv

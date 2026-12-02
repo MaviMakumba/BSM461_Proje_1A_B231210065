@@ -1,6 +1,6 @@
 # B — İlerleme (Şablon 3 · IoT)
 
-> **Şu an:** B6 — önce K-10b (A2 ≤ 5 s), sonra watermark deneyi (4 Ara) · B0–B5 bitti · Son güncelleme: 2026-11-30
+> **Şu an:** B6 — K-10b bitti (2 Ara), K-13 watermark deneyi sürüyor (4 Ara) · B0–B5 bitti · Son güncelleme: 2026-12-02
 > Kapsam (Ş3): **Z8** akış hattı (10) · README + docker-compose (Z12'nin parçası) · canlı gösterim ·
 > Z0 akış okları · Z11 ≥1 deney. (Z3 bu şablonda C'de.)
 > Kararlar → [`B-karar-defteri.md`](B-karar-defteri.md) · Ölçümler → `kanit/olcum/B.csv`
@@ -13,7 +13,7 @@
 | B3 | A1 — anomali | konsolda çalışan sorgu (5 s uyarı) | 29 Kas | ✅ 28 Kas (K-08, K-09a–e; enjeksiyon 40/40, en çok 3,67 s, 0 yanlış alarm) |
 | B4 | A2 — susan sensör | konsolda çalışan sorgu | 30 Kas | ✅ 28 Kas (K-10; yarış 7/7, 4,6–5,1 s, 0 yanlış alarm) |
 | B5 | Gerçek çıktı | Delta sink `akis_iot_a1/_a2` + checkpoint + tekrar ayıklama | **2 Ara** (C bekliyor) | ✅ 30 Kas (K-11a/b/c/d, K-12; dog1: A1 20/20 ≤ 3,56 s, A2 5/5, 0 yanlış alarm) |
-| B6 | 🔴 Watermark deneyi | **önce K-10b** (A2 tavanı ≤ 5 s) · kart oranı ↔ `--gec-orani 0.3`; kaçırılan olay sayısı | 4 Ara | ☐ |
+| B6 | 🔴 Watermark deneyi | **önce K-10b** (A2 tavanı ≤ 5 s) · kart oranı ↔ `--gec-orani 0.3`; kaçırılan olay sayısı | 4 Ara | ◐ K-10b ✅ 2 Ara (T 1 s / E 3 s → 4,2–4,4 s, 0 yanlış alarm) · K-13 ☐ |
 | B7 | Yeniden başlatma | kayıp / çift sayım sayıları → teslim garantisi | 5 Ara | ☐ |
 | B8 | Kırılma (Z11) | Kafka durdurma ve/veya tepe yük; ağ kopması ↔ susma | 6 Ara | ☐ |
 | B9 | Gösterim + README | 60–90 sn ekran kaydı; sıfırdan çalışan README; Z0 okları | 7 Ara | ☐ |
@@ -33,9 +33,8 @@
   - **Son kontrol** (varsayılan ayarlar, `is/olcum/b5_son_kontrol.sh`, `kanit/b5/son-kontrol.txt`): gerçek tablolar şemalarıyla kuruldu, S3 checkpoint
     yazıldı; A1 350.226 ölçüm (üretici 350.362, fark %0,04 = sensörsüz/kirli), A2 200 satır.
 - **Onay bekleyen gerekçe:** K-11a (defterde "taslak — onay bekleniyor"). K-11b, K-11c, K-12 onaylandı (Eren, 30 Kas).
-- **Açık bulgu → B6'nın İLK işi (K-10b):** `dog1`'de A2 bir susmayı **6,3 s**'de yakaladı (B4'te en çok 5,1). Kök neden ayrıştırıldı: işleme
-  payı değişmedi (~1,1 s), fark 2 s'lik yığın sınırı; K-10 tavanı ~7 s. Dene: A2 `--trigger 1` ve/veya `--esik-s 3` → aynı yöntem
-  (`b5_dogrulama_deneyi.sh` benzeri, `b4_a2_analiz.py`), hedef tavan ≤ 5 s, yanlış alarm 0. Sonra K-10'u güncelle, sunum §7.5 ⚠ notunu kapat.
+- ~~Açık bulgu → B6'nın İLK işi (K-10b)~~ **2 Ara'da kapandı:** A2 eşik 3 s, yığın 1 s (Eren). Koşu ortası susmalar 4,2–4,4 s (k10b1), yanlış
+  alarm 0; defter K-10b + "Düzeltme (2 Ara)" (K-10'un "4 s bedava" bulgusu yapaydı), sunum §7.6, `kanit/b6/`.
 - **B7'de (güvenlik incelemesi bulgusu, 30 Kas):** A2 geri okumasını sağlamlaştır — `sensorler.csv`'de olmayan anahtarları ve duvar saatinden
   ileri zamanları yok say (yoksa "şimdi" ileri kayar → toplu yanlış alarm); konu sıfırlanınca `akis_iot_a2`'yi de temizle (`--sil-checkpoint`
   şu an yalnız checkpoint'i siliyor). İkinci bulgu (`xxhash64` kasıtlı çakışma) kabul edildi: Kafka'ya yazma yetkisi gerektirir; gerekirse `sha2`.

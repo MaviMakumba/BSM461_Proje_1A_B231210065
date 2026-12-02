@@ -314,7 +314,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   - *"Kuralları nasıl karşılaştırdınız?"* → Deneyin 5,7 milyon mesajını aynı sırayla her kurala verdik (çevrimdışı tekrar oynatma); yöntemi,
     mevcut kuralın canlı sonucunu (aynı yanlış alarm dahil) yeniden üreterek doğruladık; seçileni canlıda tekrar ölçtük.
 
-### K-10 · A2 yöntemi = **her yığında `son_gorulme` tablosu + `sensorler.csv` yoklaması (foreachBatch)**, şimdi = en yeni olay saati, eşik 4 s — `ÖLÇÜLDÜ` (B4, 28 Kas · canlı yarış `yaris1`)
+### K-10 · A2 yöntemi = **her yığında `son_gorulme` tablosu + `sensorler.csv` yoklaması (foreachBatch)**, şimdi = en yeni olay saati, eşik 4 s (→ **3 s / yığın 1 s, K-10b**) — `ÖLÇÜLDÜ` (B4, 28 Kas · canlı yarış `yaris1`)
 - **Bağlam:** A2 "gelmeyen" veriyi arar. İki tuzak ölçüldü (B4 bulguları): (1) sensör susunca eski ölçümleri ~2 dk geç gelmeye devam ediyor →
   varış saatine bakan kural susmayı 98–118 s geç görür; (2) kart 5 s uyarı istiyor, sağlıklı sensörde normal sessizlik en çok ~2,1 s.
 - **Üç alt karar (Eren, 28 Kas):**
@@ -322,6 +322,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   2. **Şimdi = bütün sensörlerdeki en büyük `olay_zamani`** (duvar saati değil) — Kafka/üretici takılırsa şimdi de durur, 200 sensöre birden
      yanlış alarm çıkmaz (boru hattı arızası ↔ sensör arızası). Benzetimde duvar saati 2,5 s eşikte 1 yanlış alarm verdi, olay saati 0.
   3. **Eşik 4 s** — benzetimde 2,5 / 3 / 4 s aynı gecikmeyi verdi (2 s yığına yuvarlanıyor) → en geniş payı (sağlam en uzun boşluğun ~2 katı) bedavaya aldık.
+     **→ 2 Ara: K-10b ile 3 s'ye indi** ("bedava" bulgusu yapaydı; bkz. "Düzeltme (2 Ara)").
 - **Alternatifler ve ölçüm (`kanit/b4/a2-sonuc-yaris1.txt`; 30 dk, 3,5 M mesaj, iki yöntem AYNI işte AYNI veride; `sensor-001` girişte atıldı = "hiç göndermeyen"):**
 
   | | **B: tablo + liste (seçilen)** | A: `applyInPandasWithState` + olay saati zaman aşımı | C: pencerede sayım |
@@ -349,6 +350,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   - *"Neden Spark'ın durum (state) özelliğini kullanmadınız?"* → Kullandık ve yarıştırdık: hiç veri göndermeyen sensörü göremedi, 3 s geç kaldı.
   - *"Kafka çökerse bütün sensörler susmuş görünmez mi?"* → Hayır, "şimdi" de olay saatinden geliyor; veri gelmezse saat de durur.
   - *"4 s nereden?"* → Sağlam 196–197 sensörde en uzun boşluk 2,04–2,11 s; 2,5–4 s arası aynı gecikmeyi veriyor, en geniş payı seçtik.
+    **⚠ 2 Ara: bu cevap geçersiz** (tek fazlı benzetimin yapay sonucu) → eşik K-10b ile 3 s; bkz. "Düzeltme (2 Ara)".
 
 ### K-15 · Ortak toplu veri = **`--son-gun 2026-11-23` ile sabitlenmiş üretim** (kite 1 seçenek eklendi) — `ÖLÇÜLDÜ` (B5 hazırlık, 28 Kas)
 - **Belirti:** C'nin Z10 sayıları bizimkiyle tutmadı: tekrar C'de 6.030, bizde 6.050; boş `sensor_id` C'de 1.193, bizde 1.215; ham boyut C'de 430.607.335,
@@ -552,6 +554,56 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
 - **Yapılacak (B6'nın ilk işi, K-10b):** A2 `--trigger 1` ve/veya `--esik-s 3` (B4 benzetimi: sağlam en uzun sessizlik 2,04–2,11 s) → aynı
   yöntemle canlı ölçüm; hedef tavan ≤ 5 s ve yanlış alarm 0.
 - **Hoca sorarsa:** *"Susan sensör 5 saniyede yakalanıyor mu?"* → Çoğunlukla; en kötü ölçülen 6,3 s. Nedenini ayrıştırdık (yığın sınırı), çözümü ölçtük/ölçüyoruz (K-10b).
+- **Kapandı (2 Ara):** K-10b ile eşik 3 s, yığın 1 s → koşu ortası susmalar 4,2–4,4 s (aşağıda).
+
+### K-10b · A2 = **eşik 3 s, yoklama (yığın) 1 s** (eski: 4 s / 2 s) — `ÖLÇÜLDÜ` (B6, 2 Ara · benzetim 220 senaryo + canlı `k10b1`, `k10b2`)
+- **Bağlam:** `dog1`'de bir susma 6,3 s'de yakalandı (yukarıdaki "Düzeltme (30 Kas)"). Kartın şartı 5 s.
+- **Gecikmenin üç parçası:** gecikme ≈ **eşik E** + **bir sonraki yoklamaya kadar bekleme (0…T)** + **işleme payı** (yığının sürmesi; ölçülen 0,7–1,2 s).
+  E = 4, T = 2 ile tavan ≈ 4 + 2 + 1 ≈ 7 s → 6,3 s şans değil tasarımın kendisi.
+- **Benzetim (`is/olcum/b6_k10b_benzetim.py` → `kanit/b6/k10b-benzetim.txt`):** kayıtlı 3 koşu (b4, yaris1, dog1; 11 susma) yoklama anı 20 farklı
+  fazda kaydırılarak yeniden oynatıldı (220 senaryo). Yanlış alarm hepsinde 0; sağlam sensörde görülen en uzun sessizlik **2,15 s**.
+
+  | T / E | benzetim en kötü | + işleme 1,1 s (tahmin) | ≤ 5 s oranı (tahmin) |
+  |---|---|---|---|
+  | 2 / 4 (eski) | 6,16 s | 7,3 s | %5 |
+  | 1 / 4 | 5,16 s | 6,3 s | %9 |
+  | 2 / 3 | 5,06 s | 6,2 s | %50 |
+  | **1 / 3** | 4,11 s | 5,2 s | %92 |
+  | 0,5 / 3 | 3,61 s | 4,7 s | %100 |
+
+  E = 2,5 ile 3 birebir aynı, 3,5 ile 4 de aynı: üretici ölçümleri ~1 s'lik paketlerle damgaladığı için "şimdi" 1 s adımlarla ilerliyor.
+- **Canlı (dog1 ile aynı düzen: A1 + A2 birlikte, tablolara yazarken, A1'e enjeksiyon; `is/olcum/b6_k10b_deneyi.sh`):**
+
+  | | dog1 (2 / 4) | **k10b1 (1 / 3)** | k10b2 (0,5 / 3) |
+  |---|---|---|---|
+  | A2 koşu ortası susma (en az / medyan / en çok) | 4,5 / 5,0 / 6,3 s | **4,2 / 4,3 / 4,4 s** | 3,1 / 3,4 / 3,5 s |
+  | yakalanan · yanlış alarm | 5/5 · 0 | 6/6 · 0 | 6/6 · 0 |
+  | A2 yığın medyan / p95 | 606 / 751 ms | 670 / 893 ms | 781 / 1001 ms |
+  | A1 yığın medyan / p95 · 2 s'yi aşan | 914 / 1439 ms · %0,3 | 1322 / 2159 ms · **%9** | 1397 / 2559 ms · **%19** |
+  | A1 enjeksiyon | 20/20 ≤ 3,56 s | 20/20 ≤ 3,51 s | 20/20 ≤ 3,30 s |
+  | Spark bellek tepe | 4,33 GiB | 4,46 GiB | 4,64 GiB |
+
+  Kanıt: `kanit/b6/a2-sonuc-k10b{1,2}.txt`, `a1-sonuc-k10b{1,2}.txt`, `k10b-yiginlar.csv`, `k10b{1,2}-bellek.csv`.
+- **Seçim (Eren, 2 Ara): T = 1 s, E = 3 s. Gerekçe (Eren, 2 Ara):** *"Susan sensör alarmının gecikmesini eşik, bir sonraki yoklamaya kadar
+  bekleme ve işleme süresi olarak üçe ayırdım. Eşiği 4 saniyeden 3 saniyeye indirdim: sağlam sensörlerde en uzun sessizlik 2,15 saniye, üretici de
+  ölçümleri bir saniyelik adımlarla damgaladığı için 4 saniye bize fazladan bir saniyeye mal oluyordu. Yoklamayı 2 saniyeden 1 saniyeye indirdim.
+  Canlı ölçümde koşu ortasındaki susmalar en çok 4,4 saniyede ve yanlış alarmsız yakalandı. Yarım saniyelik yoklama bir saniye daha kazandırıyordu,
+  ama A1'in 2 saniyeyi aşan yığınlarını iki katına çıkardı; tepe yükte bu payı korumak istedim."*
+- **Bedeli:** Eşik payı 0,85 s (3 − 2,15); daha yavaş üretim hızında sağlam sessizlik uzar → eşik hıza bağlı (K-10 notu geçerli).
+  A2 iki kat sık yokluyor → A1'in 2 s'yi aşan yığınları %0,3 → %9 (uyarılar yine ≤ 3,51 s). B8 tepe yükte ilk izlenecek yer bu.
+  Koşu **başında** zaten susan sensörler (hiç göndermeyen dahil) koşu başından 5,4 s'de bulundu (dog1'de 6,4 s): işin açılışına özgü, tek seferlik.
+- **Hoca sorarsa:**
+  - *"5 s'yi tutuyor musunuz?"* → Evet: koşu ortasındaki susmalar 4,2–4,4 s. Eski ayarda tavan 7 s idi; gecikmeyi üç parçaya ayırıp ikisini küçülttük.
+  - *"Neden yarım saniye değil?"* → Ölçtük: 1 s daha kazandırıyor ama aynı Spark'taki A1'i yavaşlatıyor (%19 taşan yığın). 5 s zaten tutuyor.
+  - *"3 s yanlış alarm çıkarmaz mı?"* → 220 benzetim senaryosu ve 2 canlı koşuda 0. Sağlam en uzun sessizlik 2,15 s.
+
+### Düzeltme (2 Ara) · K-10'un 3. alt kararı: "2,5–4 s aynı gecikmeyi verdi, 4 s'yi bedavaya aldık" — yapay bulgu
+- **Ne oldu:** B4 benzetimi (`b4_esik_benzetim.py`) yoklama ızgarasını koşunun ilk mesajına sabitliyordu. Üretici susmaları tam saniyeye (…:59,9)
+  koyduğu için her susma ızgaranın hep aynı anına düştü → 2,5 / 3 / 4 s aynı gecikmeyi verdi. Faz taranınca (K-10b benzetimi) 4 s, 3 s'ye göre
+  her zaman **1 s daha geç**.
+- **Etki:** K-10'daki "Hoca sorarsa: 4 s nereden?" cevabı geçersiz; eşik K-10b ile 3 s oldu. K-10'un 1. ve 2. alt kararı (olay saati, şimdi =
+  en yeni olay saati) ve yöntem seçimi etkilenmez.
+- **Ders:** Zamanlamaya bağlı benzetimde başlangıç anı (faz) taranmalı; tek faz rastlantıyı kural gibi gösterebilir.
 
 ---
 
@@ -559,7 +611,6 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
 
 | Kod | Karar | Bölüm | Ölçüm planı (kısa) |
 |---|---|---|---|
-| K-10b | A2 tavanı ≤ 5 s: `--trigger 1` ve/veya `--esik-s 3` (dog1'de 6,3 s, yukarıdaki düzeltme) | **B6 ilk iş** | aynı canlı yöntem (b4_a2_analiz): tavan, yanlış alarm |
 | K-13 | Watermark süresi | B6 | kart oranı ↔ 0,3 → kaçırılan olay sayısı |
 | K-14 | Teslim garantisi (en az bir kez ↔ tam bir kez) | B7 | yeniden başlatmada kayıp/çift sayım |
 
