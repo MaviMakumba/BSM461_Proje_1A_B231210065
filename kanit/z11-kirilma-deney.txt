@@ -1,0 +1,24 @@
+BSM 461 | Grup B231210065 | Rol A | Z11 Kırılma Deneyi (SeaweedFS S3 Kesintisi & Toparlanma)
+Tarih: 2026-12-02
+Hedef tablo: s3a://islenmis/z11_deney/delta_kirilma (Delta Lake, 2026-11-15 K-15 kesiti)
+S3A fail-fast ayarları (Faz 2): attempts.maximum=1, retry.limit=1, retry.interval=500ms, establish/socket timeout=2 sn
+
+1. Faz 1 — Kesinti Öncesi Sağlam Temel (v0):
+- v0 yazım süresi   : 15.982 sn | Satır: 214,285
+- v0 okuma süresi   : 2.260 sn
+
+2. Faz 2 — Kırılma Enjeksiyonu (docker compose stop s3):
+- Delta OKUMA denemesi: HATA (22.460 sn) | Py4JJavaError
+  Kök neden: Caused by: java.net.UnknownHostException: s3
+- Delta YAZMA denemesi: HATA (14.868 sn) | Py4JJavaError
+  Kök neden: Caused by: java.net.UnknownHostException: s3
+
+3. Faz 3 — Toparlanma (docker compose start s3) ve Bütünlük Doğrulaması:
+- SeaweedFS S3 sağlıklı (healthy) olma süresi : 11.06 sn
+- Kesinti sonrası v0 okuma doğrulaması        : 214,285 satır (18.815 sn) | Etiketler: {'v0_kesinti_oncesi': 214285}
+- Toparlanma sonrası yeni v1 Delta yazımı     : 214,285 satır (4.048 sn) | DESCRIBE HISTORY sürüm sayısı: 4
+- Ortak üretim Delta tabloları doğrulaması    : iot_esik=504, iot_t1=2352, iot_t2=39 (sıfır veri kaybı)
+
+Mühendislik Çıkarımı:
+- SeaweedFS S3 katmanı devre dışı kaldığında Spark işleri veri bozulmasına yol açmadan fail-fast hata verip durur; tek düğümlü S3 mimarisi erişilebilirlik açısından tek hata noktasıdır (SPOF).
+- Kalıcı Docker volume + Delta _delta_log atomik yazım birleşimi sayesinde S3 geri geldiğinde kesinti öncesi tüm veriler ve ortak tablolar %100 korunur ve iş hattı ek onarım gerektirmeden devam eder.
