@@ -21,3 +21,20 @@
 2026-12-02,A,Z2,k15_parquet_gzip_okuma_suresi,0.455,sn,1,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,sicaklik>20 groupBy sensor_id avg(nem) (eslesen=1539233)
 2026-12-02,A,Z2,k15_parquet_gzip_okuma_suresi,0.428,sn,2,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,sicaklik>20 groupBy sensor_id avg(nem) (eslesen=1539233)
 2026-12-02,A,Z2,k15_parquet_gzip_okuma_suresi,0.424,sn,3,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,sicaklik>20 groupBy sensor_id avg(nem) (eslesen=1539233)
+2026-12-02,A,Z4,k15_z4_kucuk_dosya_sayisi,280,dosya,1,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,tarih bolumlu zstd; ort 131.7 KiB/dosya
+2026-12-02,A,Z4,k15_z4_kucuk_toplam_boyut,37751914,bayt,1,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,compaction oncesi 280 kucuk Parquet/Zstd dosyasi
+2026-12-02,A,Z4,k15_z4_kompakt_dosya_sayisi,14,dosya,1,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,"tarih bolumlu zstd; gun basina 1 dosya, ort 2402.9 KiB"
+2026-12-02,A,Z4,k15_z4_kompakt_toplam_boyut,34448339,bayt,1,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,compaction sonrasi; boyut farki %8.75
+2026-12-02,A,Z4,k15_z4_compaction_suresi,3.740,sn,1,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,280 kucuk dosya -> 14 kompakt dosya birlestirme suresi
+2026-12-02,A,Z4,k15_z4_kucuk_tam_okuma,2.037,sn,1,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,280 dosya / 14 gun tam tarama
+2026-12-02,A,Z4,k15_z4_kucuk_tam_okuma,1.007,sn,2,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,280 dosya / 14 gun tam tarama
+2026-12-02,A,Z4,k15_z4_kucuk_tam_okuma,0.996,sn,3,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,280 dosya / 14 gun tam tarama
+2026-12-02,A,Z4,k15_z4_kompakt_tam_okuma,0.465,sn,1,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,14 dosya / 14 gun tam tarama (3.21x hizlanma)
+2026-12-02,A,Z4,k15_z4_kompakt_tam_okuma,0.386,sn,2,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,14 dosya / 14 gun tam tarama (3.21x hizlanma)
+2026-12-02,A,Z4,k15_z4_kompakt_tam_okuma,0.408,sn,3,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,14 dosya / 14 gun tam tarama (3.21x hizlanma)
+2026-12-02,A,Z4,k15_z4_kucuk_tekgun_okuma,0.312,sn,1,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,280 dosya / partition pruning (2026-11-15)
+2026-12-02,A,Z4,k15_z4_kucuk_tekgun_okuma,0.317,sn,2,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,280 dosya / partition pruning (2026-11-15)
+2026-12-02,A,Z4,k15_z4_kucuk_tekgun_okuma,0.340,sn,3,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,280 dosya / partition pruning (2026-11-15)
+2026-12-02,A,Z4,k15_z4_kompakt_tekgun_okuma,0.265,sn,1,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,"14 dosya / partition pruning (2026-11-15, 1.41x hizlanma)"
+2026-12-02,A,Z4,k15_z4_kompakt_tekgun_okuma,0.210,sn,2,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,"14 dosya / partition pruning (2026-11-15, 1.41x hizlanma)"
+2026-12-02,A,Z4,k15_z4_kompakt_tekgun_okuma,0.214,sn,3,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,"14 dosya / partition pruning (2026-11-15, 1.41x hizlanma)"
