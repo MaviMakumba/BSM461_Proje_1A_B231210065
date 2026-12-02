@@ -8,7 +8,7 @@ B5 / K-11 (tablo kipi): s3a://tablolar/akis_iot_a2 — sensör başına TEK sat�
   pencere_bas = son_gorulme (hiç görülmediyse işin ilk 'şimdi'si), pencere_bit = şimdi, guncellendi.
   --sink merge (varsayılan) | overwrite (her yığında 200 satırı baştan yazar) | yok.
   İş başlarken tablo varsa son_gorulme / susan / şimdi buradan GERİ OKUNUR → yeniden başlatmada hafıza kaybolmaz (B7).
-  K-11a (Eren, 30 Kas) — HIZLI YOL / KAYIT YOLU: alarm her yığında (2 s) basılır; tablo AKIŞI BEKLETMEDEN arka plandaki bir iş
+  K-11a (Eren, 30 Kas) — HIZLI YOL / KAYIT YOLU: alarm her yığında (K-10b: 1 s) basılır; tablo AKIŞI BEKLETMEDEN arka plandaki bir iş
   parçacığıyla --tablo-aralik (30 s) aralıkla yazılır (her yığında yazmak A2'nin 4,6–5,1 s'lik gecikmesine ≥ 1 s eklerdi).
   Bedeli: çökmede tablo en çok ~30 s eski kalır → geri okunan son_gorulme en çok ~30 s geride; veri gönderen sensör ilk yığında düzelir.
   Checkpoint varsayılan s3a://islenmis/_checkpoint/iot/a2-tablo; --checkpoint gecici → /tmp (deneyler).
@@ -18,7 +18,10 @@ Ortak kural (K-10, Eren 28 Kas):
                    ~2 dk geç gelmeye devam ediyor → varışa bakan kural susmayı ~2 dk geç görür; kanit/b4/akis-bosluk-b4.txt)
   şimdi          = bütün sensörlerdeki en büyük olay_zamani            (duvar saati DEĞİL: Kafka/üretici takılırsa şimdi de durur
                    → 200 sensöre birden yanlış alarm çıkmaz; boru hattı arızası ↔ sensör arızası ayrılır)
-  susuyor        = şimdi − son_gorulme > --esik-s (4 s; sağlıklı sensörde en uzun boşluk 2,04 s, kanit/b4/esik-benzetim-b4.txt)
+  susuyor        = şimdi − son_gorulme > --esik-s (K-10b: 3 s; sağlam sensörde en uzun sessizlik 2,15 s, kanit/b6/k10b-benzetim.txt)
+K-10b (Eren, 2 Ara): eşik 4 → 3 s, yığın 2 → 1 s. Gecikme ≈ eşik + (0…yığın) + işleme (~1 s). Canlı (kanit/b6/a2-sonuc-k10b1.txt):
+  koşu ortasındaki susmalar 4,2–4,4 s (eski ayar dog1'de 4,5–6,3 s), 6/6, yanlış alarm 0. 0,5 s yığın 3,1–3,5 s veriyordu ama A1'in
+  2 s'yi aşan yığınlarını %9 → %19 yaptı (k10b2). Olay saatleri ~1 s adımlarla geldiği için 2,5 s eşik 3 s ile aynı sonucu verir.
 Yöntemler:
   tablo : (B) foreachBatch — her yığında sensör başına en büyük olay_zamani sürücüdeki son_gorulme tablosuna işlenir,
           sensorler.csv'deki 200 sensörün HEPSİ yoklanır → hiç veri göndermemiş sensör de yakalanır.
@@ -27,7 +30,7 @@ Yöntemler:
 Çıktı: her geçiş bir satır — tur 'sustu' (alarm) / 'dondu' (yeniden veri geldi, susma süresiyle). --alarm-kayit CSV'ye t_bitti ile.
 
 Çalıştırma:
-  docker compose exec spark spark-submit is/akis/a2_susan.py --mod ikisi --trigger 2 --esik-s 4
+  docker compose exec spark spark-submit is/akis/a2_susan.py --mod ikisi --trigger 1 --esik-s 3
   Deney: --yok-say sensor-000  → bu sensörün verisi girişte atılır ("hiç göndermeyen sensör" benzetimi)
 """
 import argparse
@@ -40,8 +43,8 @@ from pyspark.sql import SparkSession, functions as F
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--mod", default="tablo", choices=["tablo", "durum", "ikisi"])
-ap.add_argument("--esik-s", type=float, default=4.0, help="K-10: susma eşiği (s)")
-ap.add_argument("--trigger", type=float, default=2.0, help="K-08")
+ap.add_argument("--esik-s", type=float, default=3.0, help="K-10b: susma eşiği (s)")
+ap.add_argument("--trigger", type=float, default=1.0, help="K-10b: yoklama aralığı (s); A1 K-08 ile 2 s")
 ap.add_argument("--yok-say", default="", help="virgüllü sensör listesi: girişte atılır (hiç göndermeyen sensör deneyi)")
 ap.add_argument("--alarm-kayit", default=None, help="her geçişin (sustu/dondu) ekleneceği CSV (repo köküne göre)")
 ap.add_argument("--etiket", default="")
@@ -58,7 +61,7 @@ a = ap.parse_args()
 ESIK_MS = int(a.esik_s * 1000)
 
 spark = (SparkSession.builder.appName(f"a2-{a.mod}").config("spark.sql.session.timeZone", "UTC")
-         .config("spark.sql.streaming.numRecentProgressUpdates", "2000").getOrCreate())
+         .config("spark.sql.streaming.numRecentProgressUpdates", "5000").getOrCreate())
 spark.sparkContext.setLogLevel("WARN")
 
 SEMA = "olay_zamani STRING, sensor_id STRING"
@@ -249,7 +252,7 @@ if a.mod in ("tablo", "ikisi"):
     chk = f"/tmp/chk-a2-tablo-{etiket}-{int(time.time())}" if a.checkpoint == "gecici" else a.checkpoint
     sorgular.append(olay.writeStream.foreachBatch(tablo_yigin)
                     .option("checkpointLocation", chk)
-                    .trigger(processingTime=f"{a.trigger} seconds").start())
+                    .trigger(processingTime=f"{int(a.trigger * 1000)} milliseconds").start())
 if a.mod in ("durum", "ikisi"):
     from pyspark.sql.streaming.state import GroupStateTimeout
     durumlu = (olay.withWatermark("olay_zamani", "0 seconds")      # watermark = şimdi (en büyük olay_zamani)
@@ -258,7 +261,7 @@ if a.mod in ("durum", "ikisi"):
                                        "son_ms LONG, susuyor BOOLEAN", "Update", GroupStateTimeout.EventTimeTimeout))
     sorgular.append(durumlu.writeStream.outputMode("update").foreachBatch(durum_yigin)
                     .option("checkpointLocation", f"/tmp/chk-a2-durum-{etiket}-{int(time.time())}")
-                    .trigger(processingTime=f"{a.trigger} seconds").start())
+                    .trigger(processingTime=f"{int(a.trigger * 1000)} milliseconds").start())
 
 if TABLO_YAZ:
     threading.Thread(target=yazici, daemon=True).start()
