@@ -27,7 +27,7 @@
     yolu %0,265 kayıp (sınırda pay yok), 2,5 dk'da iki yolda 0. Durum belleği 60 / 74 MB. Update kipinde W uyarıyı geciktirmiyor.
   - Not: k13a koşusu bellek azlığında Claude Code tarafından durduruldu; kalan analiz + 2,5 dk oynatmaları elle tamamlandı (log'da yazılı).
     Bilgisayarda boş bellek ~0,5 GB'a düşüyor → uzun deneylerden önce tarayıcı vb. kapat.
-- **Onay bekleyen gerekçe:** K-11a (defterde "taslak — onay bekleniyor"). K-10b ve K-13 gerekçeleri Eren'in onayıyla yazıldı.
+- **Onay bekleyen gerekçe yok.** K-11a 3 Ara'da onaylandı; K-10b ve K-13 gerekçeleri Eren'in onayıyla yazıldı.
 - **B7'de (güvenlik incelemesi bulgusu, 30 Kas):** A2 geri okumasını sağlamlaştır — `sensorler.csv`'de olmayan anahtarları ve duvar saatinden
   ileri zamanları yok say (yoksa "şimdi" ileri kayar → toplu yanlış alarm); konu sıfırlanınca `akis_iot_a2`'yi de temizle (`--sil-checkpoint`
   şu an yalnız checkpoint'i siliyor). İkinci bulgu (`xxhash64` kasıtlı çakışma) kabul edildi: Kafka'ya yazma yetkisi gerektirir; gerekirse `sha2`.
