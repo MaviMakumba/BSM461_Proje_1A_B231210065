@@ -52,3 +52,7 @@
 2026-12-02,A,Z7,k15_z7_timetravel_restore_v2_satir,214285,satir,1,2026-11-15 (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,"RESTORE TO VERSION 0 (6.22 sn), Akdeniz=31220 tamamen kurtarildi"
 2026-12-02,A,Z7,k15_z7_sigkill_parquet_okunan_satir,149997,satir,1,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,SIGKILL (16.85 sn) sonrasi Parquet yarim/bozuk durum; _SUCCESS=False; etiket={'v1_yarim_yazma': 149997}
 2026-12-02,A,Z7,k15_z7_sigkill_delta_okunan_satir,3000000,satir,1,3000000 olay (K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,SIGKILL (25.91 sn) sonrasi Delta atomik v0 korundu; yetim=3 dosya; log=['00000000000000000000.json']
+2026-12-02,A,Z11,k15_z11_s3_kesinti_okuma_hata_suresi,22.460,sn,1,214285 olay (2026-11-15 K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,docker compose stop s3; Py4JJavaError
+2026-12-02,A,Z11,k15_z11_s3_kesinti_yazma_hata_suresi,14.868,sn,1,214285 olay (2026-11-15 K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,docker compose stop s3; Py4JJavaError
+2026-12-02,A,Z11,k15_z11_s3_toparlanma_suresi,11.060,sn,1,SeaweedFS container,AMD Ryzen 7 8845HS / 32 GiB RAM,docker compose start s3 -> healthy suresi
+2026-12-02,A,Z11,k15_z11_toparlanma_korunan_satir,214285,satir,1,214285 olay (2026-11-15 K-15),AMD Ryzen 7 8845HS / 32 GiB RAM,v0 kayipsiz korundu; v1=214285 (4.048 sn); esik/t1/t2 OK
