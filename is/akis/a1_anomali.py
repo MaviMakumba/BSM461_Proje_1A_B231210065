@@ -11,8 +11,10 @@
             Aynı sensör için ⚠ 10 dk'lık rapor penceresinde bir kez basılır (kayan pencereler üst üste biner).
 Kurallar: K-04 earliest · K-09a eşik (bölge × saat, medyan ± 5 × dss) · bölge mesajdan değil sensorler.csv'den alınır
 (mesajlarda bölge eksik olabiliyor, B1/B3) · sensor_id'siz kayıt atılır.
-K-12 (Eren, 30 Kas): birebir tekrarlar ham mesajın özetiyle (xxhash64(value) + olay_zamani) ayıklanır, durum watermark (2 dk) kadar.
+K-12 (Eren, 30 Kas): birebir tekrarlar ham mesajın özetiyle (xxhash64(value) + olay_zamani) ayıklanır, durum watermark (2,5 dk, K-13) kadar.
 (sensor_id, olay_zamani) anahtar OLAMAZ: k11a-merge verisinde 128.146 gerçek ölçümü (%11) atardı. Tekrar çiftleri ardışık ofsette, ≤ 1 ms arayla.
+K-13 (Eren, 3 Ara): watermark 2,5 dk. Aynı 15 dk kayıt (geç oranı 0,3) farklı W ile yeniden oynatıldı (--oynat-hiz): 2 dk'da uyarı sorgusu
+ölçümlerin %0,265'ini attı (sınırda pay yok), 2,5 dk'da iki sorguda kayıp 0. Update kipinde W uyarıyı geciktirmez, yalnız durum belleğini büyütür.
 
 B5 / K-11 — Delta çıktısı (oran kipi): s3a://tablolar/akis_iot_a1, satır = 10 dk rapor penceresi × sensör, anahtar
 (pencere_bas, anahtar). K-11b (Eren, 30 Kas) — satır İKİ şey taşır, iki ayrı sorgudan gelir:
@@ -56,7 +58,7 @@ ap.add_argument("--esik", default="s3a://tablolar/iot_esik",
 ap.add_argument("--k", type=float, default=5.0)
 ap.add_argument("--pencere", default="1 minute", help="oran kipi pencere uzunluğu (K-09e); anlik/pencere deneyleri 10 minutes ile koşmuştu")
 ap.add_argument("--kayma", default="10 seconds", help="oran kipi pencere adımı (K-09e); boş verilirse sabit pencere")
-ap.add_argument("--watermark", default="2 minutes", help="GEÇİCİ: kesin değer B6'da (K-13)")
+ap.add_argument("--watermark", default="150 seconds", help="K-13 (Eren, 3 Ara): 2,5 dk — en büyük gecikme 2 dk + 30 s pay")
 ap.add_argument("--olcum", default=None, help="gecikme ölçümlerinin ekleneceği CSV (repo köküne göre)")
 ap.add_argument("--etiket", default="")
 ap.add_argument("--sure", type=int, default=0, help="hazır olduktan sonra kaç saniye çalışsın (0 = sonsuz)")
@@ -70,6 +72,12 @@ ap.add_argument("--ilerleme-kayit", default=None, help="iş bitince her yığın
 ap.add_argument("--tekrar", default="parmak", choices=["parmak", "yok"],
                 help="K-12: birebir tekrar ayıklama — ham mesajın xxhash64 özeti + olay_zamani (watermark kadar hatırlanır) | yok")
 ap.add_argument("--tablo-trigger", type=float, default=30.0, help="K-11a: kayıt yolu (tabloya yazan sorgular) kaç saniyede bir")
+ap.add_argument("--oynat-hiz", type=int, default=0,
+                help="K-13 deneyi: Kafka'daki kaydı yeniden oynat (0 = canlı). Yığın = bu hız × sorgunun trigger'ı kadar mesaj; veri bitince iş kapanır")
+ap.add_argument("--oynat-sorgu", default="sayim", choices=["sayim", "alarm"],
+                help="oynatmada yalnız bu sorgu çalışır: sayim (tablo, --tablo-trigger boyunda yığın) | alarm (uyarı, --trigger boyunda)")
+ap.add_argument("--durum-kayit", default=None,
+                help="K-13: iş bitince her yığının watermark'ı, durum satırı/belleği ve watermark yüzünden atılan satırları bu CSV'ye")
 a = ap.parse_args()
 
 spark = (SparkSession.builder.appName(f"a1-{a.mod}")
@@ -83,7 +91,10 @@ sensor = spark.read.option("header", True).csv("s3a://ham/boyut/iot/sensorler.cs
 esik = spark.read.parquet(a.esik) if a.esik.endswith(".parquet") else spark.read.format("delta").load(a.esik)
 
 ham = (spark.readStream.format("kafka").option("kafka.bootstrap.servers", "kafka:29092")
-       .option("subscribe", "sensorler").option("startingOffsets", "earliest").load())   # K-04
+       .option("subscribe", "sensorler").option("startingOffsets", "earliest"))          # K-04
+if a.oynat_hiz:                      # K-13: canlıdaki yığın boyunu taklit et (watermark her yığından sonra ilerler)
+    ham = ham.option("maxOffsetsPerTrigger", int(a.oynat_hiz * (a.tablo_trigger if a.oynat_sorgu == "sayim" else a.trigger)))
+ham = ham.load()
 
 olay = (ham.select(F.from_json(F.col("value").cast("string"), SEMA).alias("o"), F.col("timestamp").alias("kafka_zamani"),
                   F.xxhash64("value").alias("parmak_izi"))       # K-12: ham mesajın 8 baytlık özeti (bütün alanlar)
@@ -295,7 +306,7 @@ def oran_yigin(df, yigin_id):
         isaretli_once.add((rapor_penceresi(r), r["anahtar"]))
         print(f"⚠ yığın {yigin_id}: {r['anahtar']} normal dışı · pencere {r['pencere_bas']:%H:%M} · oran %{r['deger']} "
               f"({r['anomali_sayisi']}/{r['olcum_sayisi']}) · Kafka'dan {t_bitti - r['son_kafka'].timestamp():.2f} s sonra")
-    if yeni_isaret:                  # bellek sınırlı kalsın: watermark (2 dk) geçince eski rapor penceresine olay gelmez → 30 dk'dan eskiyi at
+    if yeni_isaret:                  # bellek sınırlı kalsın: watermark (2,5 dk) geçince eski rapor penceresine olay gelmez → 30 dk'dan eskiyi at
         en_yeni = max(k[0] for k in isaretli_once)
         for k in [k for k in isaretli_once if k[0] < en_yeni - 1800]:
             isaretli_once.discard(k)
@@ -311,7 +322,14 @@ def alarm_tablo_yigin(df, yigin_id):  # kayıt yolu: aynı 1 dk kayan pencere, s
 
 sorgular = []
 etiket = a.etiket or f"t{a.trigger}"
-if a.mod == "oran":
+if a.oynat_hiz:                      # K-13 oynatma: tek sorgu, Kafka'daki veri bitince kendiliğinden kapanır
+    assert a.mod == "oran" and a.checkpoint == "gecici", "oynatma yalnız oran kipinde ve --checkpoint gecici ile"
+    df_, f = (sayim, sayim_yigin) if a.oynat_sorgu == "sayim" else (oran, oran_yigin)
+    assert a.oynat_sorgu == "alarm" or a.sink != "yok", "sayim oynatması tabloya yazar: --sink merge"
+    sorgular.append(df_.writeStream.queryName(a.oynat_sorgu).outputMode("update").foreachBatch(f)
+                    .option("checkpointLocation", f"/tmp/chk-a1-oynat-{etiket}-{int(time.time())}")
+                    .trigger(availableNow=True).start())
+elif a.mod == "oran":
     chk = f"/tmp/chk-a1-oran-{etiket}-{int(time.time())}" if a.checkpoint == "gecici" else a.checkpoint
     sorgular.append(oran.writeStream.queryName("alarm").outputMode("update").foreachBatch(oran_yigin)
                     .option("checkpointLocation", chk)
@@ -349,7 +367,10 @@ if a.hazir_dosyasi:
         print("HAZIR — veri bekleniyor")
     threading.Thread(target=hazir_bekle, daemon=True).start()
 
-if a.sure:
+if a.oynat_hiz:
+    for q in sorgular:
+        q.awaitTermination()
+elif a.sure:
     while not (a.hazir_dosyasi and os.path.exists(os.path.join("/kit", a.hazir_dosyasi))):
         time.sleep(0.5)
     bitis = time.time() + a.sure     # --sure dolunca YA DA --dur-dosyasi oluşunca temiz kapanış (ölçümler ve son tablo yazılır)
@@ -376,3 +397,24 @@ if a.ilerleme_kayit:                 # K-11a: her yığının süreleri (ms) —
                     d = p["durationMs"]
                     w.writerow([a.etiket, a.sink, q.name, p["batchId"], p["numInputRows"], d.get("triggerExecution"),
                                 d.get("addBatch"), yazma_suresi.get((q.name, p["batchId"]), "")])
+
+if a.durum_kayit:                    # K-13: watermark, durum belleği, watermark yüzünden atılan satırlar (Spark'ın kendi sayacı)
+    yol = os.path.join("/kit", a.durum_kayit)
+    yeni = not os.path.exists(yol)
+    with open(yol, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if yeni:
+            w.writerow(["etiket", "watermark_ayar", "sorgu", "yigin", "girdi_satir", "toplam_ms", "watermark", "en_buyuk_olay",
+                        "durum_satir", "durum_bellek_bayt", "atilan_tekrar_ayiklama", "atilan_pencere"])
+        for q in sorgular:
+            for p in q.recentProgress:
+                if not p["numInputRows"]:
+                    continue
+                ops = p.get("stateOperators") or []
+                ad = [o.get("operatorName", "") for o in ops]
+                atilan = {n: sum(o.get("numRowsDroppedByWatermark", 0) for o in ops if o.get("operatorName", "") == n) for n in set(ad)}
+                w.writerow([a.etiket, a.watermark, q.name, p["batchId"], p["numInputRows"], p["durationMs"].get("triggerExecution"),
+                            p.get("eventTime", {}).get("watermark", ""), p.get("eventTime", {}).get("max", ""),
+                            sum(o.get("numRowsTotal", 0) for o in ops), sum(o.get("memoryUsedBytes", 0) for o in ops),
+                            sum(v for n, v in atilan.items() if "Dedup" in n or "dedup" in n),
+                            sum(v for n, v in atilan.items() if not ("Dedup" in n or "dedup" in n))])

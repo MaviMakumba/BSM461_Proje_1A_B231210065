@@ -1,0 +1,104 @@
+# B4 / K-10 — akış verisinde gönderim aralığı ve susma · etiket k13a · ham kanit/b4/akis-k13a-ham.csv
+
+## Kapsam
+mesaj | sensorsuz_kirli | birebir_tekrar | ayni_sensor_ayni_ms_farkli_deger_grup | ayri_olcum | sensor | sure_s
+1755197 | 669 | 3420 | 159740 | 1751108 | 200 | 920.295
+
+## Sensör başına hız (ölçüm/s)
+en_yavas | medyan | en_hizli | en_yavas_sensor | en_hizli_sensor
+6.602 | 9.765 | 10.042 | sensor-152 | sensor-119
+
+## Aralık dağılımı — VARIŞ saatine göre (bütün mesajlar) (s)
+aralik | ort | p50 | p99 | p9999 | en_uzun | degisim_katsayisi | gt2s | gt5s | gt10s | gt30s | gt60s | gt120s
+1293715 | 0.105 | 0.002 | 1.011 | 1.027 | 191.380 | 3.319 | 47 | 2 | 1 | 1 | 1 | 1
+
+## En uzun 10 boşluk — VARIŞ saatine göre (bütün mesajlar)
+sensor_id | bas | ara
+sensor-019 | 2026-12-02 19:26:48.685000 | 191.380
+sensor-114 | 2026-12-02 19:31:46.471000 | 7.162
+sensor-114 | 2026-12-02 19:31:40.328000 | 4.100
+sensor-019 | 2026-12-02 19:26:41.522000 | 4.090
+sensor-114 | 2026-12-02 19:31:19.860000 | 3.074
+sensor-019 | 2026-12-02 19:26:45.614000 | 3.071
+sensor-019 | 2026-12-02 19:26:32.324000 | 3.066
+sensor-114 | 2026-12-02 19:30:36.942000 | 3.065
+sensor-114 | 2026-12-02 19:31:16.805000 | 3.055
+sensor-019 | 2026-12-02 19:26:17.011000 | 3.055
+
+## Aralık dağılımı — OLAY saatine göre (s)
+aralik | ort | p50 | p99 | p9999 | en_uzun | degisim_katsayisi | gt2s | gt5s | gt10s | gt30s | gt60s | gt120s
+1293507 | 0.105 | 0.004 | 0.909 | 1.024 | 300.535 | 3.126 | 6 | 1 | 1 | 1 | 1 | 1
+
+## En uzun 10 boşluk — OLAY saatine göre
+sensor_id | bas | ara
+sensor-019 | 2026-12-02 19:24:59.530000 | 300.535
+sensor-104 | 2026-12-02 19:29:10.966000 | 2.044
+sensor-104 | 2026-12-02 19:32:04.892000 | 2.036
+sensor-065 | 2026-12-02 19:24:22.446000 | 2.034
+sensor-052 | 2026-12-02 19:23:41.516000 | 2.028
+sensor-178 | 2026-12-02 19:26:29.263000 | 2.027
+sensor-169 | 2026-12-02 19:27:41.949000 | 1.979
+sensor-156 | 2026-12-02 19:22:35.064000 | 1.798
+sensor-200 | 2026-12-02 19:32:32.525000 | 1.670
+sensor-013 | 2026-12-02 19:28:18.696000 | 1.659
+
+## Aralık dağılımı — VARIŞ saatine göre, yalnız zamanında gelenler (gecikme ≤ 5 s) (s)
+aralik | ort | p50 | p99 | p9999 | en_uzun | degisim_katsayisi | gt2s | gt5s | gt10s | gt30s | gt60s | gt120s
+905411 | 0.150 | 0.002 | 1.016 | 2.032 | 300.780 | 3.178 | 196 | 1 | 1 | 1 | 1 | 1
+
+## En uzun 10 boşluk — VARIŞ saatine göre, yalnız zamanında gelenler (gecikme ≤ 5 s)
+sensor_id | bas | ara
+sensor-019 | 2026-12-02 19:24:59.285000 | 300.780
+sensor-026 | 2026-12-02 19:29:30.425000 | 3.046
+sensor-065 | 2026-12-02 19:28:54.543000 | 2.076
+sensor-109 | 2026-12-02 19:27:12.201000 | 2.067
+sensor-141 | 2026-12-02 19:28:53.491000 | 2.056
+sensor-078 | 2026-12-02 19:31:36.226000 | 2.051
+sensor-148 | 2026-12-02 19:30:11.346000 | 2.050
+sensor-185 | 2026-12-02 19:28:33.031000 | 2.049
+sensor-013 | 2026-12-02 19:30:47.148000 | 2.046
+sensor-156 | 2026-12-02 19:22:35.005000 | 2.045
+
+## Geç veri: gecikme dağılımı (varış − olay, s)
+olcum | gec_yuzde | p50 | p85 | p90 | p99 | en_cok | negatif
+1751108 | 29.990 | 0.000 | 75.030 | 90.108 | 116.984 | 120.000 | 0
+
+## Geç veri sensörlere dağınık mı? (sensör başına geç pay %)
+en_az | medyan | en_cok
+28.713 | 30.039 | 31.253
+
+## Geç veri topluca mı geliyor? Aynı sensörden aynı varış saniyesinde gelen GEÇ ölçüm sayısı
+ayni_saniyede_gec | kez
+1 | 29547
+2 | 41525
+3 | 39779
+4 | 28995
+5 | 17156
+6 | 8334
+7 | 3509
+8 | 1381
+9 | 425
+10 | 150
+11 | 34
+12 | 10
+13 | 2
+
+## Geç ölçümün olay anında, aynı sensörün zamanında gelen en yakın önceki ölçümü kaç s önce? (büyükse = sensör o arada 'sessiz' görünür)
+gec_olcum | p50 | p99 | en_cok
+525154 | 0.495 | 0.998 | 2.911
+
+## SUSMA bölümleri: olay saatinde > 30 s boşluk (koşunun tamamı); aynı sensörün varış saatindeki en uzun boşluğu
+sensor_id | son_olcum_olay_ani | olay_boslugu_s | son_varis_ani | varis_boslugu_s | varis_saatinin_gecikmesi_s
+sensor-019 | 2026-12-02 19:24:59.530000 | 300.500 | 2026-12-02 19:26:48.685000 | 191.400 | 109.200
+sensor-114 | 2026-12-02 19:29:59.522000 | 300.500 | 2026-12-02 19:31:53.633000 | 186.400 | 114.100
+
+## Susan sensörün son ölçümünden sonra gelen GEÇ mesajlar (susmayı varış saatinde geciktiren)
+sensor_id | susmadan_sonra_varan_mesaj | son_varis_susmadan_s_sonra
+sensor-019 | 218 | 109.200
+sensor-114 | 217 | 114.100
+
+## Sağlıklı sensörler (susma bölümü yok) — en uzun boşluk (yanlış alarm riskini belirler)
+saat | sensor | en_uzun | p99999
+olay saati | 198 | 2.044 | 1.390
+varis saati (hepsi) | 198 | 2.042 | 2.022
+varis saati (zamaninda) | 198 | 3.046 | 2.045

@@ -1,0 +1,18 @@
+[k13a] 19:20:03 konu sıfırlanıyor · üretici 900 s · geç oranı 0.3
+[k13a] 19:35:25 kayıt bitti · toplam 1.751.775
+# Kafka'dan okunan: 1755197 mesaj → kanit/b4/akis-k13a-ham.csv
+[k13a] sayim W=60 minutes bitti · 299 s
+[k13a] sayim W=30 seconds bitti · 285 s
+[k13a] sayim W=1 minute bitti · 305 s
+[k13a] sayim W=90 seconds bitti · 306 s
+[k13a] sayim W=2 minutes bitti · 298 s
+[k13a] sayim W=3 minutes bitti · 303 s
+[k13a] alarm W=30 seconds bitti · 409 s
+[k13a] alarm W=1 minute bitti · 434 s
+[k13a] alarm W=90 seconds bitti · 456 s
+[k13a] alarm W=2 minutes bitti · 440 s
+[k13a] alarm W=3 minutes bitti · 451 s
+[k13a] 20:43:01 analiz bitti → kanit/b6/k13-sonuc-k13a.txt
+[k13a] sayim W=150 seconds bitti (ek, 2 Ara)
+[k13a] alarm W=150 seconds bitti (ek, 2 Ara)
+[k13a] not: Claude Code betiği bellek azlığında durdurdu (alarm 3 dk konteynerde bitti); analiz ve W=150 seconds oynatmaları 3 Ara'da elle çalıştırıldı

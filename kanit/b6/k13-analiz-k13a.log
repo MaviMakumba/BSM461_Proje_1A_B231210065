@@ -1,0 +1,24 @@
+# B6 / K-13 — watermark deneyi · etiket k13a
+
+## 1. Gerçek gecikme (Kafka dökümü, varış − olay saati) · 1,754,528 mesaj
+geç (> 10 s): 526,188 = %29.99 · geç olanlarda gecikme en az / medyan / p99 / en çok: 30.0 / 75.0 / 119.0 / 120.0 s
+basit model (gecikmesi > W olan atılır): W=60dk %0.000 · W=30s %29.990 · W=1dk %20.004 · W=90s %10.032 · W=2dk %0.000 · W=150s %0.000 · W=3dk %0.000
+
+## 2. Tablo sorgusu (sayim, 30 s'lik yığınlar = canlıdaki K-11a kayıt yolu) · referans W=60 minutes: Σ olcum_sayisi 1,751,108
+W | Σ olcum_sayisi | kayıp (tablo, ref'e göre) | Spark sayacı: atılan (tekrar ayıklama + pencere) | basit model | en büyük durum satırı | en büyük durum belleği (MB) | yığın ms medyan / p95
+60 minutes | 1,751,108 | %0.000 (0) | 0 + 0 | %0.000 | 1,751,707 | 491.6 | 8746 / 10011
+30 seconds | 1,504,593 | %14.078 (246,515) | 246,993 + 0 | %29.990 | 85,484 | 24.9 | 8597 / 10519
+1 minute | 1,666,983 | %4.804 (84,125) | 84,285 + 0 | %20.004 | 133,717 | 38.1 | 9037 / 11423
+90 seconds | 1,750,515 | %0.034 (593) | 593 + 0 | %10.032 | 187,578 | 60.4 | 9066 / 10895
+2 minutes | 1,751,108 | %0.000 (0) | 0 + 0 | %0.000 | 245,720 | 73.1 | 9146 / 10912
+150 seconds | 1,751,108 | %0.000 (0) | 0 + 0 | %0.000 | 302,491 | 74.1 | 8490 / 11292
+3 minutes | 1,751,108 | %0.000 (0) | 0 + 0 | %0.000 | 358,952 | 125.0 | 9178 / 10653
+
+## 3. Uyarı sorgusu (alarm, 2 s'lik yığınlar; tabloya yazmaz) — kayıp yalnız Spark sayacıyla
+W | yığın | girdi | atılan (tekrar ayıklama + pencere) | atılan / girdi | basit model | en büyük durum satırı | bellek (MB) | yığın ms medyan / p95
+30 seconds | 439 | 1,755,197 | 514,372 + 0 | %29.306 | %29.990 | 45,036 | 11.4 | 824 / 1141
+1 minute | 439 | 1,755,197 | 344,612 + 0 | %19.634 | %20.004 | 88,242 | 20.2 | 884 / 1191
+90 seconds | 439 | 1,755,197 | 170,549 + 0 | %9.717 | %10.032 | 137,167 | 32.1 | 951 / 1215
+2 minutes | 439 | 1,755,197 | 4,646 + 0 | %0.265 | %0.000 | 193,267 | 50.9 | 924 / 1143
+150 seconds | 439 | 1,755,197 | 0 + 0 | %0.000 | %0.000 | 250,684 | 59.7 | 970 / 1234
+3 minutes | 439 | 1,755,197 | 0 + 0 | %0.000 | %0.000 | 307,957 | 71.3 | 947 / 1267
