@@ -481,7 +481,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   Tekrar çiftleri: 2.351'in hepsi aynı bölümde, **ardışık ofsette**, CreateTime farkı en çok **1 ms** → ayıklama durumunu kısa süre tutmak yeter.
   A1'e etkisi: sıçrama 3.459 → 3.454, oran farkı 0,0002 puan (alarm kararı değişmiyor); ölçüm sayıları ayıklanmazsa %0,2 şişik kalır.
 - **Alternatifler:** (1) ayıklama yok · (2) ham mesajın 8 baytlık özeti + olay_zamani · (3) ham mesajın tamamı + olay_zamani · (iii) elendi (ölçümle).
-- **Seçim (Eren, 30 Kas): (2).** A1'de `isaretli.dropDuplicates(["parmak_izi", "olay_zamani"])`, watermark (şimdilik 2 dk, K-13) geçince durum
+- **Seçim (Eren, 30 Kas): (2).** A1'de `isaretli.dropDuplicates(["parmak_izi", "olay_zamani"])`, watermark (o gün 2 dk; K-13'te 2,5 dk oldu) geçince durum
   silinir. A2'de ayıklama yok: A2 sensör başına en büyük olay saatini tutuyor, tekrar sonucu değiştirmez.
 - **Gerekçe (Eren, 30 Kas):** *"Mesajlarda olay kimliği olmadığı için tekrarı mesajın kendisinden tanıyorum: her mesajın
   8 baytlık özetini ve olay saatini anahtar yaptım. Ölçümde bu yöntem 2.351 tekrarı attı ve geriye üreticinin gönderdiği sayının tam kendisi
@@ -605,13 +605,50 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   en yeni olay saati) ve yöntem seçimi etkilenmez.
 - **Ders:** Zamanlamaya bağlı benzetimde başlangıç anı (faz) taranmalı; tek faz rastlantıyı kural gibi gösterebilir.
 
+### K-13 · Watermark = **2,5 dk** (eski geçici: 2 dk) — `ÖLÇÜLDÜ` (B6, 2–3 Ara · kayıt + yeniden oynatma `k13a`)
+- **Soru:** Geç gelen ölçümü Spark ne kadar beklesin? Watermark = "şimdiye kadar görülen en yeni olay saati − W". Bunun gerisinde kalan
+  ölçüm atılır (A1'de tekrar ayıklama adımı atar). Kısa W → kayıp; uzun W → daha çok durum belleği. A1 update kipinde çalıştığı için W
+  **uyarıyı geciktirmez** (pencere her yığında güncellenir), yalnız belleği büyütür.
+- **Deney (`is/olcum/b6_k13_deneyi.sh`, analiz `b6_k13_analiz.py`):** üretici 15 dk, 2000 msg/s, **geç oranı 0,3** (kartın %15'inin iki katı —
+  zor durum) Kafka'ya yazdı. Aynı kayıt A1'e her W için **yeniden oynatıldı** (`--oynat-hiz 2000`: yığın boyu canlıdaki gibi; uyarı sorgusu
+  2 s = 4.000 mesaj, tablo sorgusu 30 s = 60.000 mesaj). Herkes birebir aynı veriyi gördüğü için fark yalnız W'den.
+- **Gerçek gecikme (Kafka dökümü):** 1.754.528 ölçümün %29,99'u geç; gecikme 30,0 … **120,0 s** (medyan 75 s). 2 dk'yı aşan yok.
+- **Sonuç (`kanit/b6/k13-sonuc-k13a.txt`, yığın verisi `k13-durum.csv`):**
+
+  | W | uyarı yolu kayıp (Spark sayacı) | tablo yolu kayıp (Σ ölçüm ↔ ref 60 dk) | durum belleği uyarı / tablo | yığın ms medyan uyarı / tablo |
+  |---|---|---|---|---|
+  | 30 s | %29,31 | %14,08 | 11 / 25 MB | 824 / 8597 |
+  | 1 dk | %19,63 | %4,80 | 20 / 38 MB | 884 / 9037 |
+  | 90 s | %9,72 | %0,034 | 32 / 60 MB | 951 / 9066 |
+  | 2 dk (eski) | **%0,265** | %0 | 51 / 73 MB | 924 / 9146 |
+  | **2,5 dk** | **%0** | **%0** | **60 / 74 MB** | 970 / 8490 |
+  | 3 dk | %0 | %0 | 71 / 125 MB | 947 / 9178 |
+
+  - Uyarı yolu basit modele uyuyor: kayıp ≈ P(gecikme > W) (30 s → %30, 1 dk → %20, 90 s → %10).
+  - Tablo yolu daha az kaybeder: 30 s'de bir çalıştığı için geç ölçüm fiilen ~W + 30 s bekleyebiliyor.
+  - 2 dk = en büyük gecikmenin tam kendisi, pay sıfır: 119–120 s geciken ölçümler sınırın öbür yanına düşüyor (%0,265 ≈ gecikmesi
+    ~119 s'yi aşanlar; > 118 s olanlar %0,67).
+  - Çapraz doğrulama: tablo kaybı Spark'ın `numRowsDroppedByWatermark` sayacıyla tutuyor (593 ↔ 593; 84.125 ↔ 84.285; fark A1'in
+    sensor_id süzgecinden).
+  - Kart oranında (%15) kayıp yaklaşık yarıya iner (tahmin: 2 dk'da ~%0,13 → yine %0,1'in üstünde; 2,5 dk'da 0).
+- **Seçim (Eren, 3 Ara): W = 2,5 dk. Gerekçe (Eren, 3 Ara):** *"Watermark'ı 2,5 dakika seçtim. Kartta geç ölçümler en çok 2 dakika gecikiyor,
+  ölçümde de en büyük gecikme tam 120 saniye çıktı. Aynı 15 dakikalık kaydı farklı watermark'larla yeniden oynattım. 2 dakikada tabloya yazan
+  sorgu hiçbir şey kaybetmedi ama uyarı sorgusu ölçümlerin %0,27'sini attı, çünkü sınırda hiç pay kalmıyordu. 2,5 dakikada iki yolda da kayıp
+  sıfır; bedeli birkaç on MB durum belleği, yığın süreleri değişmedi."*
+- **Bedeli:** durum belleği uyarı yolunda 51 → 60 MB, tablo yolunda 73 → 74 MB (Spark toplamı 4,46 GiB yanında önemsiz). Pay 30 s: gerçek
+  gecikmeler kartı 30 s'den fazla aşarsa kayıp yeniden başlar — bu bir varsayım, kartın "en çok 2 dk" sözüne dayanıyor.
+- **Hoca sorarsa:**
+  - *"Watermark kaç, kartın hangi sayısından?"* → 2,5 dk: kartın en büyük gecikmesi 2 dk + 30 s pay. Ölçülen en büyük gecikme 120,0 s.
+  - *"Kaç olay kaçırdınız?"* → 2,5 dk'da 1.754.528 ölçümde 0 (geç oranı kartın iki katıyken). 2 dk'da 4.646 (%0,265).
+  - *"Neden 3 dk değil?"* → Ölçtük: 3 dk ek kayıp kazancı getirmedi, tablo yolunda belleği 74 → 125 MB yaptı.
+  - *"Uzun watermark uyarıyı geciktirmez mi?"* → Bizde hayır: update kipi, uyarı ilk yığında çıkıyor; W yalnız belleği etkiliyor.
+
 ---
 
 ## Bekleyen kararlar (bölüm geldikçe yukarıya taşınır)
 
 | Kod | Karar | Bölüm | Ölçüm planı (kısa) |
 |---|---|---|---|
-| K-13 | Watermark süresi | B6 | kart oranı ↔ 0,3 → kaçırılan olay sayısı |
 | K-14 | Teslim garantisi (en az bir kez ↔ tam bir kez) | B7 | yeniden başlatmada kayıp/çift sayım |
 
 ---

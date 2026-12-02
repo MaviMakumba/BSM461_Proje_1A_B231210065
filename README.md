@@ -308,6 +308,8 @@ docker compose exec araclar python araclar/uretici.py --grup B231210065 --sablon
 - Checkpoint'ler `s3a://islenmis/_checkpoint/iot/` altında kalıcıdır: iş yeniden başlarsa kaldığı yerden devam eder. **Kafka konusunu
   sıfırlarsanız checkpoint'i de sıfırlayın** (`--sil-checkpoint`), yoksa iş artık var olmayan ofsetleri arar.
 - A1 birebir tekrar eden mesajları ayıklar (ham mesajın özeti + olay saati, K-12). A2 başlarken son durumunu `akis_iot_a2`'den geri okur.
+- A1'in watermark'ı 2,5 dk (K-13): 2,5 dk'dan geç gelen ölçüm sayılmaz. Ölçümde (geç oranı %30, en geç 120 s) kayıp 0. Geç
+  ölçümler yine de tabloya en çok 30 s sonra yansır (tablo 30 s'de bir yazılır).
 - A2 sensörü son ölçümünden 3 s sonra "susuyor" sayar ve 1 s'de bir yoklar (K-10b): koşu ortasındaki susmalar 4,2–4,4 s'de yakalanır.
-- Deney betikleri (`is/olcum/b*.sh`) gerçek tablolara yazmaz (`--sink yok` ya da `_k11a_*`, `_dog_*` deney tabloları, `--checkpoint gecici`).
+- Deney betikleri (`is/olcum/b*.sh`) gerçek tablolara yazmaz (`--sink yok` ya da `_k11a_*`, `_dog_*`, `_k13_*` deney tabloları, `--checkpoint gecici`).
 - Bellek: A1 + A2 birlikte Spark kapsayıcısında en çok 4,46 GiB (K-10b ayarıyla; `kanit/b6/k10b1-bellek.csv`; B5'te 4,33 GiB); bütün kit sınırı 6,62 GiB.

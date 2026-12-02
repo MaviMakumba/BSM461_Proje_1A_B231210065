@@ -41,6 +41,7 @@ gerekiyor. İkisi aynı anda olamaz. Hangisinden nasıl ödün verdiğimizi **de
 - **Geç veri:** Ölçüm 10:00'da alındı ama 10:02'de geldi. Olay zamanı ile geliş zamanı farklı.
 - **Watermark:** Spark'a "en fazla şu kadar geç gelen veriyi bekle, daha geç geleni at" demek.
   Uzun watermark → az kayıp ama geç sonuç. Kısa watermark → hızlı sonuç ama daha çok kayıp.
+  (Bizde — update kipinde — uzun watermark sonucu geciktirmiyor, belleği büyütüyor; bkz. §8.)
 - **Checkpoint:** Spark'ın "nerede kaldım" defteri. İş çökerse oradan devam eder.
 - **Delta:** S3'teki tablo biçimi. Yazma ya tamamen olur ya hiç olmaz (yarım tablo kalmaz).
 
@@ -399,8 +400,53 @@ tepe yükte bu payı korumak istedim."
 - *S: Koşu başında susan sensör?* → Koşunun başından 5,4 s'de bulundu (eski ayarda 6,4 s). İşin açılışına özgü, bir kez olur.
 
 
-## 8. Watermark deneyi (B6) — sunumdaki ana kararım
-[doldurulacak: iki oranda kaçırılan olay sayısı, seçilen watermark ve gerekçesi]
+## 8. Watermark deneyi (B6) — sunumdaki ana kararım (K-13, 2–3 Ara)
+
+**Sorun basitçe:** Sensör ölçümü 10:00:00'da alıyor ama ölçüm bazen 10:02'de geliyor (ağ gecikmesi). Spark'ın "10:00–10:01 dakikasının
+sayısı" gibi sonuçları ne zamana kadar açık tutacağına karar vermesi lazım. **Watermark** bu bekleme süresi: Spark o ana kadar gördüğü en yeni
+olay saatinden W kadar geriye bir çizgi çeker. Çizginin gerisinde kalan ölçüm "çok geç" sayılıp atılır.
+- Örnek (W = 2 dk): Spark en son 10:05:00 damgalı bir ölçüm gördüyse çizgi 10:03:00'tedir. Şimdi 10:02:59 damgalı bir ölçüm gelirse atılır.
+- W kısa → çok ölçüm atılır (kayıp). W uzun → Spark daha çok şeyi hafızada tutar (bellek).
+- Bizim A1 sorgusu update kipinde: sonuç her 2 s'de güncelleniyor. Bu yüzden uzun W **uyarıyı geciktirmiyor**, yalnız belleği büyütüyor.
+  (Append kipinde olsaydı pencere ancak W geçince yazılırdı; o zaman W doğrudan gecikme olurdu.)
+
+**Kart ne diyor:** olayların %15'i 30 s – 2 dk geç gelir; kayıp ≤ %0,1 olmalı.
+
+**Deney — "bir kez kaydet, defalarca oynat":**
+1. Üretici 15 dakika boyunca saniyede 2000 ölçüm gönderdi, **geç oranını kartın iki katı (%30)** yaptım (zor durumu sınamak için). Kafka hepsini sakladı.
+2. A1'i bu **aynı** kayda her W için baştan çalıştırdım (yığın boyu canlıdaki gibi). Veri birebir aynı → farkı yalnız W yaratıyor.
+3. İki yolu ayrı ölçtüm: **uyarı yolu** (2 s'lik yığınlar) ve **tablo yolu** (30 s'lik yığınlar, Delta'ya yazan).
+4. Kaybı iki yoldan saydım: Spark'ın kendi "watermark yüzünden atıldı" sayacı ve tablodaki ölçüm toplamının W = 60 dk referansıyla farkı. İkisi tuttu.
+
+| W | uyarı yolunda kaybolan | tablo yolunda kaybolan | Spark'ın hafızası (uyarı / tablo) |
+|---|---|---|---|
+| 30 s | %29,3 | %14,1 | 11 / 25 MB |
+| 1 dk | %19,6 | %4,8 | 20 / 38 MB |
+| 90 s | %9,7 | %0,03 | 32 / 60 MB |
+| 2 dk | **%0,265** (4.646 ölçüm) | %0 | 51 / 73 MB |
+| **2,5 dk** | **0** | **0** | **60 / 74 MB** |
+| 3 dk | 0 | 0 | 71 / 125 MB |
+
+1.754.528 ölçümün %29,99'u geç geldi; en geç olan **tam 120,0 s**.
+
+**Ne öğrendim:**
+- Uyarı yolunda kayıp basit hesapla birebir: W'den uzun geciken ölçümler kayboluyor (30 s → %30, 1 dk → %20, 90 s → %10).
+- Tablo yolu daha az kaybediyor, çünkü 30 saniyede bir çalışıyor; geç ölçüme fiilen ~30 s fazladan süre tanınıyor.
+- **2 dk tam sınır, pay yok.** 119–120 s geciken ölçümler çizginin öbür yanına düşüyor → uyarı yolunda %0,265, kartın %0,1 sınırının üstünde.
+  Kart oranında (%15) bu yaklaşık yarıya iner (~%0,13), yine sınırın üstünde.
+
+**Seçimim: W = 2,5 dk.** (Eren, 3 Ara) *"Watermark'ı 2,5 dakika seçtim. Kartta geç ölçümler en çok 2 dakika gecikiyor, ölçümde de en büyük
+gecikme tam 120 saniye çıktı. Aynı 15 dakikalık kaydı farklı watermark'larla yeniden oynattım. 2 dakikada tabloya yazan sorgu hiçbir şey
+kaybetmedi ama uyarı sorgusu ölçümlerin %0,27'sini attı, çünkü sınırda hiç pay kalmıyordu. 2,5 dakikada iki yolda da kayıp sıfır; bedeli
+birkaç on MB durum belleği, yığın süreleri değişmedi."*
+
+**Soru-cevap:**
+- *S: Watermark kaç, kartın hangi sayısından?* → 2,5 dk = kartın en büyük gecikmesi (2 dk) + 30 s pay.
+- *S: Kaç olay kaçırdınız?* → 2,5 dk'da 1,75 milyon ölçümde **0**, üstelik geç oranı kartın iki katıyken. 2 dk'da 4.646.
+- *S: Neden 3 dk değil?* → Ölçtüm: 3 dk kayıpta ek kazanç getirmedi, tablo yolunda belleği 74'ten 125 MB'a çıkardı.
+- *S: Uzun watermark uyarıyı geciktirmez mi?* → Bizde hayır. Update kipinde uyarı ilk yığında çıkıyor; W yalnız ne kadar süre hatırlanacağını belirliyor.
+- *S: Gecikme kartı aşarsa?* → 2,5 dk'yı aşan ölçümler atılır. Pay 30 s; kartın "en çok 2 dk" sözüne dayanıyor. Gerçek sistemde bu sayı izlenmeli.
+- *S: Neden kayıt + oynatma, neden canlı değil?* → Canlıda her koşunun verisi farklı olurdu; aynı kaydı oynatınca farkı yalnız W yaratıyor.
 
 ## 9. Yeniden başlatma ve teslim garantisi (B7)
 [doldurulacak]
