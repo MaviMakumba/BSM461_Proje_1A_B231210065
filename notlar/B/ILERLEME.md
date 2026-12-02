@@ -36,6 +36,9 @@
 - **Açık bulgu → B6'nın İLK işi (K-10b):** `dog1`'de A2 bir susmayı **6,3 s**'de yakaladı (B4'te en çok 5,1). Kök neden ayrıştırıldı: işleme
   payı değişmedi (~1,1 s), fark 2 s'lik yığın sınırı; K-10 tavanı ~7 s. Dene: A2 `--trigger 1` ve/veya `--esik-s 3` → aynı yöntem
   (`b5_dogrulama_deneyi.sh` benzeri, `b4_a2_analiz.py`), hedef tavan ≤ 5 s, yanlış alarm 0. Sonra K-10'u güncelle, sunum §7.5 ⚠ notunu kapat.
+- **B7'de (güvenlik incelemesi bulgusu, 30 Kas):** A2 geri okumasını sağlamlaştır — `sensorler.csv`'de olmayan anahtarları ve duvar saatinden
+  ileri zamanları yok say (yoksa "şimdi" ileri kayar → toplu yanlış alarm); konu sıfırlanınca `akis_iot_a2`'yi de temizle (`--sil-checkpoint`
+  şu an yalnız checkpoint'i siliyor). İkinci bulgu (`xxhash64` kasıtlı çakışma) kabul edildi: Kafka'ya yazma yetkisi gerektirir; gerekirse `sha2`.
 - **İleride (B8/B9):** küçük dosya — A1 tablosunda 25 dk'da 699 dosya (ort. 6 KB) → periyodik `OPTIMIZE` + `VACUUM` (Z4 ile bağla).
   A2 çökerse tablo ≤ 30 s eski (B7'de ölç). Bellek payı ~1 GiB (B8 tepe yükte ilk sınır olabilir).
 - **Deney tabloları** S3'te duruyor (`_k11a_*`, `_dog_*`, `_tani_*`); gerçek tablolarla karışmaz, istenirse `b5_s3_klasor.py sil` ile silinir.
@@ -44,7 +47,7 @@
 1. K-10b (yukarıda). 2. K-13: watermark süresi ↔ kart geç oranı (`--gec-orani 0.3`) → kaçırılan olay sayısı. Watermark şu an 2 dk (A1 pencereleri
    + K-12 ayıklama durumu aynı watermark'ı kullanıyor → süre büyürse ayıklama belleği de büyür: ölç).
 
-### Ekip mesajı — 30 Kas (Eren gönderecek, son hâli)
+### Ekip mesajı — 30 Kas (gönderildi)
 **Herkese**
 - main'i çekin. B5 bitti: akış sonuçları Delta'da (`s3a://tablolar/akis_iot_a1`, `akis_iot_a2`). Nasıl çalıştırılır → README "Akış hattımız".
 - K-15: toplu veriyi `--son-gun 2026-11-23` ile üretin (komut README'de); kontrol: üretici "6.050 tekrar" yazmalı. Yoksa sayılarımız tutmaz.
@@ -65,7 +68,18 @@
   (iot_esik, iot_t1, iot_t2) için PR açar mısın? K-15 verisiyle mi üretildi?
 - Toplu veride kurgulanmış susma yok (`kanit/b4/toplu-bosluk.txt`) → T2 "veri kaybı" oranı gürültü tabanı; raporda böyle yazılsın.
 
+### Ekip mesajı — 2 Ara (TASLAK; oturum sonunda bugünkü işlerle birleştirilip gönderilecek)
+**C'ye (PR #10 incelemesi)**
+- K-15 sayıları birebir tuttu (6.050 tekrar, 2.987.912 temiz); `delta_scan` + `esik_asildi` kullanımı doğru; 28 Kas'ın 4 isteği kapandı.
+- `kanit/c_pano.png`'deki A1/A2 satırları Z6 örnek verisi (`z6_mongo_yukle_olcum.py:93`): A2'de 10 sensör, hepsi 0 sn, tarih 23 Kas;
+  A1 pencere sonları küsuratlı (bizimkiler tam 10 dk). README "Akış hattımız" ile A1+A2'yi çalıştırıp görüntüyü yeniden al. Delta tablosu
+  yoksa pano sessizce örneğe düşüyor → uyarı ya da "örnek veri" etiketi.
+- `INSTALL delta` ilk çalışmada internetten iniyor → imaja önceden kur (10 Ara sıfırdan kurulum / gösterim ağsız olabilir).
+- Oran sütununa "%" ekle. `c_z10_temizleme_ozeti.txt` altındaki Türkçe karakterler bozuk.
+- Rapor: ORTAK.md §7'ye göre herkes `rapor/bolum-XX.md` yazar, **birleştiren C** → iskeleti (bölüm listesi + biçim) C açsın; B: 6 ve 8.
+
 ### Geçmiş notlar
+- 30 Kas: ekip mesajı gönderildi (C, PR #10'da uyguladı).
 - 30 Kas: B5 kapandı (bu oturum). Ekip mesajı yukarıda.
 - 28 Kas: B3 kapandı (K-09d/e, `enj2` 40/40, en çok 3,67 s) → PR #7 merge (ba6c9a7). K-15 (`--son-gun 2026-11-23`), K-16 (`bolge`).
   C'nin PR #3–4'ü, A'nın PR #6'sı alındı. Spark tek işte ~3 GB → uzun koşularda belleğe dikkat.
