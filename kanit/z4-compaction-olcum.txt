@@ -1,0 +1,22 @@
+BSM 461 | Grup B231210065 | Rol A | Z4 Object Storage, Bölümleme ve Compaction Kanıtı
+Tarih: 2026-12-02
+Veri: K-15 kanonik veri (3.000.000 satır, 14 tarih bölümü, Parquet + Zstd)
+Tam tarama eşleşen satır: 1,539,233 | Tek gün (2026-11-15) eşleşen satır: 109,775
+
+1. Dosya Sayısı ve Boyut Dağılımı:
+Durum            | Dosya | Toplam (MiB) | Min (KiB) | Ort (KiB) | Max (KiB)
+-----------------|-------|--------------|-----------|-----------|----------
+kucuk_dosyalar   |   280 |        36.00 |     131.1 |     131.7 |     132.0
+kompakt          |    14 |        32.85 |    2401.1 |    2402.9 |    2405.5
+- Dosya azaltımı: 280 -> 14 (20.0x)
+- Compaction ek boyut kazanımı (metadata/footer azalması): %8.75
+- Compaction işlem süresi: 3.74 sn
+
+2. 3 Tekrarlı Okuma Süreleri (sn):
+Senaryo                | Tekrar 1 | Tekrar 2 | Tekrar 3 | Ortalama | Medyan | İyileşme
+-----------------------|----------|----------|----------|----------|--------|---------
+kucuk / tam (14g)      |    2.037 |    1.007 |    0.996 |    1.346 |  1.007 |    1.00x
+kompakt / tam (14g)    |    0.465 |    0.386 |    0.408 |    0.419 |  0.408 |    3.21x
+kucuk / tek gun        |    0.312 |    0.317 |    0.340 |    0.323 |  0.317 |    1.00x
+kompakt / tek gun      |    0.265 |    0.210 |    0.214 |    0.230 |  0.214 |    1.41x
+- Kompakt katmanda partition pruning (14g -> 1g) hızlanması: 1.83x

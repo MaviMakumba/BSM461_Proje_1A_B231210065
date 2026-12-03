@@ -1,0 +1,37 @@
+BSM 461 | Grup B231210065 | Rol A | Z7 Delta Lake Time Travel ve Kesilen Yazma (SIGKILL) Kanıtı
+Tarih: 2026-12-02
+
+================================================================================
+1. DELTA LAKE SÜRÜMLEME, TIME TRAVEL VE RESTORE (s3a://islenmis/z7_deney/delta_tt)
+================================================================================
+- v0 (WRITE, 2026-11-15 K-15): 214,285 satır | Akdeniz: 31,220 | Süre: 8.50 sn
+- v1 (DELETE bolge='Akdeniz'): 183,065 satır | Akdeniz: 0 | Süre: 3.48 sn
+- Time Travel (versionAsOf=0): 214,285 satır | Akdeniz: 31,220 | Süre: 1.56 sn
+- v2 (RESTORE TO VERSION 0)  : 214,285 satır | Akdeniz: 31,220 | Süre: 6.22 sn
+- _delta_log dosyaları       : 00000000000000000000.json (1889 B), 00000000000000000001.json (1571 B), 00000000000000000002.json (2737 B)
+
+DESCRIBE HISTORY Çıktısı:
+Versiyon | Zaman (UTC)             | İşlem    | Metrik Özeti
+---------|-------------------------|----------|---------------------------------------------
+       0 | 2026-12-02 08:16:53     | WRITE    | numOutputBytes=3305588, numOutputRows=214285
+       1 | 2026-12-02 08:17:02     | DELETE   | numCopiedRows=183065, numDeletedRows=31220, numRemovedFiles=1
+       2 | 2026-12-02 08:17:10     | RESTORE  | numRemovedFiles=1, numRestoredFiles=1
+
+================================================================================
+2. KESİLEN YAZMA DENEYİ (SIGKILL — 3.000.000 SATIR OVERWRITE ORTASINDA)
+================================================================================
+Özellik                         | Parquet (v2 committer)          | Delta Lake (ACID commit)
+--------------------------------|---------------------------------|---------------------------------
+Başlangıç (v0) satır            |                       3,000,000 |                       3,000,000
+SIGKILL anı (sn)                |                           16.85 |                           25.91
+Kesinti sonrası S3 .parquet     |                               3 |                               7
+Yeni/yetim yarım dosya          |                               3 |                               3
+_SUCCESS dosyası var mı?        |                           False |     (Delta _delta_log kullanır)
+Kesinti sonrası okuma durumu    |                              OK |                              OK
+Kesinti sonrası okunan satır    |                         149,997 |                       3,000,000
+Okunan versiyon etiketleri      | {'v1_yarim_yazma': 149997}      | {'v0_saglam': 3000000}         
+- Delta _delta_log commit dosyaları: 00000000000000000000.json
+
+Sonuç Özeti:
+- Parquet tarafında SIGKILL sonrası v0 tamamen silindi; okuma OK verdi ve 149,997 yarım satır döndü (kayıp: 2,850,003 satır, sessiz veri bozulması).
+- Delta Lake tarafında S3'te 3 adet yetim .parquet dosyası oluşmasına rağmen _delta_log yeni sürümü onaylamadığı için tablo atomik olarak v0'da (3,000,000 sağlam satır) kaldı.
