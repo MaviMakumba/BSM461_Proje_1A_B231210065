@@ -25,7 +25,8 @@
   - Konsol uyarısı en az bir kez → A1 açılışta `akis_iot_a1`'den geri okuyor (Eren, 4 Ara): uyarı tabloya yazıldıktan sonra çökünce tekrar 0;
     uyarıdan sonraki ~30 s içinde çökünce tekrar sürüyor (sınır).
   - A2: geri okunan hafıza 17,6 s eski, kesinti 47 s, yanlış alarm 0, ikinci alarm yok.
-  - Güvenlik sağlamlaştırması yapıldı: A2 akışta ve geri okumada bilinmeyen sensör + duvar saatinden > 60 s ileri olay yok sayılır;
+  - Güvenlik sağlamlaştırması yapıldı: A2 akışta (iki yöntemin ortak girdisinde) ve geri okumada bilinmeyen sensör + duvar saatinden > 0,5 s ileri olay
+    yok sayılır (ilk sürümde 60 s'ydi, güvenlik incelemesi yakaladı: eşik 3 s iken işe yaramıyordu);
     `konu_hazirla.py --sil-checkpoint` `akis_iot_a2`'yi de siler.
 - **Onay bekleyen gerekçe yok.** K-14 gerekçesi 4 Ara'da onaylandı.
 - **Ortam notları:** (1) Windows'ta `docker compose exec … >> dosya` arka planda yazarken bash'in aynı dosyaya eklediği satırları eziyor → işaretler
