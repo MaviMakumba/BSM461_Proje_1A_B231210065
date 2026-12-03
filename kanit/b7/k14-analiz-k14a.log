@@ -1,0 +1,48 @@
+BSM 461 | Grup B231210065 | Rol B | B7 / K-14 teslim garantisi — kill -9 + yeniden başlatma (k14a)
+Düzen: aynı Kafka kaydı her koşuda yeniden oynatıldı (yığın 60.000 mesaj, sınırlar sabit); kontrol kesintisiz, '-oldur' 3 × kill -9.
+Kafka kaydı: 927,438 mesaj · A1 süzgeçlerinden ve K-12 tekrar ayıklamasından geçen (beklenen ölçüm): 925,222
+
+1. Tablolar (guncellendi sütunu karşılaştırmaya girmez; append tablosunda aynı anahtar için çok satır olur, olağan)
+koşu                satır  anahtar  Σ olcum_sayisi  Σ anomali alarm satırı  sürüm  işlemler
+merge-kontrol         400      400         925,222      8,722           20     33  MERGE 32, WRITE 1
+merge-oldur           400      400         925,222      8,722           20     34  MERGE 33, WRITE 1
+append-kontrol      8,535      400       8,028,254     77,843          127     35  WRITE 35
+append-oldur        8,535      400       8,028,254     77,843          127     35  WRITE 35
+appendyok-oldur     8,735      400       8,207,831     81,353          127     34  WRITE 34
+
+2. Kontrol ↔ kaynak (akış kayıpsız mı): merge kontrolünde her (pencere, sensör) satırı o pencerenin SON sayısını taşır
+   merge-kontrol: Σ olcum_sayisi 925,222 ↔ beklenen 925,222 → fark +0
+
+3. Öldürülen koşu ↔ kontrol (satır satır; exceptAll = çoklu küme farkı)
+deney            kontrol          kayıp satır  çift/fazla satır  Σ olcum farkı  fazla sürüm
+merge-oldur      merge-kontrol              0                 0             +0           +1
+append-oldur     append-kontrol             0                 0             +0           +0
+appendyok-oldur  append-kontrol             0               200       +179,577           -1
+      fazla örnek: 2026-12-03 19:50:00 sensor-001 olcum=908 anomali=3 esik_asildi=None en_kotu_dk_oran=None
+      fazla örnek: 2026-12-03 19:50:00 sensor-002 olcum=928 anomali=1 esik_asildi=None en_kotu_dk_oran=None
+      fazla örnek: 2026-12-03 19:50:00 sensor-003 olcum=923 anomali=5 esik_asildi=None en_kotu_dk_oran=None
+
+4. Öldürmeler ve yeniden başlama (a1 günlüğünden)
+   merge-oldur:
+      ☠ kill -9 (betikten, 1. öldürme) · o an süren tablo yazması: sayim#1
+      ☠ kill -9 (betikten, 2. öldürme) · o an süren tablo yazması: alarm_tablo#2
+      ☠ kill -9: sayim yığın 2 yazıldı, checkpoint işlenmeden · o an süren tablo yazması: yok
+      başlatma → ilk tablo yazması (s): [34.8, 32.1, 34.6, 41.9]
+   append-oldur:
+      ☠ kill -9 (ö1 rastgele, +1 s) · o an süren tablo yazması: yok
+      ☠ kill -9 (betikten, 2. öldürme) · o an süren tablo yazması: alarm_tablo#1
+      ☠ kill -9: sayim yığın 2 yazıldı, checkpoint işlenmeden · o an süren tablo yazması: yok
+      başlatma → ilk tablo yazması (s): [47.1, 39.2, 34.5, 40.2]
+   appendyok-oldur:
+      ☠ kill -9 (ö1 rastgele, +3 s) · o an süren tablo yazması: yok
+      ☠ kill -9 (ö2 yazma sürerken) · o an süren tablo yazması: alarm_tablo#1
+      ☠ kill -9: sayim yığın 2 yazıldı, checkpoint işlenmeden · o an süren tablo yazması: yok
+      başlatma → ilk tablo yazması (s): [45.7, 41.5, 36.0, 28.9]
+
+5. Konsol uyarıları (⚠, hızlı yol): toplam ↔ tekil (10 dk rapor penceresi, sensör)
+   merge-kontrol     toplam  20 · tekil  20 · ikinci kez basılan   0
+   merge-oldur       toplam  40 · tekil  20 · ikinci kez basılan  20
+   append-kontrol    toplam  20 · tekil  20 · ikinci kez basılan   0
+   append-oldur      toplam  40 · tekil  20 · ikinci kez basılan  20
+   appendyok-oldur   toplam  50 · tekil  20 · ikinci kez basılan  30
+

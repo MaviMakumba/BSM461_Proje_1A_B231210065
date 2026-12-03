@@ -448,8 +448,57 @@ birkaç on MB durum belleği, yığın süreleri değişmedi."*
 - *S: Gecikme kartı aşarsa?* → 2,5 dk'yı aşan ölçümler atılır. Pay 30 s; kartın "en çok 2 dk" sözüne dayanıyor. Gerçek sistemde bu sayı izlenmeli.
 - *S: Neden kayıt + oynatma, neden canlı değil?* → Canlıda her koşunun verisi farklı olurdu; aynı kaydı oynatınca farkı yalnız W yaratıyor.
 
-## 9. Yeniden başlatma ve teslim garantisi (B7)
-[doldurulacak]
+## 9. Yeniden başlatma ve teslim garantisi (B7) — K-14
+**Basit anlatım:** Akış işi çalışırken fişini çektim (kill -9), sonra aynı yerden yeniden başlattım. Tablodaki sonuç, hiç kesilmeyen
+koşuyla **birebir aynı** çıktı: ölçüm kaybı yok, çift sayım yok. Konsoldaki uyarı ise kaybolmuyor ama bazen ikinci kez basılabiliyor.
+
+**Benzetme — kitap ayracı:** Spark her yığında üç şey yapar: (1) sayfayı okur, (2) sonucu deftere (tabloya) yazar, (3) ayracı ilerletir
+(checkpoint). (2) ile (3) arasında elektrik giderse, yeniden açıldığında aynı sayfayı bir kez daha okur ve deftere bir kez daha yazar.
+- Deftere **"toplam 912"** diye **üzerine yazıyorsam** (MERGE), ikinci yazma hiçbir şeyi değiştirmez → **tam bir kez etkisi**.
+- Deftere **"+912" diye ekliyorsam** (append), ikinci yazma sayıyı ikiye katlar → **çift sayım**.
+
+**Kavramlar:**
+- *En az bir kez (at-least-once):* hiçbir şey kaybolmaz ama bir şey iki kez gelebilir. Kafka + Spark checkpoint bunu verir.
+- *Tam bir kez (exactly-once):* her şey bir kez sayılır. Bizde **tabloya etkisi** tam bir kez, çünkü yazma *idempotent* (iki kez yapmak bir kez yapmakla aynı).
+
+**Nasıl ölçtüm:**
+1. Kafka'ya sabit bir kayıt yazdım (2.000 mesaj/s, içine 2 arıza saldırısı × 10 sensör).
+2. Aynı kaydı her koşuda yeniden oynattım → her koşu birebir aynı veriyi, aynı yığın sınırlarıyla gördü.
+3. Kontrol koşusu hiç kesilmedi. Deney koşusunu 3 kez öldürdüm: rastgele bir anda · tabloya yazarken · yazma bitip ayraç ilerlemeden (en kötü an).
+4. İki tabloyu satır satır karşılaştırdım.
+
+**Sayılar (`kanit/b7/k14-sonuc-k14a.txt`):**
+| | kayıp | çift | toplam ölçüm |
+|---|---|---|---|
+| Kontrol ↔ Kafka'daki kaynak | — | — | 925.222 = 925.222 (akış hiçbir şey kaybetmiyor) |
+| **MERGE**, 3 × kill -9 | **0** | **0** | birebir aynı |
+| Korumalı append (Delta işlem kimliği) | 0 | 0 | birebir aynı |
+| **Korumasız append** (karşıt deney) | 0 | **200 satır** | **%19 fazla** |
+
+- Öldürmelerden ikisi tam tabloya yazarken denk geldi → tabloda yarım yazma görünmedi, çünkü Delta'nın kaydı "ya hep ya hiç".
+- Yeniden açılıp ilk tablo yazmasına kadar 29–47 s.
+- İkinci kayıtla (`k14c`) tekrar: yine 0 kayıp, 0 çift.
+
+**Konsol uyarısı (dürüst not):** Uyarı tabloya değil ekrana basılıyor; "bu sensörü zaten uyardım" listesi bellekteydi. Yeniden başlayınca liste
+silindiği için aynı saldırı tekrar uyarıldı (20 saldırı → 40 uyarı; hiçbiri kaybolmadı).
+- **Kararım (4 Ara):** A1 de açılışta tablodan "kimi uyarmıştım" bilgisini geri okusun (A2'nin yaptığı gibi).
+- **Ölçtüm:** Uyarılar tabloya yazıldıktan sonra çökünce → 20 uyarı, **tekrar 0**. Uyarıdan sonraki ~30 s içinde çökünce (tablo henüz
+  yazılmamış) → tekrar yine oluyor. Kalan sınır bu: tablo 30 s'de bir yazılıyor.
+
+**Gerekçe (Eren, 4 Ara):** *"Teslim garantisini fişi çekerek ölçtüm. A1'i aynı kayıt üzerinde üç kez kill -9 ile öldürdüm: biri rastgele bir anda, biri tabloya yazarken, biri de yazma bitip checkpoint işlenmeden önce. Tablo, hiç kesilmeyen koşuyla satır satır aynı çıktı: kayıp sıfır, çift sayım sıfır, toplam ölçüm Kafka'daki kaynağa eşit. Bunu sağlayan, MERGE'in sayıyı eklemek yerine üzerine yazması. Aynı deneyi korumasız append ile yaptığımda aynı yığın iki kez eklendi ve toplam %19 şişti. Konsol uyarısı ise en az bir kez çalışıyor: kaybolmuyor, ama yeniden başlayınca tekrar basılabiliyordu. A1'e de A2'deki gibi tablodan geri okuma ekledim; uyarı tabloya yazıldıktan sonra gelen çökmelerde tekrar sıfıra indi."*
+
+**A2 (susan sensör) yeniden başlatma (`kanit/b7/a2-sonuc-k14b.txt`):** Canlı akışta öldürdüm, 30 s kapalı tuttum, yeniden başlattım.
+- Tablodan geri okuduğu hafıza 17,6 s eskiydi (tavan 30 s). Toplam kesinti 47 s.
+- Yanlış alarm **0**. O sırada susmakta olan sensör için **ikinci alarm yok**; döndüğünü doğru gördü. Sonraki susmayı 4,1 s'de yakaladı.
+- Sınır: kesinti sırasında başlayıp yine kesinti sırasında biten susmayı göremez.
+
+**Hoca sorarsa:**
+- *S: Teslim garantiniz ne?* → Kafka + Spark en az bir kez veriyor. Tabloya etkisi tam bir kez, çünkü MERGE üzerine yazıyor. 3 kez fişini çektim:
+  kayıp 0, çift 0, toplam kaynağa eşit.
+- *S: Yani exactly-once mı?* → Uçtan uca değil. Tablo tam bir kez; ekrandaki uyarı en az bir kez (kaybolmaz, nadiren tekrar eder).
+- *S: MERGE olmasa ne olurdu?* → Ölçtüm: korumasız append'te aynı yığın iki kez eklendi, satırları toplayan biri %19 fazla sayardı.
+- *S: Yazmanın tam ortasında ölürse?* → Delta'nın kaydı atomik: ya hiç yazılmamış ya tamamı yazılmış. İki öldürme tam bu ana denk geldi, iz yok.
+- *S: Checkpoint silinirse?* → İş Kafka'nın başından yeniden okur (K-04). MERGE yine çift saymaz; ama uyarılar yeniden basılır.
 
 ## 10. Sistem nerede kırılır? (B8)
 [doldurulacak]

@@ -1,0 +1,27 @@
+BSM 461 | Grup B231210065 | Rol B | B7 / K-14 teslim garantisi — kill -9 + yeniden başlatma (k14c)
+Düzen: aynı Kafka kaydı her koşuda yeniden oynatıldı (yığın 60.000 mesaj, sınırlar sabit); kontrol kesintisiz, '-oldur' 3 × kill -9.
+Kafka kaydı: 458,288 mesaj · A1 süzgeçlerinden ve K-12 tekrar ayıklamasından geçen (beklenen ölçüm): 457,238
+
+1. Tablolar (guncellendi sütunu karşılaştırmaya girmez; append tablosunda aynı anahtar için çok satır olur, olağan)
+koşu                satır  anahtar  Σ olcum_sayisi  Σ anomali alarm satırı  sürüm  işlemler
+merge-kontrol         399      399         457,238      7,378           20     17  MERGE 16, WRITE 1
+merge-oldur           399      399         457,238      7,378           20     18  MERGE 17, WRITE 1
+
+2. Kontrol ↔ kaynak (akış kayıpsız mı): merge kontrolünde her (pencere, sensör) satırı o pencerenin SON sayısını taşır
+   merge-kontrol: Σ olcum_sayisi 457,238 ↔ beklenen 457,238 → fark +0
+
+3. Öldürülen koşu ↔ kontrol (satır satır; exceptAll = çoklu küme farkı)
+deney            kontrol          kayıp satır  çift/fazla satır  Σ olcum farkı  fazla sürüm
+merge-oldur      merge-kontrol              0                 0             +0           +1
+
+4. Öldürmeler ve yeniden başlama (a1 günlüğünden)
+   merge-oldur:
+      ☠ kill -9 (betikten, 1. öldürme) · o an süren tablo yazması: yok
+      ☠ kill -9 (betikten, 2. öldürme) · o an süren tablo yazması: sayim#2
+      ☠ kill -9: sayim yığın 3 yazıldı, checkpoint işlenmeden · o an süren tablo yazması: yok
+      başlatma → ilk tablo yazması (s): [30.3, 28.8, 25.9, 32.9]
+
+5. Konsol uyarıları (⚠, hızlı yol): toplam ↔ tekil (10 dk rapor penceresi, sensör)
+   merge-kontrol     toplam  20 · tekil  20 · ikinci kez basılan   0
+   merge-oldur       toplam  40 · tekil  20 · ikinci kez basılan  20
+

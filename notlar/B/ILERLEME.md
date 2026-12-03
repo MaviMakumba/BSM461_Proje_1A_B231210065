@@ -1,6 +1,6 @@
 # B — İlerleme (Şablon 3 · IoT)
 
-> **Şu an:** B6 bitti (K-10b 2 Ara, K-13 3 Ara) · sıradaki B7 (5 Ara) · B0–B6 bitti · Son güncelleme: 2026-12-03
+> **Şu an:** B7 ölçüldü (K-14, 4 Ara) · sıradaki B8 (6 Ara) · B0–B6 bitti · Son güncelleme: 2026-12-04
 > Kapsam (Ş3): **Z8** akış hattı (10) · README + docker-compose (Z12'nin parçası) · canlı gösterim ·
 > Z0 akış okları · Z11 ≥1 deney. (Z3 bu şablonda C'de.)
 > Kararlar → [`B-karar-defteri.md`](B-karar-defteri.md) · Ölçümler → `kanit/olcum/B.csv`
@@ -14,12 +14,28 @@
 | B4 | A2 — susan sensör | konsolda çalışan sorgu | 30 Kas | ✅ 28 Kas (K-10; yarış 7/7, 4,6–5,1 s, 0 yanlış alarm) |
 | B5 | Gerçek çıktı | Delta sink `akis_iot_a1/_a2` + checkpoint + tekrar ayıklama | **2 Ara** (C bekliyor) | ✅ 30 Kas (K-11a/b/c/d, K-12; dog1: A1 20/20 ≤ 3,56 s, A2 5/5, 0 yanlış alarm) |
 | B6 | 🔴 Watermark deneyi | **önce K-10b** (A2 tavanı ≤ 5 s) · kart oranı ↔ `--gec-orani 0.3`; kaçırılan olay sayısı | 4 Ara | ✅ 3 Ara — K-10b (T 1 s / E 3 s → 4,2–4,4 s, 0 yanlış alarm) · K-13 (W 2,5 dk → geç oranı %30'da kayıp 0) |
-| B7 | Yeniden başlatma | kayıp / çift sayım sayıları → teslim garantisi | 5 Ara | ☐ |
+| B7 | Yeniden başlatma | kayıp / çift sayım sayıları → teslim garantisi | 5 Ara | ✅ 4 Ara — K-14 (3 × kill -9: MERGE kayıp 0 / çift 0; korumasız append +200 satır; A2 yanlış alarm 0; A1 uyarı geri okuma) |
 | B8 | Kırılma (Z11) | Kafka durdurma ve/veya tepe yük; ağ kopması ↔ susma | 6 Ara | ☐ |
 | B9 | Gösterim + README | 60–90 sn ekran kaydı; sıfırdan çalışan README; Z0 okları | 7 Ara | ☐ |
 | B10 | Rapor | bölüm 8 (+3, 11 katkısı), YZ günlüğü, soru bankası | **8 Ara** | ☐ |
 
-## ▶ Sonraki oturum buradan başlar (3 Ara sonu)
+## ▶ Sonraki oturum buradan başlar (4 Ara sonu)
+- **3–4 Ara: B7 ÖLÇÜLDÜ** (K-14, defter + sunum §9; kanıt `kanit/b7/`). Koşular: `k14a` (5 koşu, A1), `k14b` (A2 canlı), `k14c` (A1 geri okumalı).
+  - Tablo: MERGE ile 3 × kill -9'da **kayıp 0 / çift 0**, Σ ölçüm = Kafka kaynağı. Korumasız append (karşıt) **+200 satır, %19 şişme**.
+  - Konsol uyarısı en az bir kez → A1 açılışta `akis_iot_a1`'den geri okuyor (Eren, 4 Ara): uyarı tabloya yazıldıktan sonra çökünce tekrar 0;
+    uyarıdan sonraki ~30 s içinde çökünce tekrar sürüyor (sınır).
+  - A2: geri okunan hafıza 17,6 s eski, kesinti 47 s, yanlış alarm 0, ikinci alarm yok.
+  - Güvenlik sağlamlaştırması yapıldı: A2 akışta ve geri okumada bilinmeyen sensör + duvar saatinden > 60 s ileri olay yok sayılır;
+    `konu_hazirla.py --sil-checkpoint` `akis_iot_a2`'yi de siler.
+- **Onay bekleyen gerekçe yok.** K-14 gerekçesi 4 Ara'da onaylandı.
+- **Ortam notları:** (1) Windows'ta `docker compose exec … >> dosya` arka planda yazarken bash'in aynı dosyaya eklediği satırları eziyor → işaretler
+  ayrı dosyaya (deney günlüğüne) yazılmalı (B7 betikleri düzeltildi). (2) Bellek: Docker VM deneyde ~6,5 GB, Windows ~4 GB → boşta < 1 GB;
+  Claude Code arka plan işini durdurabiliyor (k14a son koşusu konteynerde bitti). Uzun deneylerden önce NVIDIA Overlay / Omen / WhatsApp kapat,
+  gerekirse Docker'ı yeniden başlat.
+- **Sıradaki: B8 — kırılma (Z11), 6 Ara:** Kafka durdurma (üretici + A1/A2 ne yapar, toparlanma süresi, kayıp) ve/veya tepe yük (hız artırılınca
+  A1'in 2 s'yi aşan yığınları, bellek). A'nın Z11'i S3 kesintisiydi → çakışma yok. Küçük dosya (`OPTIMIZE`/`VACUUM`) B8/B9'da.
+
+## Önceki oturum (3 Ara sonu)
 - **2–3 Ara: B6 KAPANDI.** İki karar, ikisi de ölçümle; kanıt `kanit/b6/`, defter K-10b + K-13 + "Düzeltme (2 Ara)", sunum §7.6 ve §8.
   - **K-10b** A2 eşik 3 s, yoklama 1 s (Eren). Koşu ortası susmalar 4,2–4,4 s (k10b1), yanlış alarm 0. Bedeli: A1'in 2 s'yi aşan yığınları
     %0,3 → %9 (uyarılar yine ≤ 3,51 s); Spark 4,46 GiB. B4'teki "4 s bedava" bulgusu yapaydı (tek fazlı benzetim) → düzeltildi.
@@ -38,6 +54,40 @@
 ### Sıradaki: B7 — yeniden başlatma ve teslim garantisi (K-14, **5 Ara**)
 1. A1/A2'yi koşu ortasında öldür → yeniden başlat (aynı S3 checkpoint) → kayıp / çift sayım (tablo toplamı ↔ üretici; K-12 ayıklaması +
    MERGE idempotent mi?). 2. A2 tablosunun çökme sonrası tazeliği. 3. Yukarıdaki güvenlik sağlamlaştırması.
+- **Deney düzeni (Eren, 3 Ara):** kesintisiz kontrol koşusu ↔ öldürülen koşu, aynı kayıtlı Kafka verisi (yeniden oynatma, yığın sınırları
+  sabit) → tablolar satır satır karşılaştırılır. Öldürme **3× `kill -9`, biri MERGE anında**. **Karşıt deney: append** de koşulacak
+  (MERGE olmasa çift sayım görünür mü). Not: append yolunda B5'ten beri Delta'nın `txnAppId/txnVersion` koruması var (aynı yığın ikinci
+  kez eklenmez) → karşıt deney korumasız append ile yapılmalı, korumalı append ayrıca gösterilebilir.
+- **Varsayım (ölçülecek):** tablo = tam bir kez (MERGE "değiştir", checkpoint); konsol uyarısı = en az bir kez (`isaretli_once` bellekte,
+  yeniden başlayınca aynı atak için ikinci ⚠ beklenir).
+
+### PR #12 (A, 3 Ara) — inceleme: **düzeltme istendi, sonra merge** (Eren, 3 Ara) → ✅ **merge 8d17201 (3 Ara)**
+A iki düzeltmeyi ve önerileri `2d9a57c`'de yaptı; doğrulandı: eski Z5 sayıları (2,45x / 3,681 / 3,294 / 9,023) hiçbir yerde kalmadı,
+her yerde 2,70x (medyan 2,59x); `A.csv` başlığı düz `tarih,kisi,…`, 57 satır × 10 sütun; Z2/Z4 ort./medyan ayrımı, Z11 DNS ve 4 sürüm notu eklendi.
+Çakışma yok (CLEAN); Z2/Z4/Z7/Z11 sayıları kanıtla tutuyor. İki düzeltme:
+1. **Z5 kanıt ↔ metin uyuşmuyor:** `kanit/z5-spark-opt-olcum.txt` + `A.csv` = baz ort. 9,101 · optimize ort. 3,366 / medyan 3,408 → **2,70x**;
+   defter A-04, SUNUM-NOTLARI, `rapor/rol-a-bolum-5-7.md` ve mesaj = 9,023 / 3,681 / 3,294 → **2,45x** (başka koşu).
+2. **`A.csv` başlığı bozuk:** `"﻿""tarih""",kisi,…` (BOM tırnağın içinde) → `utf-8-sig` ile bile ilk sütun adı `"tarih"` çıkıyor (denendi).
+
+**A'ya mesaj (gönderilecek):**
+> Eline sağlık, özellikle Z7'deki SIGKILL deneyi çok iyi bir kanıt. Merge'den önce iki düzeltme rica edeceğim:
+> 1. **Z5:** kanıt dosyası ve A.csv'de 9,101 / 3,366 / 3,408 s ve 2,70x yazıyor. Defter A-04, SUNUM-NOTLARI ve rol-a-bolum-5-7.md'de
+>    9,023 / 3,681 / 3,294 s ve 2,45x var. Hangisi son koşuysa hepsini ona eşitle; Spark UI görüntüleri de aynı koşudan olsun.
+> 2. **A.csv başlığı:** ilk satır `"﻿""tarih""",…`, yani BOM tırnağın içinde kalmış. Okununca ilk sütunun adı `"tarih"` çıkıyor. Başlığı
+>    B.csv'deki gibi BOM'suz, düz `tarih,kisi,…` yazar mısın?
+>
+> Öneriler (merge'i bekletmez):
+> - Z2 ve Z4'teki hızlanmaları ortalamadan hesaplamışsın, ama ilk tekrar soğuk başlıyor (Z4'te küçük dosyalı tam tarama 2,04 s, sonraki
+>   tekrarlar ~1,0 s). Medyanla Z4 3,21x yerine 2,47x, Z2 ise 3,52x yerine 3,65x çıkıyor. Tabloda hızlanma "Medyan" sütununun hemen yanında
+>   duruyor; hangisinden hesaplandığını yazarsan karışmaz.
+> - Z5'te senin ayarınla Spark'ın varsayılanı arasındaki fark küçük (koşuya göre 1,07–1,21x). Kazancın çoğu SortMerge'den Broadcast'e
+>   geçişten geliyor ve AQE açıkken Spark bunu zaten kendisi seçiyor. Hoca "senin ayarın ne kattı?" diye sorabilir, cevabını hazır tut.
+> - Z2'de gzip hem daha küçük (%92,13) hem daha hızlı okunuyor (3,69x). Zstd'yi seçiyorsan gerekçesini (yazma 4,55 s'ye karşı 5,40 s)
+>   karar defterine açıkça yaz.
+> - Z11'deki hata `UnknownHostException: s3`, yani konteyner durunca DNS adı da kalkıyor. Ölçülen şey "S3 yanıt vermiyor" değil, "ad
+>   çözülemiyor"; raporda bunu bir cümleyle belirt. DESCRIBE HISTORY'de 4 sürüm görünüyor, demek ki tablo önceki koşulardan kalmış (temiz
+>   bir koşuda 2 beklenir). Not düş ya da koşudan önce tabloyu sil.
+> - Z11 ile çakışmıyoruz: B8'de ben Kafka kesintisini ve tepe yükü deneyeceğim.
 
 ### Ekip mesajı — 30 Kas (gönderildi)
 **Herkese**

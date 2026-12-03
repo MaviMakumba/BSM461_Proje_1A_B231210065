@@ -57,8 +57,16 @@ ap.add_argument("--checkpoint", default="s3a://islenmis/_checkpoint/iot/a2-tablo
                 help="kalıcı checkpoint; 'gecici' → /tmp altında her koşuya yeni (B4 deneyleri gibi)")
 ap.add_argument("--ilerleme-kayit", default=None, help="iş bitince her yığının süreleri bu CSV'ye (K-11a)")
 ap.add_argument("--tablo-aralik", type=float, default=30.0, help="K-11a: A2 durum tablosu kaç saniyede bir yazılsın (arka planda)")
+ap.add_argument("--ileri-pay-s", type=float, default=60.0,
+                help="B7 güvenlik: olay_zamani duvar saatinden bu kadar ileriyse yok sayılır (tek ileri tarihli mesaj 'şimdi'yi kaydırıp "
+                     "200 sensöre birden yanlış alarm çıkarmasın)")
 a = ap.parse_args()
 ESIK_MS = int(a.esik_s * 1000)
+ILERI_PAY_MS = int(a.ileri_pay_s * 1000)
+
+
+def duvar_ms():
+    return int(time.time() * 1000)
 
 spark = (SparkSession.builder.appName(f"a2-{a.mod}").config("spark.sql.session.timeZone", "UTC")
          .config("spark.sql.streaming.numRecentProgressUpdates", "5000").getOrCreate())
@@ -132,7 +140,16 @@ def zaman_ms(z):                     # oturum saat dilimi UTC → Spark naive UT
 if TABLO_YAZ:
     spark.createDataFrame([], A2_SEMA).write.format("delta").mode("ignore").save(a.tablo)   # _delta_log yoksa boş tablo kur
     eski = spark.read.format("delta").load(a.tablo).collect()
+    sinir, atlanan = duvar_ms() + ILERI_PAY_MS, {"bilinmeyen": 0, "ileri": 0}
     for r in eski:                   # hafızayı geri yükle: iş yeniden başlasa da kimin ne zamandır sustuğu bilinir
+        # B7 güvenlik: sensör listesinde olmayan anahtar ve duvar saatinden ileri zaman geri okunmaz (tablo bozulmuş/kurcalanmışsa
+        # "şimdi" ileri kayar → toplu yanlış alarm). Atlanan satır, iş ilk yazışında doğru değerle üzerine yazılır.
+        if r["anahtar"] not in boyut:
+            atlanan["bilinmeyen"] += 1
+            continue
+        if any((zaman_ms(r[c]) or 0) > sinir for c in ("son_gorulme", "pencere_bas", "pencere_bit")):
+            atlanan["ileri"] += 1
+            continue
         son = zaman_ms(r["son_gorulme"])
         if son is not None:
             son_gorulme[r["anahtar"]] = son
@@ -143,7 +160,9 @@ if TABLO_YAZ:
         simdi_t[0] = max(simdi_t[0], zaman_ms(r["pencere_bit"]) or 0)
     if eski:
         print(f"↺ akis_iot_a2'den geri okundu: {len(son_gorulme)} sensörün son görülmesi, {len(susan)} susan, "
-              f"şimdi {ms_zaman(simdi_t[0]):%H:%M:%S}")
+              f"şimdi {ms_zaman(simdi_t[0]):%H:%M:%S}"
+              + (f" · yok sayılan satır: {atlanan['bilinmeyen']} bilinmeyen sensör, {atlanan['ileri']} ileri tarihli"
+                 if any(atlanan.values()) else ""))
         if ilk_simdi[0] is None:
             ilk_simdi[0] = simdi_t[0]
 
@@ -188,8 +207,15 @@ def yazici():                        # kayıt yolu: --tablo-aralik saniyede bir,
 
 
 def tablo_yigin(df, yigin_id):
-    yeni = df.groupBy("sensor_id").agg(F.max("olay_zamani").alias("m")).collect()   # ≤ 200 satır
+    yeni = df.groupBy("sensor_id").agg(F.max("olay_zamani").alias("m")).collect()   # ≤ 200 satır (+ bilinmeyen anahtarlar)
     t_bitti = time.time()
+    # B7 güvenlik: bilinmeyen sensör ve duvar saatinden ileri olay saati 'şimdi'yi belirlemesin (tek mesaj 200 yanlış alarm çıkarırdı)
+    sinir = duvar_ms() + ILERI_PAY_MS
+    atilan = [r for r in yeni if r["sensor_id"] not in boyut or int(r["m"].timestamp() * 1000) > sinir]
+    if atilan:
+        print(f"⚠ yığın {yigin_id}: {len(atilan)} anahtar yok sayıldı (bilinmeyen sensör ya da ileri tarihli olay), "
+              f"ör. {atilan[0]['sensor_id']} {atilan[0]['m']}", flush=True)
+        yeni = [r for r in yeni if r not in atilan]
     if not yeni:
         return
     with durum_kilidi:
