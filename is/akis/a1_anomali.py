@@ -203,11 +203,14 @@ if a.mod == "oran" and a.sink != "yok":
     # B7 / K-14 (Eren, 4 Ara): "zaten uyarıldı" listesini tablodan GERİ OKU (A2'deki gibi). k14a: liste yalnız bellekteyken her yeniden
     # başlatmada aynı atak için ikinci ⚠ basıldı (20 atak → 40–50 uyarı). Tablo ≤ --tablo-trigger (30 s) eski → son ~30 s'deki uyarılar yine
     # tekrar edebilir. Tablodaki en yeni rapor penceresinden 30 dk geriye kadar okunur (isaretli_once da 30 dk tutuyor); duvar saatinden
-    # ileri tarihli satır yok sayılır (kurcalanmış satır gerçek bir uyarıyı susturmasın).
+    # ileri tarihli satır yok sayılır (kurcalanmış satır gerçek bir uyarıyı susturmasın). Yalnız sensör listesindeki anahtarlar ve en çok
+    # 30 dk × 200 sensör kadar satır. Kalan risk: tablolar kovasına yazabilen biri o 10 dk için sahte "uyarıldı" satırı ekleyebilir
+    # (aynı yetkiyle tabloyu silebilir de; yetki S3 erişim denetiminin işi).
     import datetime as _dt
     _sinir = _dt.datetime.now(_dt.timezone.utc).replace(tzinfo=None) + _dt.timedelta(seconds=60)
     _gecmis = (spark.read.format("delta").load(a.tablo).where(F.col("esik_asildi") & (F.col("pencere_bas") <= F.lit(_sinir)))
-               .select("pencere_bas", "anahtar").distinct().collect())
+               .join(sensor.select(F.col("sensor_id").alias("anahtar")), "anahtar", "left_semi")
+               .select("pencere_bas", "anahtar").distinct().orderBy(F.desc("pencere_bas")).limit(3 * 200).collect())
     if _gecmis:
         _en_yeni = max(r["pencere_bas"] for r in _gecmis)
         for r in _gecmis:

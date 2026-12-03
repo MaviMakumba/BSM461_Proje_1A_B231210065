@@ -676,6 +676,12 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   **ikinci alarm yok**, dönüşü doğru · yeniden başlatmadan sonraki susma 4,1 s'de · 4/4 susma doğru.
   **Ölçülmeyen sınır:** kesinti içinde başlayıp yine kesinti içinde biten susma görülmez (A2 sensör başına en büyük olay saatine bakar).
 - **Seçim:** sink = MERGE (K-11'de seçilmişti, B7'de ölçümle doğrulandı) · A1 uyarı listesi tablodan geri okunur (Eren, 4 Ara).
+- **Güvenlik (4 Ara, otomatik güvenlik incelemesi sonrası):** A2'de "ileri tarihli olay" payı 60 s → **0,5 s** (60 s, 3 s eşikte işe yaramıyordu:
+  59 s ileri tek mesaj 200 sensöre yanlış alarm çıkarırdı; pay + sağlam sensörün en uzun sessizliği 2,15 s < 3 s olmalı, kodda zorunlu).
+  Süzgeç iki yöntemin ortak girdisinde (bilinmeyen sensör + ileri olay). Duman testi: 68.186 mesajın hiçbiri varış saatinden ileri değil (en büyük
+  fark 0,000 s) → gerçek veri atılmıyor. A1 geri okuması yalnız sensör listesindeki anahtarları ve en çok 600 satırı alır. Kalan risk (kabul):
+  `tablolar` kovasına yazabilen biri sahte "uyarıldı" satırıyla o 10 dk'nın uyarısını bastırabilir — aynı yetki tabloyu silmeye de yeter; S3 erişim
+  denetiminin işi.
 - **Gerekçe (Eren, 4 Ara):** *"Teslim garantisini fişi çekerek ölçtüm. A1'i aynı kayıt üzerinde üç kez kill -9 ile öldürdüm: biri rastgele bir anda, biri tabloya
   yazarken, biri de yazma bitip checkpoint işlenmeden önce. Tablo, hiç kesilmeyen koşuyla satır satır aynı çıktı: kayıp sıfır, çift sayım
   sıfır, toplam ölçüm Kafka'daki kaynağa eşit. Bunu sağlayan, MERGE'in sayıyı eklemek yerine üzerine yazması. Aynı deneyi korumasız append ile
