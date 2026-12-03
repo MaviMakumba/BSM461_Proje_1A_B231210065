@@ -1,0 +1,344 @@
+↻ başlatma t=1796329907.258 
+20:32:10 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:32:10 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:32:11 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+✎ yazma başladı alarm_tablo yığın 0 t=1796329952.974
+20:32:33 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 0 t=1796329960.084
+✎ yazma başladı sayim yığın 0 t=1796329960.085
+20:32:40 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 0 t=1796329961.806
+⚠ yığın 1: sensor-052 normal dışı · pencere 19:54 · oran %57.303 (51/89) · Kafka'dan 2274.76 s sonra
+⚠ yığın 1: sensor-054 normal dışı · pencere 19:54 · oran %47.706 (52/109) · Kafka'dan 2274.81 s sonra
+⚠ yığın 1: sensor-053 normal dışı · pencere 19:54 · oran %38.636 (51/132) · Kafka'dan 2274.76 s sonra
+⚠ yığın 1: sensor-057 normal dışı · pencere 19:54 · oran %52.577 (51/97) · Kafka'dan 2274.76 s sonra
+⚠ yığın 1: sensor-059 normal dışı · pencere 19:54 · oran %49.038 (51/104) · Kafka'dan 2274.77 s sonra
+⚠ yığın 1: sensor-055 normal dışı · pencere 19:54 · oran %44.348 (51/115) · Kafka'dan 2274.75 s sonra
+⚠ yığın 1: sensor-058 normal dışı · pencere 19:54 · oran %38.318 (41/107) · Kafka'dan 2275.79 s sonra
+⚠ yığın 1: sensor-050 normal dışı · pencere 19:54 · oran %44.681 (42/94) · Kafka'dan 2275.79 s sonra
+⚠ yığın 1: sensor-056 normal dışı · pencere 19:54 · oran %43.697 (52/119) · Kafka'dan 2274.76 s sonra
+⚠ yığın 1: sensor-051 normal dışı · pencere 19:54 · oran %49.038 (51/104) · Kafka'dan 2274.76 s sonra
+☠ kill -9 (ö1 rastgele, +3 s) t=1796329965.247
+↻ başlatma t=1796329966.751 
+20:33:06 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:33:06 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:33:06 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:18 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:19 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:19 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:19 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:19 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:19 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:19 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:19 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:19 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:19 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:19 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:19 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:20 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:20 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:20 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:23 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:23 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:23 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:23 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:23 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:23 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:23 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:23 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+⚠ yığın 2: sensor-056 normal dışı · pencere 19:55 · oran %28.972 (31/107) · Kafka'dan 2285.82 s sonra
+⚠ yığın 2: sensor-057 normal dışı · pencere 19:55 · oran %31.25 (30/96) · Kafka'dan 2285.82 s sonra
+⚠ yığın 2: sensor-052 normal dışı · pencere 19:55 · oran %36.905 (31/84) · Kafka'dan 2285.82 s sonra
+⚠ yığın 2: sensor-058 normal dışı · pencere 19:55 · oran %30.612 (30/98) · Kafka'dan 2285.84 s sonra
+⚠ yığın 2: sensor-059 normal dışı · pencere 19:55 · oran %31.579 (30/95) · Kafka'dan 2285.82 s sonra
+⚠ yığın 2: sensor-054 normal dışı · pencere 19:55 · oran %29.126 (30/103) · Kafka'dan 2285.82 s sonra
+⚠ yığın 2: sensor-053 normal dışı · pencere 19:55 · oran %26.549 (30/113) · Kafka'dan 2285.82 s sonra
+⚠ yığın 2: sensor-050 normal dışı · pencere 19:55 · oran %30.612 (30/98) · Kafka'dan 2285.84 s sonra
+⚠ yığın 2: sensor-051 normal dışı · pencere 19:55 · oran %27.027 (30/111) · Kafka'dan 2285.82 s sonra
+⚠ yığın 2: sensor-055 normal dışı · pencere 19:55 · oran %33.333 (31/93) · Kafka'dan 2284.81 s sonra
+20:33:27 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:27 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:27 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:27 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:27 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:27 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:27 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:33:27 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+✎ yazma başladı alarm_tablo yığın 1 t=1796330008.205
+☠ kill -9 (ö2 yazma sürerken) t=1796330008.825
+↻ başlatma t=1796330010.019 --oldur-yazinca sayim:2 --oldur-isaret kanit/b7/.oldu-k14a-appendyok-oldur
+20:33:49 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:33:49 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:33:50 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:01 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:02 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:02 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:02 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:02 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:02 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:02 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:02 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:02 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:02 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:02 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:02 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:02 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:03 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:03 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:03 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:03 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+✎ yazma başladı alarm_tablo yığın 1 t=1796330046.036
+20:34:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+20:34:07 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:07 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:07 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:07 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:07 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:07 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:07 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:07 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:08 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:08 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:08 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:08 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:08 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:08 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:08 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:08 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+⚠ yığın 3: sensor-052 normal dışı · pencere 19:55 · oran %11.355 (31/273) · Kafka'dan 2299.37 s sonra
+⚠ yığın 3: sensor-056 normal dışı · pencere 19:55 · oran %8.424 (31/368) · Kafka'dan 2299.37 s sonra
+⚠ yığın 3: sensor-057 normal dışı · pencere 19:55 · oran %8.96 (31/346) · Kafka'dan 2299.37 s sonra
+⚠ yığın 3: sensor-058 normal dışı · pencere 19:55 · oran %9.036 (30/332) · Kafka'dan 2300.42 s sonra
+⚠ yığın 3: sensor-059 normal dışı · pencere 19:55 · oran %9.357 (32/342) · Kafka'dan 2299.38 s sonra
+⚠ yığın 3: sensor-054 normal dışı · pencere 19:55 · oran %8.782 (31/353) · Kafka'dan 2299.39 s sonra
+⚠ yığın 3: sensor-053 normal dışı · pencere 19:55 · oran %8.475 (30/354) · Kafka'dan 2299.37 s sonra
+⚠ yığın 3: sensor-050 normal dışı · pencere 19:55 · oran %8.0 (30/375) · Kafka'dan 2300.42 s sonra
+⚠ yığın 3: sensor-051 normal dışı · pencere 19:55 · oran %7.335 (30/409) · Kafka'dan 2299.39 s sonra
+⚠ yığın 3: sensor-055 normal dışı · pencere 19:55 · oran %8.54 (31/363) · Kafka'dan 2299.38 s sonra
+✎ yazma bitti alarm_tablo yığın 1 t=1796330051.843
+✎ yazma başladı sayim yığın 1 t=1796330053.314
+20:34:13 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 1 t=1796330058.639
+✎ yazma başladı alarm_tablo yığın 2 t=1796330058.640
+20:34:18 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 2 t=1796330061.118
+✎ yazma başladı alarm_tablo yığın 3 t=1796330070.441
+20:34:30 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 3 t=1796330074.791
+✎ yazma başladı sayim yığın 2 t=1796330074.792
+20:34:34 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 2 t=1796330077.088
+☠ kill -9: sayim yığın 2 yazıldı, checkpoint işlenmeden t=1796330077.096
+↻ başlatma t=1796330077.367 
+20:34:47 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:34:48 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:34:48 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:54 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:55 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:55 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:55 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:55 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:55 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:55 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:55 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:55 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:55 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:55 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:56 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:56 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:56 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:56 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:56 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:34:56 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+⚠ yığın 6: sensor-057 normal dışı · pencere 19:55 · oran %5.527 (32/579) · Kafka'dan 2254.16 s sonra
+⚠ yığın 6: sensor-056 normal dışı · pencere 19:55 · oran %5.299 (31/585) · Kafka'dan 2253.09 s sonra
+⚠ yığın 6: sensor-052 normal dışı · pencere 19:55 · oran %7.095 (32/451) · Kafka'dan 2253.08 s sonra
+⚠ yığın 6: sensor-058 normal dışı · pencere 19:55 · oran %5.448 (31/569) · Kafka'dan 2253.12 s sonra
+⚠ yığın 6: sensor-054 normal dışı · pencere 19:55 · oran %5.401 (31/574) · Kafka'dan 2253.08 s sonra
+⚠ yığın 6: sensor-059 normal dışı · pencere 19:55 · oran %5.766 (32/555) · Kafka'dan 2253.10 s sonra
+⚠ yığın 6: sensor-053 normal dışı · pencere 19:55 · oran %5.208 (30/576) · Kafka'dan 2254.16 s sonra
+⚠ yığın 6: sensor-050 normal dışı · pencere 19:55 · oran %4.762 (30/630) · Kafka'dan 2254.15 s sonra
+⚠ yığın 6: sensor-055 normal dışı · pencere 19:55 · oran %5.263 (31/589) · Kafka'dan 2253.12 s sonra
+⚠ yığın 6: sensor-051 normal dışı · pencere 19:55 · oran %4.651 (30/645) · Kafka'dan 2254.14 s sonra
+20:35:02 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:02 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:02 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:02 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:02 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:02 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:02 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:02 WARN HDFSBackedStateStoreProvider: The state for version 4 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:03 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:03 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:03 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:03 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:03 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:03 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:03 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+20:35:03 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+✎ yazma başladı alarm_tablo yığın 4 t=1796330106.306
+20:35:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 4 t=1796330113.032
+✎ yazma başladı sayim yığın 2 t=1796330113.032
+20:35:13 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 2 t=1796330118.419
+✎ yazma başladı alarm_tablo yığın 5 t=1796330122.533
+20:35:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 5 t=1796330130.156
+✎ yazma başladı sayim yığın 3 t=1796330132.090
+20:35:32 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 3 t=1796330139.521
+✎ yazma başladı alarm_tablo yığın 6 t=1796330139.521
+20:35:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 6 t=1796330141.939
+⚠ yığın 11: sensor-056 normal dışı · pencere 20:00 · oran %30.693 (31/101) · Kafka'dan 2140.94 s sonra
+⚠ yığın 11: sensor-052 normal dışı · pencere 20:00 · oran %36.047 (31/86) · Kafka'dan 2140.94 s sonra
+⚠ yığın 11: sensor-058 normal dışı · pencere 20:00 · oran %23.81 (20/84) · Kafka'dan 2141.98 s sonra
+⚠ yığın 11: sensor-059 normal dışı · pencere 20:00 · oran %38.889 (42/108) · Kafka'dan 2139.93 s sonra
+⚠ yığın 11: sensor-054 normal dışı · pencere 20:00 · oran %33.607 (41/122) · Kafka'dan 2139.91 s sonra
+⚠ yığın 11: sensor-053 normal dışı · pencere 20:00 · oran %35.227 (31/88) · Kafka'dan 2140.94 s sonra
+⚠ yığın 11: sensor-057 normal dışı · pencere 20:00 · oran %35.556 (32/90) · Kafka'dan 2140.94 s sonra
+⚠ yığın 11: sensor-055 normal dışı · pencere 20:00 · oran %42.0 (42/100) · Kafka'dan 2139.91 s sonra
+⚠ yığın 11: sensor-051 normal dışı · pencere 20:00 · oran %39.048 (41/105) · Kafka'dan 2139.91 s sonra
+⚠ yığın 11: sensor-050 normal dışı · pencere 20:00 · oran %26.316 (20/76) · Kafka'dan 2141.97 s sonra
+✎ yazma başladı alarm_tablo yığın 7 t=1796330150.236
+20:35:50 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 7 t=1796330157.627
+✎ yazma başladı sayim yığın 4 t=1796330157.627
+20:35:57 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 4 t=1796330162.920
+✎ yazma başladı alarm_tablo yığın 8 t=1796330166.175
+✎ yazma bitti alarm_tablo yığın 8 t=1796330167.645
+✎ yazma başladı sayim yığın 5 t=1796330171.213
+✎ yazma bitti sayim yığın 5 t=1796330173.415
+✎ yazma başladı alarm_tablo yığın 9 t=1796330180.169
+20:36:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 9 t=1796330186.571
+✎ yazma başladı sayim yığın 6 t=1796330186.571
+20:36:26 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 6 t=1796330189.905
+✎ yazma başladı sayim yığın 7 t=1796330199.201
+20:36:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 7 t=1796330206.440
+✎ yazma başladı alarm_tablo yığın 10 t=1796330206.440
+20:36:46 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 10 t=1796330211.085
+✎ yazma başladı sayim yığın 8 t=1796330216.772
+20:36:56 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 8 t=1796330223.096
+✎ yazma başladı alarm_tablo yığın 11 t=1796330225.534
+20:37:05 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 11 t=1796330229.946
+✎ yazma başladı sayim yığın 9 t=1796330233.373
+20:37:13 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 9 t=1796330235.610
+✎ yazma başladı alarm_tablo yığın 12 t=1796330240.336
+20:37:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 12 t=1796330245.738
+✎ yazma başladı sayim yığın 10 t=1796330245.811
+20:37:25 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 10 t=1796330249.074
+✎ yazma başladı alarm_tablo yığın 13 t=1796330259.174
+20:37:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 13 t=1796330266.612
+✎ yazma başladı sayim yığın 11 t=1796330266.612
+20:37:46 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 11 t=1796330270.878
+✎ yazma başladı alarm_tablo yığın 14 t=1796330274.091
+20:37:54 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 14 t=1796330279.437
+✎ yazma başladı sayim yığın 12 t=1796330283.149
+20:38:03 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 12 t=1796330286.417
+✎ yazma başladı alarm_tablo yığın 15 t=1796330293.164
+20:38:13 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 15 t=1796330300.019
+✎ yazma başladı sayim yığın 13 t=1796330300.019
+20:38:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 13 t=1796330303.401
+✎ yazma başladı alarm_tablo yığın 16 t=1796330314.032
+✎ yazma bitti alarm_tablo yığın 16 t=1796330314.265
+✎ yazma başladı sayim yığın 14 t=1796330316.945
+20:38:37 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 14 t=1796330323.225
+✎ yazma başladı sayim yığın 15 t=1796330338.818
+✎ yazma bitti sayim yığın 15 t=1796330343.111
+✎ yazma başladı sayim yığın 16 t=1796330353.840
+✎ yazma bitti sayim yığın 16 t=1796330353.948

@@ -74,10 +74,16 @@ ap.add_argument("--tekrar", default="parmak", choices=["parmak", "yok"],
 ap.add_argument("--tablo-trigger", type=float, default=30.0, help="K-11a: kayıt yolu (tabloya yazan sorgular) kaç saniyede bir")
 ap.add_argument("--oynat-hiz", type=int, default=0,
                 help="K-13 deneyi: Kafka'daki kaydı yeniden oynat (0 = canlı). Yığın = bu hız × sorgunun trigger'ı kadar mesaj; veri bitince iş kapanır")
-ap.add_argument("--oynat-sorgu", default="sayim", choices=["sayim", "alarm"],
-                help="oynatmada yalnız bu sorgu çalışır: sayim (tablo, --tablo-trigger boyunda yığın) | alarm (uyarı, --trigger boyunda)")
+ap.add_argument("--oynat-sorgu", default="sayim", choices=["sayim", "alarm", "tablo", "hepsi"],
+                help="oynatmada çalışan sorgu(lar): sayim (tablo, --tablo-trigger boyunda yığın) | alarm (uyarı, --trigger boyunda) | "
+                     "tablo = alarm_tablo + sayim | hepsi = alarm + alarm_tablo + sayim (B7; ikisinde de yığın --tablo-trigger boyunda)")
 ap.add_argument("--durum-kayit", default=None,
                 help="K-13: iş bitince her yığının watermark'ı, durum satırı/belleği ve watermark yüzünden atılan satırları bu CSV'ye")
+ap.add_argument("--append-koruma", default="txn", choices=["txn", "yok"],
+                help="B7: --sink append'te Delta txnAppId/txnVersion koruması (aynı yığın ikinci kez eklenmez) | yok = karşıt deney")
+ap.add_argument("--oldur-yazinca", default=None,
+                help="B7 deneyi: 'sorgu:yığın' — o yığının tablo yazması BİTİNCE (checkpoint işlenmeden) süreç kill -9 ile ölür; bir kez")
+ap.add_argument("--oldur-isaret", default=None, help="B7: --oldur-yazinca tetiklenince oluşturulan dosya (varsa kanca bir daha çalışmaz)")
 a = ap.parse_args()
 
 spark = (SparkSession.builder.appName(f"a1-{a.mod}")
@@ -93,7 +99,7 @@ esik = spark.read.parquet(a.esik) if a.esik.endswith(".parquet") else spark.read
 ham = (spark.readStream.format("kafka").option("kafka.bootstrap.servers", "kafka:29092")
        .option("subscribe", "sensorler").option("startingOffsets", "earliest"))          # K-04
 if a.oynat_hiz:                      # K-13: canlıdaki yığın boyunu taklit et (watermark her yığından sonra ilerler)
-    ham = ham.option("maxOffsetsPerTrigger", int(a.oynat_hiz * (a.tablo_trigger if a.oynat_sorgu == "sayim" else a.trigger)))
+    ham = ham.option("maxOffsetsPerTrigger", int(a.oynat_hiz * (a.trigger if a.oynat_sorgu == "alarm" else a.tablo_trigger)))
 ham = ham.load()
 
 olay = (ham.select(F.from_json(F.col("value").cast("string"), SEMA).alias("o"), F.col("timestamp").alias("kafka_zamani"),
@@ -194,6 +200,20 @@ if a.mod == "oran" and a.sink != "yok":
     # "var" sayıp tablo kurmuyordu — 30 Kas duman testi.)
     (spark.createDataFrame([], ", ".join(f"{c} {t}" for c, t in A1_SUTUN))
      .write.format("delta").mode("ignore").save(a.tablo))
+    # B7 / K-14 (Eren, 4 Ara): "zaten uyarıldı" listesini tablodan GERİ OKU (A2'deki gibi). k14a: liste yalnız bellekteyken her yeniden
+    # başlatmada aynı atak için ikinci ⚠ basıldı (20 atak → 40–50 uyarı). Tablo ≤ --tablo-trigger (30 s) eski → son ~30 s'deki uyarılar yine
+    # tekrar edebilir. Tablodaki en yeni rapor penceresinden 30 dk geriye kadar okunur (isaretli_once da 30 dk tutuyor); duvar saatinden
+    # ileri tarihli satır yok sayılır (kurcalanmış satır gerçek bir uyarıyı susturmasın).
+    import datetime as _dt
+    _sinir = _dt.datetime.now(_dt.timezone.utc).replace(tzinfo=None) + _dt.timedelta(seconds=60)
+    _gecmis = (spark.read.format("delta").load(a.tablo).where(F.col("esik_asildi") & (F.col("pencere_bas") <= F.lit(_sinir)))
+               .select("pencere_bas", "anahtar").distinct().collect())
+    if _gecmis:
+        _en_yeni = max(r["pencere_bas"] for r in _gecmis)
+        for r in _gecmis:
+            if r["pencere_bas"] >= _en_yeni - _dt.timedelta(minutes=30):
+                isaretli_once.add((int(r["pencere_bas"].replace(tzinfo=_dt.timezone.utc).timestamp()), r["anahtar"]))
+        print(f"↺ akis_iot_a1'den geri okundu: {len(isaretli_once)} uyarılmış (rapor penceresi, sensör) — yeniden basılmayacak", flush=True)
 yazma_kilidi = threading.Lock()      # iki sorgu aynı tabloya yazıyor → commit'ler sıraya girsin (eşzamanlı MERGE çakışması olmasın)
 yazma_suresi = {}                    # (sorgu, yığın) → Delta yazma süresi (s), K-11a; kilit beklemesi dahil
 RAPOR_SONU = F.col("rapor_bas") + F.expr("INTERVAL 10 MINUTES")
@@ -218,15 +238,24 @@ def tam_satir(df):                   # append için: eksik sütunlar boş
 def a1_yaz(sorgu, kaynak, yigin_id, merge_sql):
     t0 = time.time()
     with yazma_kilidi:
+        print(f"✎ yazma başladı {sorgu} yığın {yigin_id} t={time.time():.3f}", flush=True)   # B7: öldürme anını seçmek için
         if a.sink == "append":
-            (tam_satir(kaynak).write.format("delta").mode("append")
-             .option("txnAppId", f"a1-{sorgu}").option("txnVersion", yigin_id)   # aynı yığın yeniden gelirse ikinci kez eklenmez (B7)
-             .save(a.tablo))
+            w = tam_satir(kaynak).write.format("delta").mode("append")
+            if a.append_koruma == "txn":     # aynı yığın yeniden gelirse ikinci kez eklenmez (Delta idempotent yazma, B7)
+                w = w.option("txnAppId", f"a1-{sorgu}").option("txnVersion", yigin_id)
+            w.save(a.tablo)
         else:
             gorunum = f"a1_{sorgu}_kaynak"
             kaynak.createOrReplaceTempView(gorunum)
             kaynak.sparkSession.sql(merge_sql.format(tablo=a.tablo, gorunum=gorunum))
+        print(f"✎ yazma bitti {sorgu} yığın {yigin_id} t={time.time():.3f}", flush=True)
     yazma_suresi[(sorgu, yigin_id)] = round(time.time() - t0, 3)
+    if a.oldur_yazinca == f"{sorgu}:{yigin_id}" and not os.path.exists(os.path.join("/kit", a.oldur_isaret)):
+        # B7: en kötü an — tablo yazıldı, checkpoint'e "bu yığın bitti" henüz işlenmedi. Yeniden başlayınca aynı yığın tekrar gelir.
+        open(os.path.join("/kit", a.oldur_isaret), "w").close()
+        print(f"☠ kill -9: {sorgu} yığın {yigin_id} yazıldı, checkpoint işlenmeden t={time.time():.3f}", flush=True)
+        os.kill(os.getppid(), 9)         # spark-submit'te Python sürücüsünün ebeveyni JVM'dir
+        os.kill(os.getpid(), 9)
 
 
 ALARM_MERGE = """
@@ -322,13 +351,18 @@ def alarm_tablo_yigin(df, yigin_id):  # kayıt yolu: aynı 1 dk kayan pencere, s
 
 sorgular = []
 etiket = a.etiket or f"t{a.trigger}"
-if a.oynat_hiz:                      # K-13 oynatma: tek sorgu, Kafka'daki veri bitince kendiliğinden kapanır
-    assert a.mod == "oran" and a.checkpoint == "gecici", "oynatma yalnız oran kipinde ve --checkpoint gecici ile"
-    df_, f = (sayim, sayim_yigin) if a.oynat_sorgu == "sayim" else (oran, oran_yigin)
-    assert a.oynat_sorgu == "alarm" or a.sink != "yok", "sayim oynatması tabloya yazar: --sink merge"
-    sorgular.append(df_.writeStream.queryName(a.oynat_sorgu).outputMode("update").foreachBatch(f)
-                    .option("checkpointLocation", f"/tmp/chk-a1-oynat-{etiket}-{int(time.time())}")
-                    .trigger(availableNow=True).start())
+if a.oynat_hiz:                      # K-13 / B7 oynatma: Kafka'daki veri bitince kendiliğinden kapanır; yığın sınırları her koşuda aynı
+    assert a.mod == "oran", "oynatma yalnız oran kipinde"
+    assert a.oynat_sorgu == "alarm" or a.sink != "yok", "tabloya yazan oynatma: --sink merge|append"
+    secilen = {"sayim": ["sayim"], "alarm": ["alarm"], "tablo": ["alarm_tablo", "sayim"],
+               "hepsi": ["alarm", "alarm_tablo", "sayim"]}[a.oynat_sorgu]
+    tanim = {"alarm": (oran, oran_yigin), "alarm_tablo": (oran, alarm_tablo_yigin), "sayim": (sayim, sayim_yigin)}
+    for ad in secilen:               # B7: kalıcı checkpoint verilirse (gecici değilse) öldürülüp aynı yerden yeniden başlatılabilir
+        chk_o = (f"/tmp/chk-a1-oynat-{ad}-{etiket}-{int(time.time())}" if a.checkpoint == "gecici"
+                 else a.checkpoint + "-" + ad.replace("_", "-"))
+        df_, f = tanim[ad]
+        sorgular.append(df_.writeStream.queryName(ad).outputMode("update").foreachBatch(f)
+                        .option("checkpointLocation", chk_o).trigger(availableNow=True).start())
 elif a.mod == "oran":
     chk = f"/tmp/chk-a1-oran-{etiket}-{int(time.time())}" if a.checkpoint == "gecici" else a.checkpoint
     sorgular.append(oran.writeStream.queryName("alarm").outputMode("update").foreachBatch(oran_yigin)

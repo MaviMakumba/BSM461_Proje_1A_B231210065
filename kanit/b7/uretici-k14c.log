@@ -1,0 +1,26 @@
+→ Kafka 'sensorler' · acks=all · idempotent=açık
+→ Kafka 'sensorler' konusuna saniyede ~2000 olay · geç oranı 0.15 (en fazla 2 dk) · Ctrl+C ile dur
+  1.946 olay gönderildi
+  21.417 olay gönderildi
+  40.821 olay gönderildi
+  60.264 olay gönderildi
+  81.638 olay gönderildi
+  101.136 olay gönderildi
+  120.628 olay gönderildi
+  140.080 olay gönderildi
+  161.455 olay gönderildi
+  180.903 olay gönderildi
+  200.372 olay gönderildi
+  221.785 olay gönderildi
+  241.245 olay gönderildi
+  260.687 olay gönderildi
+  280.173 olay gönderildi
+  301.558 olay gönderildi
+  321.054 olay gönderildi
+  340.526 olay gönderildi
+  361.923 olay gönderildi
+  381.346 olay gönderildi
+  400.809 olay gönderildi
+  420.277 olay gönderildi
+  441.672 olay gönderildi
+✓ toplam 451.402 olay

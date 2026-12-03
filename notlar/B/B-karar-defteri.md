@@ -643,13 +643,52 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   - *"Neden 3 dk değil?"* → Ölçtük: 3 dk ek kayıp kazancı getirmedi, tablo yolunda belleği 74 → 125 MB yaptı.
   - *"Uzun watermark uyarıyı geciktirmez mi?"* → Bizde hayır: update kipi, uyarı ilk yığında çıkıyor; W yalnız belleği etkiliyor.
 
----
+### K-14 · Teslim garantisi: **tablo = etkide tam bir kez** (checkpoint + MERGE "değiştir"), **konsol uyarısı = en az bir kez** (açılışta tablodan geri okuma ile tekrar daraltıldı) — `ÖLÇÜLDÜ` (B7, 3–4 Ara · `k14a`, `k14b`, `k14c`)
+- **Soru:** A1/A2 koşu ortasında çökerse (kill -9) ve aynı checkpoint'ten yeniden başlarsa tabloda ölçüm kaybolur mu, iki kez sayılır mı?
+  Spark'ın sırası: yığını işle → **tabloya yaz** → checkpoint'e "bitti" yaz. Arada çökerse yığın yeniden gelir (Spark + Kafka = en az bir kez).
+  Çift sayımı önleyen şey yazmanın kendisi olmalı.
+- **Deney (`is/olcum/b7_k14_deneyi.sh`, analiz `b7_k14_analiz.py`; Eren, 3 Ara):** Kafka'ya sabit bir kayıt (2.000 msg/s + 2 atak × 10 sensör)
+  yazıldı, her koşu bu kaydı **yeniden oynattı** (yığın 60.000 mesaj, sınırlar her koşuda aynı) → öldürülen koşunun tablosu kesintisiz kontrolle
+  **satır satır** (`exceptAll`) karşılaştırıldı. Checkpoint S3'te. Öldürmeler: rastgele an · tablo yazması sürerken · yazma bitti, checkpoint
+  işlenmeden (`--oldur-yazinca` kancası, en kötü an). Karşıt deney: **korumasız append** (Eren, 3 Ara).
+- **Sonuç A1 (`kanit/b7/k14-sonuc-k14a.txt`; 927.438 mesaj):**
 
-## Bekleyen kararlar (bölüm geldikçe yukarıya taşınır)
+  | Koşu (3 × kill -9) | kayıp satır | çift satır | Σ ölçüm | not |
+  |---|---|---|---|---|
+  | kontrol ↔ **kaynak** (Kafka, A1 süzgeçleri) | — | — | 925.222 = 925.222 | akış kayıpsız |
+  | **MERGE** (gerçek sink) | **0** | **0** | birebir | tek iz: +1 Delta sürümü (yığın yeniden MERGE edildi, içerik aynı) |
+  | append + `txnAppId/txnVersion` | 0 | 0 | birebir | Delta yeniden gelen yığını atladı (sürüm farkı 0) |
+  | **append korumasız** (karşıt) | 0 | **200** | **+179.577 (%19,4)** | yeniden gelen sayım yığını ikinci kez eklendi |
 
-| Kod | Karar | Bölüm | Ölçüm planı (kısa) |
-|---|---|---|---|
-| K-14 | Teslim garantisi (en az bir kez ↔ tam bir kez) | B7 | yeniden başlatmada kayıp/çift sayım |
+  Öldürmelerden ikisi gerçekten tablo yazmasının ortasına denk geldi (günlük: `sayim#1`, `alarm_tablo#2`). Delta commit'i atomik → yarım yazma
+  tabloda görünmedi. Yeniden başlatma → ilk tablo yazması 29–47 s (Spark açılışı + ilk yığın). `k14c` (457.238 ölçüm) tekrarında da 0 / 0.
+- **Neden MERGE çift saymıyor:** sayım sorgusu her yığında pencerenin o ana kadarki **tam** sayısını verir; MERGE onu **yerine koyar** (toplamaz).
+  Aynı yığın iki kez yazılırsa ikinci yazma aynı değeri tekrar koyar. Alarm MERGE'ü "en kötüsünü tut" → yine aynı sonuç.
+- **Konsol uyarısı (hızlı yol):** tabloya yazmaz; "bu sensörü bu 10 dk'da uyardım" listesi bellekteydi → `k14a`'da yeniden başlatmalardan sonra aynı
+  atak tekrar basıldı: **20 tekil → 40–50 uyarı**, kaybolan uyarı **0** (en az bir kez).
+  - **Alt karar (Eren, 4 Ara): A1 açılışta `akis_iot_a1`'den geri okusun** (A2'deki gibi; son 30 dk'nın `esik_asildi` satırları, duvar saatinden
+    ileri tarihli satır yok sayılır). Alternatif: tekrarı bedel olarak kabul (tüketici tekilleştirir).
+  - **Ölçüm (`k14c`):** uyarılar tabloya yazıldıktan sonra öldürülünce açılışta 20 çift geri okundu → **20 uyarı, tekrar 0**
+    (`kanit/b7/a1-k14c-merge-hedef.log`). Ama 3 öldürmenin 3'ü de uyarıdan sonraki ilk tablo yazmasından **önce** gelince tekrar sürdü (20 → 40):
+    tablo ≤ 30 s eski → **uyarıdan sonraki ~30 s içinde çökerse uyarı yine tekrar edebilir**. Kalan sınır bu.
+- **Sonuç A2 (`kanit/b7/a2-sonuc-k14b.txt`; canlı, kill -9 → 30 s kapalı → yeniden):** geri okunan "şimdi" öldürme anından **17,6 s** geride
+  (tavan 30 s) · kesinti **47 s** (Spark açılışı 16,6 s) · biriken veri tek yığında işlendi, **yanlış alarm 0** · susmakta olan sensor-057 için
+  **ikinci alarm yok**, dönüşü doğru · yeniden başlatmadan sonraki susma 4,1 s'de · 4/4 susma doğru.
+  **Ölçülmeyen sınır:** kesinti içinde başlayıp yine kesinti içinde biten susma görülmez (A2 sensör başına en büyük olay saatine bakar).
+- **Seçim:** sink = MERGE (K-11'de seçilmişti, B7'de ölçümle doğrulandı) · A1 uyarı listesi tablodan geri okunur (Eren, 4 Ara).
+- **Gerekçe (Eren, 4 Ara):** *"Teslim garantisini fişi çekerek ölçtüm. A1'i aynı kayıt üzerinde üç kez kill -9 ile öldürdüm: biri rastgele bir anda, biri tabloya
+  yazarken, biri de yazma bitip checkpoint işlenmeden önce. Tablo, hiç kesilmeyen koşuyla satır satır aynı çıktı: kayıp sıfır, çift sayım
+  sıfır, toplam ölçüm Kafka'daki kaynağa eşit. Bunu sağlayan, MERGE'in sayıyı eklemek yerine üzerine yazması. Aynı deneyi korumasız append ile
+  yaptığımda aynı yığın iki kez eklendi ve toplam %19 şişti. Konsol uyarısı ise en az bir kez çalışıyor: kaybolmuyor, ama yeniden başlayınca
+  tekrar basılabiliyordu. A1'e de A2'deki gibi tablodan geri okuma ekledim; uyarı tabloya yazıldıktan sonra gelen çökmelerde tekrar sıfıra indi."*
+- **Bedeli:** Tablo yolu 30 s'de bir → çökmede en çok ~30 s'lik iş yeniden yapılır ve bu sürede basılan uyarı tekrar edebilir. Kesinti boyunca
+  uyarı yok (A1 ~30–47 s, A2 ~47 s). Checkpoint kaybolursa (K-04 earliest) her şey yeniden işlenir — MERGE yine çift saymaz, ama uyarılar yeniden basılır.
+- **Hoca sorarsa:**
+  - *"Teslim garantiniz ne?"* → Kafka + Spark en az bir kez veriyor; tablo MERGE ile **etkide tam bir kez**: 3 × kill -9'da kayıp 0, çift 0, toplam kaynağa eşit.
+  - *"Exactly-once mı?"* → Uçtan uca değil: konsol uyarısı en az bir kez. Tabloya etkisi tam bir kez, çünkü yazma idempotent.
+  - *"MERGE olmasa?"* → Ölçtük: korumasız append'te aynı yığın iki kez eklendi, satırları toplayan okur %19 fazla sayardı.
+  - *"Yazmanın ortasında ölürse?"* → Delta commit'i atomik: ya hiç ya tam. İki öldürme yazmanın ortasına denk geldi, tabloda iz yok.
+  - *"Yeniden başlama ne kadar?"* → A1 ilk tablo yazmasına 29–47 s, A2 ~17 s açılış; A2 hafızası ≤ 30 s eski (ölçülen 17,6 s).
 
 ---
 

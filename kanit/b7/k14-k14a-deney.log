@@ -1,0 +1,19 @@
+[k14a] 19:53:42 konu sıfırlanıyor (checkpoint'lere dokunulmaz; B7 kendi checkpoint'lerini kullanır)
+[k14a] 19:53:43 kayıt başlıyor · atak pencereleri 19:50 (+283 s) ve 20:00 (+5 s) · bitiş 20:01:35
+[k14a] 20:01:56 kayıt bitti · toplam 919.589 · 2 atak
+[k14a] 20:08:39 merge-kontrol bitti · 398 s · 0 öldürme · 20 uyarı satırı
+[k14a] 20:09:47 merge-oldur: ö1 rastgele öldürüldü
+[k14a] 20:10:20 merge-oldur: ö2 yazma sürerken öldürüldü
+[k14a] 20:11:35 merge-oldur: ö3 yazma bitti/checkpoint öncesi öldürüldü (sayim yığın 2)
+[k14a] 20:17:25 merge-oldur bitti · 523 s · 1 öldürme · 40 uyarı satırı
+[k14a] 20:23:27 append-kontrol bitti · 355 s · 0 öldürme · 20 uyarı satırı
+[k14a] 20:24:33 append-oldur: ö1 rastgele öldürüldü
+[k14a] 20:25:14 append-oldur: ö2 yazma sürerken öldürüldü
+[k14a] 20:26:15 append-oldur: ö3 yazma bitti/checkpoint öncesi öldürüldü (sayim yığın 2)
+[k14a] 20:31:41 append-oldur bitti · 492 s · 2 öldürme · 40 uyarı satırı
+[k14a] 20:32:46 appendyok-oldur: ö1 rastgele öldürüldü
+[k14a] 20:33:29 appendyok-oldur: ö2 yazma sürerken öldürüldü
+[k14a] 20:34:37 appendyok-oldur: ö3 yazma bitti/checkpoint öncesi öldürüldü (sayim yığın 2)
+[k14a] 20:39:15 appendyok-oldur bitti · 447 s · 3 öldürme · 50 uyarı satırı
+[k14a] 20:40:04 analiz bitti → kanit/b7/k14-sonuc-k14a.txt
+[k14a] 21:11:47 betik bellek azlığında Claude Code tarafından durduruldu (appendyok-oldur son başlatması sırasında); koşu konteynerde tamamlandı (16/16), analiz elle çalıştırıldı
