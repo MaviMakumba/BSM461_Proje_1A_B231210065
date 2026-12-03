@@ -57,12 +57,14 @@ ap.add_argument("--checkpoint", default="s3a://islenmis/_checkpoint/iot/a2-tablo
                 help="kalıcı checkpoint; 'gecici' → /tmp altında her koşuya yeni (B4 deneyleri gibi)")
 ap.add_argument("--ilerleme-kayit", default=None, help="iş bitince her yığının süreleri bu CSV'ye (K-11a)")
 ap.add_argument("--tablo-aralik", type=float, default=30.0, help="K-11a: A2 durum tablosu kaç saniyede bir yazılsın (arka planda)")
-ap.add_argument("--ileri-pay-s", type=float, default=60.0,
+ap.add_argument("--ileri-pay-s", type=float, default=0.5,
                 help="B7 güvenlik: olay_zamani duvar saatinden bu kadar ileriyse yok sayılır (tek ileri tarihli mesaj 'şimdi'yi kaydırıp "
-                     "200 sensöre birden yanlış alarm çıkarmasın)")
+                     "200 sensöre birden yanlış alarm çıkarmasın). Eşikten KÜÇÜK olmalı: pay + sağlam sensörün en uzun sessizliği "
+                     "(2,15 s, K-10b) < eşik (3 s). Üretici ile Spark aynı makinenin saatini kullanır → gerçek mesaj hiç ileride değildir.")
 a = ap.parse_args()
 ESIK_MS = int(a.esik_s * 1000)
 ILERI_PAY_MS = int(a.ileri_pay_s * 1000)
+assert ILERI_PAY_MS < ESIK_MS, "--ileri-pay-s eşikten küçük olmalı (yoksa ileri tarihli tek mesaj toplu yanlış alarm çıkarır)"
 
 
 def duvar_ms():
@@ -83,6 +85,10 @@ olay = (spark.readStream.format("kafka").option("kafka.bootstrap.servers", "kafk
         .select(F.from_json(F.col("value").cast("string"), SEMA).alias("o"))
         .select("o.sensor_id", F.to_timestamp("o.olay_zamani").alias("olay_zamani"))
         .where(F.col("sensor_id").isNotNull() & (F.col("sensor_id") != "") & F.col("olay_zamani").isNotNull()))
+# B7 güvenlik (iki yöntem için ortak girdi): bilinmeyen sensör ve duvar saatinden ileri olay saati 'şimdi'yi belirlemesin.
+# current_timestamp() = yığının başladığı an; yığına giren mesajlar ondan önce üretilmiştir.
+olay = olay.where(F.col("sensor_id").isin(liste)
+                  & (F.col("olay_zamani") <= F.current_timestamp() + F.expr(f"INTERVAL {ILERI_PAY_MS} MILLISECONDS")))
 if yok:
     olay = olay.where(~F.col("sensor_id").isin(yok))
 
