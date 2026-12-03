@@ -1,0 +1,32 @@
+# K-09d enjeksiyon sonucu · etiketler k10b2 · A1 oran kuralı (etiketin kuralı için karar defterine bak: enj1 = 10 dk sabit/≥12, enj2 = 1 dk kayan/≥15; trigger 2 s)
+
+## Konuma göre tespit süresi (s) — konum = atağın 10 dk'lık pencere içinde başladığı saniye
+konum_s | tespit_edilen | en_az | medyan | en_cok | 5 s içinde
+5 | 10/10 | 3.3 | 3.3 | 3.3 | 10/10
+300 | 10/10 | 3.29 | 3.29 | 3.29 | 10/10
+TÜMÜ | 20/20 | 3.29 | 3.295 | 3.3 | 20/20
+
+## Yanlış alarm: saldırılmayan sensörde ⚠ = 0 · saldırılan sensörde atak dışı ⚠ = 0
+
+## Sensör başına
+etiket | konum_s | sensor | tespit_s | uyari_penceresi_bas | ilk ⚠ anında anomali/ölçüm
+k10b2 | 5 | sensor-050 | 3.3 | 19:00:00 | 24/92
+k10b2 | 5 | sensor-051 | 3.3 | 19:00:00 | 24/87
+k10b2 | 5 | sensor-052 | 3.3 | 19:00:00 | 24/72
+k10b2 | 5 | sensor-053 | 3.3 | 19:00:00 | 24/88
+k10b2 | 5 | sensor-054 | 3.3 | 19:00:00 | 25/78
+k10b2 | 5 | sensor-055 | 3.3 | 19:00:00 | 24/79
+k10b2 | 5 | sensor-056 | 3.3 | 19:00:00 | 24/92
+k10b2 | 5 | sensor-057 | 3.3 | 19:00:00 | 24/86
+k10b2 | 5 | sensor-058 | 3.3 | 19:00:00 | 24/84
+k10b2 | 5 | sensor-059 | 3.3 | 19:00:00 | 24/71
+k10b2 | 300 | sensor-050 | 3.29 | 19:15:00 | 20/46
+k10b2 | 300 | sensor-051 | 3.29 | 19:15:00 | 20/37
+k10b2 | 300 | sensor-052 | 3.29 | 19:15:00 | 20/28
+k10b2 | 300 | sensor-053 | 3.29 | 19:15:00 | 20/35
+k10b2 | 300 | sensor-054 | 3.29 | 19:15:00 | 20/31
+k10b2 | 300 | sensor-055 | 3.29 | 19:15:00 | 20/31
+k10b2 | 300 | sensor-056 | 3.29 | 19:15:00 | 20/38
+k10b2 | 300 | sensor-057 | 3.29 | 19:15:00 | 20/20
+k10b2 | 300 | sensor-058 | 3.29 | 19:15:00 | 20/40
+k10b2 | 300 | sensor-059 | 3.29 | 19:15:00 | 20/39

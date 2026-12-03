@@ -41,6 +41,7 @@ gerekiyor. İkisi aynı anda olamaz. Hangisinden nasıl ödün verdiğimizi **de
 - **Geç veri:** Ölçüm 10:00'da alındı ama 10:02'de geldi. Olay zamanı ile geliş zamanı farklı.
 - **Watermark:** Spark'a "en fazla şu kadar geç gelen veriyi bekle, daha geç geleni at" demek.
   Uzun watermark → az kayıp ama geç sonuç. Kısa watermark → hızlı sonuç ama daha çok kayıp.
+  (Bizde — update kipinde — uzun watermark sonucu geciktirmiyor, belleği büyütüyor; bkz. §8.)
 - **Checkpoint:** Spark'ın "nerede kaldım" defteri. İş çökerse oradan devam eder.
 - **Delta:** S3'teki tablo biçimi. Yazma ya tamamen olur ya hiç olmaz (yarım tablo kalmaz).
 
@@ -329,11 +330,11 @@ gelenlere bakmak yetmez, **listeyle** karşılaştırmak gerekir. Zorluk: geç k
   "son mesajın **içindeki saat** kaç?" dersen sustuğunu hemen görürsün. → **Son görülme = olay saati (`olay_zamani`).**
 
 ### 7.3 Kural (K-10)
-`susuyor = şimdi − sensörün son olay saati > 4 s`
+`susuyor = şimdi − sensörün son olay saati > 3 s` (B4'te 4 s idi; 2 Ara'da K-10b ile 3 s, bkz. §7.6)
 - **Şimdi = bütün sensörlerdeki en yeni olay saati** (duvar saati değil). Kafka ya da üretici takılırsa "şimdi" de durur → 200 sensör birden
   "sustu" diye yanlış alarm çıkmaz. Yani **boru hattı arızasını sensör arızasından ayırıyor.**
-- **Eşik 4 s:** sağlıklı en uzun sessizliğin ~2 katı. Benzetimde 2,5 / 3 / 4 s aynı gecikmeyi verdi (Spark 2 s'de bir bakıyor, alarm o sınıra
-  yuvarlanıyor) → en geniş payı bedavaya aldık.
+- **Eşik (B4'te 4 s, şimdi 3 s):** B4'te "2,5 / 3 / 4 s aynı gecikmeyi veriyor, 4 s bedava" demiştim. Bu, benzetimin hep aynı başlangıç
+  anını kullanmasından doğan **yapay** bir sonuçtu; düzeltip 3 s'ye indirdim (§7.6).
 
 ### 7.4 İki yöntemi yarıştırdım (aynı Spark işi, aynı 30 dk canlı veri)
 | | **Tablo + yoklama listesi (seçilen)** | Spark'ın durumlu zaman aşımı |
@@ -352,19 +353,100 @@ aynı canlı veride yarıştırdım: listeyle yoklama yapan yöntem yedi susman�
 zaman aşımı üç saniye geç kaldı ve hiç veri göndermeyen sensörü göremedi."
 
 ### 7.5 Soru-cevap
-- *S: 5 s sınırını tutturuyor musunuz?* → Medyan 5,0, en çok 5,1 s — sınırda. Bir sensörün sustuğunu normal sessizlik (~2 s) geçmeden bilemezsiniz;
-  alarm ondan sonra en geç bir yığında (2 s) çıkıyor.
-  **⚠ 30 Kas güncellemesi:** B5 doğrulamasında (`dog1`) bir susma **6,3 s**'de yakalandı → toplam 10 susmada 4,5–6,3 s; tasarımın tavanı ~7 s
-  (yığın sınırı). Bu cevabı artık "medyan ~5, en kötü 6,3; nedenini ayrıştırdık, K-10b'de kısa yığınla ölçtük" diye ver (bkz. §16.4).
+- *S: 5 s sınırını tutturuyor musunuz?* → **Evet (2 Ara, K-10b):** koşu ortasındaki susmalar **4,2–4,4 s**'de, yanlış alarmsız yakalanıyor.
+  Önceki ayarda (eşik 4 s, yığın 2 s) 10 susmada 4,5–6,3 s idi; tavan ~7 s'ydi. Nasıl düzelttiğim §7.6'da.
 - *S: Ağ kopması ile susmayı nasıl ayırıyorsunuz?* → Susmada olay saatindeki boşluk sonradan hiç dolmadı (7/7). Ağ kopmasında geç veri gelince
   boşluk dolar ve alarm "döndü" satırıyla kapanır. Bunu Kafka'yı durdurarak sınayacağım (B8).
 - *S: İş yeniden başlarsa son görülme tablosu ne olur?* → Şu an sürücü belleğinde; B5'te Delta'ya yazılıp başlangıçta geri okunacak, B7'de sınanacak.
 - *S: Tekrar ayıklamayı (sensör, zaman) ile mi yapacaksınız?* → Hayır: B4'te ölçtük, aynı sensörün aynı milisaniyede farklı değerli ölçümleri var
   (330 bin grup). Tekrar = mesaj içeriğinin tamamı aynı (K-12).
 
+### 7.6 5 saniyeyi nasıl tutturdum? (K-10b, B6 — 2 Ara)
+**Basit anlatım:** A2'yi her T saniyede bir yoklama yapan bir nöbetçi gibi düşün. Bir sensör "son ölçümünden beri E saniye geçti" olunca
+"sustu" diyor. Alarmın gecikmesi üç parçanın toplamı:
+1. **E (eşik):** sağlam sensör de kısa süre sessiz kalabildiği için önce E kadar beklemek zorundayız.
+2. **0…T (yoklama bekleme):** eşik aşıldığında nöbetçi o an bakmıyor olabilir; bir sonraki yoklamaya kadar bekleriz.
+3. **~1 s (işleme):** yığını okuyup hesaplamak.
 
-## 8. Watermark deneyi (B6) — sunumdaki ana kararım
-[doldurulacak: iki oranda kaçırılan olay sayısı, seçilen watermark ve gerekçesi]
+Eski ayar E = 4, T = 2 → en kötü 4 + 2 + 1 ≈ **7 s**. `dog1`'de 6,3 s görmemiz şans değil, tasarımın kendisiydi.
+
+**Ne yaptım?**
+- **Benzetim:** kaydettiğim 3 koşunun verisini (11 susma) yoklama anını 20 farklı yere kaydırarak yeniden oynattım (220 senaryo).
+  Sağlam sensörlerde görülen en uzun sessizlik **2,15 s**; hiçbir senaryoda yanlış alarm yok.
+- **Şaşırtıcı bulgu:** eşik 2,5 ile 3 tamamen aynı, 3,5 ile 4 de aynı. Çünkü üretici ölçümleri ~1 saniyelik paketlerle damgalıyor; "şimdi"
+  saniye saniye ilerliyor. Yani 4 s eşik bize **1 s'ye mal oluyordu**, B4'teki "bedava" sonucu yanlıştı (benzetim hep aynı anı kullanıyordu).
+- **Canlı ölçüm:** iki ayarı dog1 ile aynı düzende (A1 + A2 birlikte, tablolara yazarken) 25'er dk koşturdum:
+
+| | Eski (T=2, E=4) | **Seçilen (T=1, E=3)** | Denenen (T=0,5, E=3) |
+|---|---|---|---|
+| Koşu ortası susma, en çok | 6,3 s | **4,4 s** | 3,5 s |
+| Yanlış alarm | 0 | 0 | 0 |
+| A1'in 2 s'yi aşan yığınları | %0,3 | %9 | %19 |
+
+**Neden 0,5 s değil?** 1 s daha hızlıydı ama A2 aynı Spark'ta A1 ile işlemci paylaşıyor; A1'in taşan yığınları ikiye katlandı.
+5 s zaten tutuyor; tepe yük (B8) için payı korudum.
+
+**Kendi cümlem:** "Susan sensör alarmının gecikmesini eşik, bir sonraki yoklamaya kadar bekleme ve işleme süresi olarak üçe ayırdım. Eşiği 4 saniyeden
+3 saniyeye indirdim: sağlam sensörlerde en uzun sessizlik 2,15 saniye, üretici de ölçümleri bir saniyelik adımlarla damgaladığı için 4 saniye bize
+fazladan bir saniyeye mal oluyordu. Yoklamayı 2 saniyeden 1 saniyeye indirdim. Canlı ölçümde koşu ortasındaki susmalar en çok 4,4 saniyede ve
+yanlış alarmsız yakalandı. Yarım saniyelik yoklama bir saniye daha kazandırıyordu, ama A1'in 2 saniyeyi aşan yığınlarını iki katına çıkardı;
+tepe yükte bu payı korumak istedim."
+
+**Soru-cevap:**
+- *S: Eşiği 3 s yapmak yanlış alarmı artırmaz mı?* → 220 benzetim senaryosunda ve 2 canlı koşuda 0. Sağlam en uzun sessizlik 2,15 s → 0,85 s pay.
+  Ama bu pay üretim hızına bağlı: sensörler daha seyrek gönderirse eşik de büyümeli.
+- *S: Neden B4'te 4 s seçtin, sonra değiştirdin?* → B4'teki benzetimim başlangıç anını sabit tutuyordu; susmalar hep aynı ana denk geldi ve
+  2,5–4 s aynı göründü. Başlangıç anını tarayınca 4 s'nin 1 s pahalı olduğunu gördüm ve düzelttim. (Ders: zamanlama benzetiminde faz taranmalı.)
+- *S: Koşu başında susan sensör?* → Koşunun başından 5,4 s'de bulundu (eski ayarda 6,4 s). İşin açılışına özgü, bir kez olur.
+
+
+## 8. Watermark deneyi (B6) — sunumdaki ana kararım (K-13, 2–3 Ara)
+
+**Sorun basitçe:** Sensör ölçümü 10:00:00'da alıyor ama ölçüm bazen 10:02'de geliyor (ağ gecikmesi). Spark'ın "10:00–10:01 dakikasının
+sayısı" gibi sonuçları ne zamana kadar açık tutacağına karar vermesi lazım. **Watermark** bu bekleme süresi: Spark o ana kadar gördüğü en yeni
+olay saatinden W kadar geriye bir çizgi çeker. Çizginin gerisinde kalan ölçüm "çok geç" sayılıp atılır.
+- Örnek (W = 2 dk): Spark en son 10:05:00 damgalı bir ölçüm gördüyse çizgi 10:03:00'tedir. Şimdi 10:02:59 damgalı bir ölçüm gelirse atılır.
+- W kısa → çok ölçüm atılır (kayıp). W uzun → Spark daha çok şeyi hafızada tutar (bellek).
+- Bizim A1 sorgusu update kipinde: sonuç her 2 s'de güncelleniyor. Bu yüzden uzun W **uyarıyı geciktirmiyor**, yalnız belleği büyütüyor.
+  (Append kipinde olsaydı pencere ancak W geçince yazılırdı; o zaman W doğrudan gecikme olurdu.)
+
+**Kart ne diyor:** olayların %15'i 30 s – 2 dk geç gelir; kayıp ≤ %0,1 olmalı.
+
+**Deney — "bir kez kaydet, defalarca oynat":**
+1. Üretici 15 dakika boyunca saniyede 2000 ölçüm gönderdi, **geç oranını kartın iki katı (%30)** yaptım (zor durumu sınamak için). Kafka hepsini sakladı.
+2. A1'i bu **aynı** kayda her W için baştan çalıştırdım (yığın boyu canlıdaki gibi). Veri birebir aynı → farkı yalnız W yaratıyor.
+3. İki yolu ayrı ölçtüm: **uyarı yolu** (2 s'lik yığınlar) ve **tablo yolu** (30 s'lik yığınlar, Delta'ya yazan).
+4. Kaybı iki yoldan saydım: Spark'ın kendi "watermark yüzünden atıldı" sayacı ve tablodaki ölçüm toplamının W = 60 dk referansıyla farkı. İkisi tuttu.
+
+| W | uyarı yolunda kaybolan | tablo yolunda kaybolan | Spark'ın hafızası (uyarı / tablo) |
+|---|---|---|---|
+| 30 s | %29,3 | %14,1 | 11 / 25 MB |
+| 1 dk | %19,6 | %4,8 | 20 / 38 MB |
+| 90 s | %9,7 | %0,03 | 32 / 60 MB |
+| 2 dk | **%0,265** (4.646 ölçüm) | %0 | 51 / 73 MB |
+| **2,5 dk** | **0** | **0** | **60 / 74 MB** |
+| 3 dk | 0 | 0 | 71 / 125 MB |
+
+1.754.528 ölçümün %29,99'u geç geldi; en geç olan **tam 120,0 s**.
+
+**Ne öğrendim:**
+- Uyarı yolunda kayıp basit hesapla birebir: W'den uzun geciken ölçümler kayboluyor (30 s → %30, 1 dk → %20, 90 s → %10).
+- Tablo yolu daha az kaybediyor, çünkü 30 saniyede bir çalışıyor; geç ölçüme fiilen ~30 s fazladan süre tanınıyor.
+- **2 dk tam sınır, pay yok.** 119–120 s geciken ölçümler çizginin öbür yanına düşüyor → uyarı yolunda %0,265, kartın %0,1 sınırının üstünde.
+  Kart oranında (%15) bu yaklaşık yarıya iner (~%0,13), yine sınırın üstünde.
+
+**Seçimim: W = 2,5 dk.** (Eren, 3 Ara) *"Watermark'ı 2,5 dakika seçtim. Kartta geç ölçümler en çok 2 dakika gecikiyor, ölçümde de en büyük
+gecikme tam 120 saniye çıktı. Aynı 15 dakikalık kaydı farklı watermark'larla yeniden oynattım. 2 dakikada tabloya yazan sorgu hiçbir şey
+kaybetmedi ama uyarı sorgusu ölçümlerin %0,27'sini attı, çünkü sınırda hiç pay kalmıyordu. 2,5 dakikada iki yolda da kayıp sıfır; bedeli
+birkaç on MB durum belleği, yığın süreleri değişmedi."*
+
+**Soru-cevap:**
+- *S: Watermark kaç, kartın hangi sayısından?* → 2,5 dk = kartın en büyük gecikmesi (2 dk) + 30 s pay.
+- *S: Kaç olay kaçırdınız?* → 2,5 dk'da 1,75 milyon ölçümde **0**, üstelik geç oranı kartın iki katıyken. 2 dk'da 4.646.
+- *S: Neden 3 dk değil?* → Ölçtüm: 3 dk kayıpta ek kazanç getirmedi, tablo yolunda belleği 74'ten 125 MB'a çıkardı.
+- *S: Uzun watermark uyarıyı geciktirmez mi?* → Bizde hayır. Update kipinde uyarı ilk yığında çıkıyor; W yalnız ne kadar süre hatırlanacağını belirliyor.
+- *S: Gecikme kartı aşarsa?* → 2,5 dk'yı aşan ölçümler atılır. Pay 30 s; kartın "en çok 2 dk" sözüne dayanıyor. Gerçek sistemde bu sayı izlenmeli.
+- *S: Neden kayıt + oynatma, neden canlı değil?* → Canlıda her koşunun verisi farklı olurdu; aynı kaydı oynatınca farkı yalnız W yaratıyor.
 
 ## 9. Yeniden başlatma ve teslim garantisi (B7)
 [doldurulacak]
