@@ -1,6 +1,6 @@
 # B — İlerleme (Şablon 3 · IoT)
 
-> **Şu an:** B7 ölçüldü (K-14, 4 Ara) · sıradaki B8 (6 Ara) · B0–B6 bitti · Son güncelleme: 2026-12-04
+> **Şu an:** B7 bitti (K-14, 4 Ara; main'de PR #13 + #14) · sıradaki B8 (6 Ara) · B0–B7 bitti · Son güncelleme: 2026-12-04
 > Kapsam (Ş3): **Z8** akış hattı (10) · README + docker-compose (Z12'nin parçası) · canlı gösterim ·
 > Z0 akış okları · Z11 ≥1 deney. (Z3 bu şablonda C'de.)
 > Kararlar → [`B-karar-defteri.md`](B-karar-defteri.md) · Ölçümler → `kanit/olcum/B.csv`
@@ -29,6 +29,13 @@
     yok sayılır (ilk sürümde 60 s'ydi, güvenlik incelemesi yakaladı: eşik 3 s iken işe yaramıyordu);
     `konu_hazirla.py --sil-checkpoint` `akis_iot_a2`'yi de siler.
 - **Onay bekleyen gerekçe yok.** K-14 gerekçesi 4 Ara'da onaylandı.
+- **main:** B7 → PR #13 (e307fd8), güvenlik düzeltmesi → PR #14 (4ee50eb). A'nın PR #12'si (Z2/Z4/Z5/Z7/Z11) düzeltmeyle merge edildi (8d17201).
+- **Deney artıkları:** S3'te `_b7_*` tabloları ve `_checkpoint/_b7/` duruyor (gerçek tablolarla karışmaz; `b5_s3_klasor.py sil` ile silinir).
+  Kafka konusunda son duman testinin verisi var → canlı gösterim / deneyden önce `konu_hazirla.py --sil-checkpoint`.
+- **Ekip mesajı — 4 Ara (gönderilecek):**
+  > main'i çekin. B7 bitti, tablo şemaları değişmedi. Akış işleri çöküp yeniden başlasa da tabloda kayıp ya da çift sayım olmuyor; 3 kez fişini
+  > çekerek ölçtük (K-14). Konuyu `--sil-checkpoint` ile sıfırlarsanız artık `akis_iot_a2` de siliniyor; A1'in geçmişi kalıyor.
+  > C: rapor iskeleti (`rapor/bolum-XX.md`) açılınca ben 6 ve 8'i yazacağım; K-14 sayıları defterde hazır.
 - **Ortam notları:** (1) Windows'ta `docker compose exec … >> dosya` arka planda yazarken bash'in aynı dosyaya eklediği satırları eziyor → işaretler
   ayrı dosyaya (deney günlüğüne) yazılmalı (B7 betikleri düzeltildi). (2) Bellek: Docker VM deneyde ~6,5 GB, Windows ~4 GB → boşta < 1 GB;
   Claude Code arka plan işini durdurabiliyor (k14a son koşusu konteynerde bitti). Uzun deneylerden önce NVIDIA Overlay / Omen / WhatsApp kapat,
