@@ -1,0 +1,144 @@
+↻ başlatma t=1796328120.327 
+20:02:25 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:02:25 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+20:02:26 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+✎ yazma başladı sayim yığın 0 t=1796328163.975
+20:02:46 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 0 t=1796328171.208
+✎ yazma başladı alarm_tablo yığın 0 t=1796328171.208
+⚠ yığın 1: sensor-052 normal dışı · pencere 19:54 · oran %57.303 (51/89) · Kafka'dan 492.31 s sonra
+⚠ yığın 1: sensor-054 normal dışı · pencere 19:54 · oran %47.706 (52/109) · Kafka'dan 492.36 s sonra
+⚠ yığın 1: sensor-053 normal dışı · pencere 19:54 · oran %38.636 (51/132) · Kafka'dan 492.31 s sonra
+⚠ yığın 1: sensor-057 normal dışı · pencere 19:54 · oran %52.577 (51/97) · Kafka'dan 492.31 s sonra
+⚠ yığın 1: sensor-059 normal dışı · pencere 19:54 · oran %49.038 (51/104) · Kafka'dan 492.32 s sonra
+⚠ yığın 1: sensor-055 normal dışı · pencere 19:54 · oran %44.348 (51/115) · Kafka'dan 492.31 s sonra
+⚠ yığın 1: sensor-058 normal dışı · pencere 19:54 · oran %38.318 (41/107) · Kafka'dan 493.34 s sonra
+⚠ yığın 1: sensor-050 normal dışı · pencere 19:54 · oran %44.681 (42/94) · Kafka'dan 493.34 s sonra
+⚠ yığın 1: sensor-056 normal dışı · pencere 19:54 · oran %43.697 (52/119) · Kafka'dan 492.31 s sonra
+⚠ yığın 1: sensor-051 normal dışı · pencere 19:54 · oran %49.038 (51/104) · Kafka'dan 492.31 s sonra
+✎ yazma bitti alarm_tablo yığın 0 t=1796328180.749
+✎ yazma başladı sayim yığın 1 t=1796328181.585
+20:03:04 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 1 t=1796328187.821
+✎ yazma başladı alarm_tablo yığın 1 t=1796328190.727
+✎ yazma bitti alarm_tablo yığın 1 t=1796328198.571
+✎ yazma başladı sayim yığın 2 t=1796328200.753
+20:03:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 2 t=1796328208.001
+✎ yazma başladı alarm_tablo yığın 2 t=1796328210.721
+20:03:33 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 2 t=1796328217.854
+✎ yazma başladı sayim yığın 3 t=1796328220.798
+20:03:43 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 3 t=1796328230.327
+✎ yazma başladı alarm_tablo yığın 3 t=1796328230.327
+20:03:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 3 t=1796328237.970
+✎ yazma başladı sayim yığın 4 t=1796328241.295
+✎ yazma bitti sayim yığın 4 t=1796328245.962
+✎ yazma başladı alarm_tablo yığın 4 t=1796328248.337
+20:04:10 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 4 t=1796328257.136
+✎ yazma başladı sayim yığın 5 t=1796328258.815
+20:04:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 5 t=1796328268.136
+✎ yazma başladı alarm_tablo yığın 5 t=1796328270.082
+20:04:32 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 5 t=1796328279.002
+✎ yazma başladı sayim yığın 6 t=1796328280.944
+20:04:43 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 6 t=1796328290.546
+✎ yazma başladı alarm_tablo yığın 6 t=1796328290.547
+20:04:55 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+⚠ yığın 11: sensor-056 normal dışı · pencere 20:00 · oran %30.693 (31/101) · Kafka'dan 287.82 s sonra
+⚠ yığın 11: sensor-052 normal dışı · pencere 20:00 · oran %36.047 (31/86) · Kafka'dan 287.82 s sonra
+⚠ yığın 11: sensor-058 normal dışı · pencere 20:00 · oran %23.81 (20/84) · Kafka'dan 288.86 s sonra
+⚠ yığın 11: sensor-059 normal dışı · pencere 20:00 · oran %38.889 (42/108) · Kafka'dan 286.82 s sonra
+⚠ yığın 11: sensor-054 normal dışı · pencere 20:00 · oran %33.607 (41/122) · Kafka'dan 286.79 s sonra
+⚠ yığın 11: sensor-053 normal dışı · pencere 20:00 · oran %35.227 (31/88) · Kafka'dan 287.82 s sonra
+⚠ yığın 11: sensor-057 normal dışı · pencere 20:00 · oran %35.556 (32/90) · Kafka'dan 287.82 s sonra
+⚠ yığın 11: sensor-055 normal dışı · pencere 20:00 · oran %42.0 (42/100) · Kafka'dan 286.79 s sonra
+⚠ yığın 11: sensor-051 normal dışı · pencere 20:00 · oran %39.048 (41/105) · Kafka'dan 286.79 s sonra
+⚠ yığın 11: sensor-050 normal dışı · pencere 20:00 · oran %26.316 (20/76) · Kafka'dan 288.85 s sonra
+✎ yazma bitti alarm_tablo yığın 6 t=1796328300.725
+✎ yazma başladı sayim yığın 7 t=1796328302.635
+20:05:05 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 7 t=1796328312.331
+✎ yazma başladı alarm_tablo yığın 7 t=1796328312.331
+✎ yazma bitti alarm_tablo yığın 7 t=1796328319.606
+✎ yazma başladı sayim yığın 8 t=1796328323.535
+20:05:26 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 8 t=1796328331.679
+✎ yazma başladı alarm_tablo yığın 8 t=1796328331.679
+20:05:34 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 8 t=1796328342.004
+✎ yazma başladı sayim yığın 9 t=1796328342.004
+✎ yazma bitti sayim yığın 9 t=1796328351.294
+✎ yazma başladı alarm_tablo yığın 9 t=1796328355.028
+20:05:57 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 9 t=1796328365.034
+✎ yazma başladı sayim yığın 10 t=1796328365.034
+20:06:07 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 10 t=1796328372.839
+✎ yazma başladı alarm_tablo yığın 10 t=1796328381.216
+20:06:23 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 10 t=1796328388.896
+✎ yazma başladı sayim yığın 11 t=1796328388.896
+20:06:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 11 t=1796328394.280
+✎ yazma başladı sayim yığın 12 t=1796328401.977
+20:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 12 t=1796328411.663
+✎ yazma başladı alarm_tablo yığın 11 t=1796328411.663
+20:06:54 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 11 t=1796328420.468
+✎ yazma başladı sayim yığın 13 t=1796328425.303
+20:07:07 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 13 t=1796328433.957
+✎ yazma başladı alarm_tablo yığın 12 t=1796328433.957
+20:07:16 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 12 t=1796328442.979
+✎ yazma başladı sayim yığın 14 t=1796328445.276
+20:07:27 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 14 t=1796328454.632
+✎ yazma başladı alarm_tablo yığın 13 t=1796328454.633
+20:07:37 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 13 t=1796328463.761
+✎ yazma başladı sayim yığın 15 t=1796328467.174
+20:07:49 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 15 t=1796328478.074
+✎ yazma başladı alarm_tablo yığın 14 t=1796328478.074
+20:08:00 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 14 t=1796328486.476
+✎ yazma başladı sayim yığın 16 t=1796328489.597
+✎ yazma bitti sayim yığın 16 t=1796328492.102
+✎ yazma başladı alarm_tablo yığın 15 t=1796328502.056
+✎ yazma bitti alarm_tablo yığın 15 t=1796328505.215
+✎ yazma başladı alarm_tablo yığın 16 t=1796328516.315
+✎ yazma bitti alarm_tablo yığın 16 t=1796328518.376

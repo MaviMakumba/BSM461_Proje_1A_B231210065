@@ -286,7 +286,7 @@ docker compose exec araclar python araclar/uretici.py --grup B231210065 --sablon
 olarak ayrılmıştır. Her 2 s'de tabloya yazmak yığını 1,2 s'den 16–17 s'ye çıkarıp 5 s'lik uyarı şartını bozuyordu (K-11a).
 
 ```bash
-# 0) (İsteğe bağlı) temiz başlangıç: Kafka konusunu ve akış checkpoint'lerini sıfırla
+# 0) (İsteğe bağlı) temiz başlangıç: Kafka konusunu, akış checkpoint'lerini ve A2'nin hafıza tablosunu sıfırla
 docker compose exec araclar python is/akis/konu_hazirla.py --sil-checkpoint
 
 # 1) A1 — son 10 dk normal dışı sensör (iki ayrı terminal)
@@ -306,8 +306,11 @@ docker compose exec araclar python araclar/uretici.py --grup B231210065 --sablon
   klasördeki `*.parquet` dosyalarını düz okumak eski sürümleri de getirir (ölçüldü: 200 ↔ 100 satır).
 - Alarm için `esik_asildi`'yi kullanın; `deger` eşik değildir (A1'de eşik 1 dk pencerede: oran > %1 **ve** ≥ 15 sıçrama).
 - Checkpoint'ler `s3a://islenmis/_checkpoint/iot/` altında kalıcıdır: iş yeniden başlarsa kaldığı yerden devam eder. **Kafka konusunu
-  sıfırlarsanız checkpoint'i de sıfırlayın** (`--sil-checkpoint`), yoksa iş artık var olmayan ofsetleri arar.
-- A1 birebir tekrar eden mesajları ayıklar (ham mesajın özeti + olay saati, K-12). A2 başlarken son durumunu `akis_iot_a2`'den geri okur.
+  sıfırlarsanız checkpoint'i de sıfırlayın** (`--sil-checkpoint`), yoksa iş artık var olmayan ofsetleri arar. Bu seçenek `akis_iot_a2`'yi
+  de siler (eski "son görülme" kalırsa ilk yığında toplu yanlış alarm çıkar); `akis_iot_a1` (geçmiş) silinmez.
+- A1 birebir tekrar eden mesajları ayıklar (ham mesajın özeti + olay saati, K-12). A2 başlarken son durumunu `akis_iot_a2`'den, A1
+  "zaten uyarılan" sensörleri `akis_iot_a1`'den geri okur (K-14). Teslim garantisi (K-14, 3 × kill -9 ile ölçüldü): tabloya etkisi **tam bir
+  kez** (MERGE üzerine yazar; kayıp 0, çift 0), konsol uyarısı **en az bir kez** (çökme uyarıdan sonraki ~30 s içindeyse tekrar basılabilir).
 - A1'in watermark'ı 2,5 dk (K-13): 2,5 dk'dan geç gelen ölçüm sayılmaz. Ölçümde (geç oranı %30, en geç 120 s) kayıp 0. Geç
   ölçümler yine de tabloya en çok 30 s sonra yansır (tablo 30 s'de bir yazılır).
 - A2 sensörü son ölçümünden 3 s sonra "susuyor" sayar ve 1 s'de bir yoklar (K-10b): koşu ortasındaki susmalar 4,2–4,4 s'de yakalanır.

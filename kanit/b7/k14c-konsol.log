@@ -1,0 +1,11 @@
+[k14c] 21:27:43 konu sıfırlanıyor (checkpoint'lere dokunulmaz; B7 kendi checkpoint'lerini kullanır)
+[k14c] 21:27:43 kayıt başlıyor · atak pencereleri 21:20 (+523 s) ve 21:30 (+5 s) · bitiş 21:31:35
+[k14c] 21:31:40 kayıt bitti · toplam 451.402 · 2 atak
+[k14c] 21:35:07 merge-kontrol bitti · 205 s · 0 yeniden başlatma · 20 uyarı satırı
+[k14c] 21:36:07 merge-oldur: ☠ kill -9 (ö1 rastgele, +13 s) t=1796333767.644
+[k14c] 21:36:08 merge-oldur: ö1 rastgele öldürüldü
+[k14c] 21:36:37 merge-oldur: ☠ kill -9 (ö2 yazma sürerken) t=1796333797.713
+[k14c] 21:36:38 merge-oldur: ö2 yazma sürerken öldürüldü
+[k14c] 21:37:35 merge-oldur: ö3 yazma bitti/checkpoint öncesi öldürüldü (sayim yığın 3)
+[k14c] 21:39:54 merge-oldur bitti · 285 s · 3 yeniden başlatma · 40 uyarı satırı
+[k14c] 21:40:25 analiz bitti → kanit/b7/k14-sonuc-k14c.txt

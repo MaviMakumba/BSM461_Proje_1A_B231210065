@@ -6,7 +6,9 @@
 
 - Konu varsa SİLER ve yeniden oluşturur → içindeki bütün mesajlar gider (deneylerin temiz başlaması için; K-04 earliest).
 - Bölüm: 3 (K-05) · replika: 1 (kitte tek Kafka düğümü; üretimde 3 olmalı — Z0 garanti tablosu).
-- --sil-checkpoint: akış işlerinin S3'teki checkpoint klasörünü de siler (s3a://islenmis/_checkpoint/iot/).
+- --sil-checkpoint: akış işlerinin S3'teki checkpoint klasörünü de siler (s3a://islenmis/_checkpoint/iot/) ve A2'nin hafızası olan
+  s3a://tablolar/akis_iot_a2 tablosunu da siler (B7: konu sıfırlanınca eski son_gorulme kalırsa ilk yığında toplu yanlış alarm çıkar).
+  akis_iot_a1 (geçmiş) silinmez.
 """
 import argparse
 import sys
@@ -51,3 +53,10 @@ if a.sil_checkpoint:
             istemci.delete_objects(Bucket="islenmis", Delete={"Objects": anahtarlar})
             silinen += len(anahtarlar)
     print(f"✓ checkpoint temizlendi (s3://islenmis/_checkpoint/iot/, {silinen} nesne)")
+    silinen = 0                      # A2'nin hafızası: konu yeni başlıyorsa eski son_gorulme anlamsız
+    for sayfa in istemci.get_paginator("list_objects_v2").paginate(Bucket="tablolar", Prefix="akis_iot_a2/"):
+        anahtarlar = [{"Key": o["Key"]} for o in sayfa.get("Contents", [])]
+        if anahtarlar:
+            istemci.delete_objects(Bucket="tablolar", Delete={"Objects": anahtarlar})
+            silinen += len(anahtarlar)
+    print(f"✓ A2 tablosu temizlendi (s3://tablolar/akis_iot_a2/, {silinen} nesne)")
