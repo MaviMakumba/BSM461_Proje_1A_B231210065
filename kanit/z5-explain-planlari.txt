@@ -1,0 +1,368 @@
+BSM 461 | Grup B231210065 | Rol A | Z5 Fiziksel Yürütme Planları (explain formatted)
+Tarih: 2026-12-02
+
+================================================================================
+SENARYO: baz_sortmerge_200 (shuffle=200, AQE=false, SortMergeJoin (broadcast kapali))
+================================================================================
+== Physical Plan ==
+* HashAggregate (22)
++- Exchange (21)
+   +- * HashAggregate (20)
+      +- * Project (19)
+         +- * SortMergeJoin Inner (18)
+            :- * Sort (12)
+            :  +- Exchange (11)
+            :     +- * Filter (10)
+            :        +- SortAggregate (9)
+            :           +- * Sort (8)
+            :              +- Exchange (7)
+            :                 +- SortAggregate (6)
+            :                    +- * Sort (5)
+            :                       +- * Project (4)
+            :                          +- * Filter (3)
+            :                             +- * ColumnarToRow (2)
+            :                                +- Scan parquet  (1)
+            +- * Sort (17)
+               +- Exchange (16)
+                  +- * Filter (15)
+                     +- * ColumnarToRow (14)
+                        +- Scan parquet  (13)
+
+
+(1) Scan parquet 
+Output [6]: [olay_zamani#0, sensor_id#1, bolge#2, sicaklik#3, nem#4, tarih#6]
+Batched: true
+Location: InMemoryFileIndex [s3a://islenmis/z4_deney/kompakt]
+PushedFilters: [IsNotNull(bolge), IsNotNull(sicaklik), IsNotNull(nem)]
+ReadSchema: struct<olay_zamani:string,sensor_id:string,bolge:string,sicaklik:double,nem:double>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [6]: [olay_zamani#0, sensor_id#1, bolge#2, sicaklik#3, nem#4, tarih#6]
+
+(3) Filter [codegen id : 1]
+Input [6]: [olay_zamani#0, sensor_id#1, bolge#2, sicaklik#3, nem#4, tarih#6]
+Condition : ((isnotnull(bolge#2) AND isnotnull(sicaklik#3)) AND isnotnull(nem#4))
+
+(4) Project [codegen id : 1]
+Output [7]: [olay_zamani#0, sensor_id#1, bolge#2, sicaklik#3, nem#4, tarih#6, hour(cast(olay_zamani#0 as timestamp), Some(UTC)) AS saat#28]
+Input [6]: [olay_zamani#0, sensor_id#1, bolge#2, sicaklik#3, nem#4, tarih#6]
+
+(5) Sort [codegen id : 1]
+Input [7]: [olay_zamani#0, sensor_id#1, bolge#2, sicaklik#3, nem#4, tarih#6, saat#28]
+Arguments: [olay_zamani#0 ASC NULLS FIRST, sensor_id#1 ASC NULLS FIRST, knownfloatingpointnormalized(normalizenanandzero(sicaklik#3)) AS sicaklik#3 ASC NULLS FIRST, knownfloatingpointnormalized(normalizenanandzero(nem#4)) AS nem#4 ASC NULLS FIRST], false, 0
+
+(6) SortAggregate
+Input [7]: [olay_zamani#0, sensor_id#1, bolge#2, sicaklik#3, nem#4, tarih#6, saat#28]
+Keys [4]: [olay_zamani#0, sensor_id#1, knownfloatingpointnormalized(normalizenanandzero(sicaklik#3)) AS sicaklik#3, knownfloatingpointnormalized(normalizenanandzero(nem#4)) AS nem#4]
+Functions [3]: [partial_first(bolge#2, false), partial_first(tarih#6, false), partial_first(saat#28, false)]
+Aggregate Attributes [6]: [first#569, valueSet#570, first#571, valueSet#572, first#573, valueSet#574]
+Results [10]: [olay_zamani#0, sensor_id#1, sicaklik#3, nem#4, first#575, valueSet#576, first#577, valueSet#578, first#579, valueSet#580]
+
+(7) Exchange
+Input [10]: [olay_zamani#0, sensor_id#1, sicaklik#3, nem#4, first#575, valueSet#576, first#577, valueSet#578, first#579, valueSet#580]
+Arguments: hashpartitioning(olay_zamani#0, sensor_id#1, sicaklik#3, nem#4, 200), ENSURE_REQUIREMENTS, [plan_id=192]
+
+(8) Sort [codegen id : 2]
+Input [10]: [olay_zamani#0, sensor_id#1, sicaklik#3, nem#4, first#575, valueSet#576, first#577, valueSet#578, first#579, valueSet#580]
+Arguments: [olay_zamani#0 ASC NULLS FIRST, sensor_id#1 ASC NULLS FIRST, sicaklik#3 ASC NULLS FIRST, nem#4 ASC NULLS FIRST], false, 0
+
+(9) SortAggregate
+Input [10]: [olay_zamani#0, sensor_id#1, sicaklik#3, nem#4, first#575, valueSet#576, first#577, valueSet#578, first#579, valueSet#580]
+Keys [4]: [olay_zamani#0, sensor_id#1, sicaklik#3, nem#4]
+Functions [3]: [first(bolge#2, false), first(tarih#6, false), first(saat#28, false)]
+Aggregate Attributes [3]: [first(bolge#2)()#163, first(tarih#6)()#165, first(saat#28)()#167]
+Results [6]: [sensor_id#1, first(bolge#2)()#163 AS bolge#164, sicaklik#3, nem#4, first(tarih#6)()#165 AS tarih#166, first(saat#28)()#167 AS saat#168]
+
+(10) Filter [codegen id : 3]
+Input [6]: [sensor_id#1, bolge#164, sicaklik#3, nem#4, tarih#166, saat#168]
+Condition : ((isnotnull(tarih#166) AND isnotnull(saat#168)) AND isnotnull(bolge#164))
+
+(11) Exchange
+Input [6]: [sensor_id#1, bolge#164, sicaklik#3, nem#4, tarih#166, saat#168]
+Arguments: hashpartitioning(tarih#166, saat#168, bolge#164, 200), ENSURE_REQUIREMENTS, [plan_id=200]
+
+(12) Sort [codegen id : 4]
+Input [6]: [sensor_id#1, bolge#164, sicaklik#3, nem#4, tarih#166, saat#168]
+Arguments: [tarih#166 ASC NULLS FIRST, saat#168 ASC NULLS FIRST, bolge#164 ASC NULLS FIRST], false, 0
+
+(13) Scan parquet 
+Output [5]: [tarih#84, saat#85, bolge#86, ort_sicaklik#87, ort_nem#88]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/iot_t1]
+PushedFilters: [IsNotNull(tarih), IsNotNull(saat), IsNotNull(bolge)]
+ReadSchema: struct<tarih:date,saat:int,bolge:string,ort_sicaklik:double,ort_nem:double>
+
+(14) ColumnarToRow [codegen id : 5]
+Input [5]: [tarih#84, saat#85, bolge#86, ort_sicaklik#87, ort_nem#88]
+
+(15) Filter [codegen id : 5]
+Input [5]: [tarih#84, saat#85, bolge#86, ort_sicaklik#87, ort_nem#88]
+Condition : ((isnotnull(tarih#84) AND isnotnull(saat#85)) AND isnotnull(bolge#86))
+
+(16) Exchange
+Input [5]: [tarih#84, saat#85, bolge#86, ort_sicaklik#87, ort_nem#88]
+Arguments: hashpartitioning(tarih#84, saat#85, bolge#86, 200), ENSURE_REQUIREMENTS, [plan_id=209]
+
+(17) Sort [codegen id : 6]
+Input [5]: [tarih#84, saat#85, bolge#86, ort_sicaklik#87, ort_nem#88]
+Arguments: [tarih#84 ASC NULLS FIRST, saat#85 ASC NULLS FIRST, bolge#86 ASC NULLS FIRST], false, 0
+
+(18) SortMergeJoin [codegen id : 7]
+Left keys [3]: [tarih#166, saat#168, bolge#164]
+Right keys [3]: [tarih#84, saat#85, bolge#86]
+Join type: Inner
+Join condition: None
+
+(19) Project [codegen id : 7]
+Output [4]: [bolge#164, sensor_id#1, abs((sicaklik#3 - ort_sicaklik#87)) AS sicaklik_sapma#115, abs((nem#4 - ort_nem#88)) AS nem_sapma#126]
+Input [11]: [sensor_id#1, bolge#164, sicaklik#3, nem#4, tarih#166, saat#168, tarih#84, saat#85, bolge#86, ort_sicaklik#87, ort_nem#88]
+
+(20) HashAggregate [codegen id : 7]
+Input [4]: [bolge#164, sensor_id#1, sicaklik_sapma#115, nem_sapma#126]
+Keys [2]: [bolge#164, sensor_id#1]
+Functions [4]: [partial_count(1), partial_avg(sicaklik_sapma#115), partial_avg(nem_sapma#126), partial_max(sicaklik_sapma#115)]
+Aggregate Attributes [6]: [count#557L, sum#558, count#559L, sum#560, count#561L, max#562]
+Results [8]: [bolge#164, sensor_id#1, count#563L, sum#564, count#565L, sum#566, count#567L, max#568]
+
+(21) Exchange
+Input [8]: [bolge#164, sensor_id#1, count#563L, sum#564, count#565L, sum#566, count#567L, max#568]
+Arguments: hashpartitioning(bolge#164, sensor_id#1, 200), ENSURE_REQUIREMENTS, [plan_id=218]
+
+(22) HashAggregate [codegen id : 8]
+Input [8]: [bolge#164, sensor_id#1, count#563L, sum#564, count#565L, sum#566, count#567L, max#568]
+Keys [2]: [bolge#164, sensor_id#1]
+Functions [4]: [count(1), avg(sicaklik_sapma#115), avg(nem_sapma#126), max(sicaklik_sapma#115)]
+Aggregate Attributes [4]: [count(1)#149L, avg(sicaklik_sapma#115)#151, avg(nem_sapma#126)#153, max(sicaklik_sapma#115)#155]
+Results [6]: [bolge#164, sensor_id#1, count(1)#149L AS olcum_sayisi#150L, round(avg(sicaklik_sapma#115)#151, 4) AS ort_sicaklik_sapma#152, round(avg(nem_sapma#126)#153, 4) AS ort_nem_sapma#154, round(max(sicaklik_sapma#115)#155, 4) AS max_sicaklik_sapma#156]
+
+================================================================================
+SENARYO: varsayilan_spark (shuffle=200, AQE=true, autoBroadcast=10MB (Spark 3.5 varsayilani))
+================================================================================
+== Physical Plan ==
+AdaptiveSparkPlan (18)
++- HashAggregate (17)
+   +- Exchange (16)
+      +- HashAggregate (15)
+         +- Project (14)
+            +- BroadcastHashJoin Inner BuildRight (13)
+               :- Filter (9)
+               :  +- SortAggregate (8)
+               :     +- Sort (7)
+               :        +- Exchange (6)
+               :           +- SortAggregate (5)
+               :              +- Sort (4)
+               :                 +- Project (3)
+               :                    +- Filter (2)
+               :                       +- Scan parquet  (1)
+               +- BroadcastExchange (12)
+                  +- Filter (11)
+                     +- Scan parquet  (10)
+
+
+(1) Scan parquet 
+Output [6]: [olay_zamani#1339, sensor_id#1340, bolge#1341, sicaklik#1342, nem#1343, tarih#1345]
+Batched: true
+Location: InMemoryFileIndex [s3a://islenmis/z4_deney/kompakt]
+PushedFilters: [IsNotNull(bolge), IsNotNull(sicaklik), IsNotNull(nem)]
+ReadSchema: struct<olay_zamani:string,sensor_id:string,bolge:string,sicaklik:double,nem:double>
+
+(2) Filter
+Input [6]: [olay_zamani#1339, sensor_id#1340, bolge#1341, sicaklik#1342, nem#1343, tarih#1345]
+Condition : ((isnotnull(bolge#1341) AND isnotnull(sicaklik#1342)) AND isnotnull(nem#1343))
+
+(3) Project
+Output [7]: [olay_zamani#1339, sensor_id#1340, bolge#1341, sicaklik#1342, nem#1343, tarih#1345, hour(cast(olay_zamani#1339 as timestamp), Some(UTC)) AS saat#1367]
+Input [6]: [olay_zamani#1339, sensor_id#1340, bolge#1341, sicaklik#1342, nem#1343, tarih#1345]
+
+(4) Sort
+Input [7]: [olay_zamani#1339, sensor_id#1340, bolge#1341, sicaklik#1342, nem#1343, tarih#1345, saat#1367]
+Arguments: [olay_zamani#1339 ASC NULLS FIRST, sensor_id#1340 ASC NULLS FIRST, knownfloatingpointnormalized(normalizenanandzero(sicaklik#1342)) AS sicaklik#1342 ASC NULLS FIRST, knownfloatingpointnormalized(normalizenanandzero(nem#1343)) AS nem#1343 ASC NULLS FIRST], false, 0
+
+(5) SortAggregate
+Input [7]: [olay_zamani#1339, sensor_id#1340, bolge#1341, sicaklik#1342, nem#1343, tarih#1345, saat#1367]
+Keys [4]: [olay_zamani#1339, sensor_id#1340, knownfloatingpointnormalized(normalizenanandzero(sicaklik#1342)) AS sicaklik#1342, knownfloatingpointnormalized(normalizenanandzero(nem#1343)) AS nem#1343]
+Functions [3]: [partial_first(bolge#1341, false), partial_first(tarih#1345, false), partial_first(saat#1367, false)]
+Aggregate Attributes [6]: [first#1549, valueSet#1550, first#1551, valueSet#1552, first#1553, valueSet#1554]
+Results [10]: [olay_zamani#1339, sensor_id#1340, sicaklik#1342, nem#1343, first#1555, valueSet#1556, first#1557, valueSet#1558, first#1559, valueSet#1560]
+
+(6) Exchange
+Input [10]: [olay_zamani#1339, sensor_id#1340, sicaklik#1342, nem#1343, first#1555, valueSet#1556, first#1557, valueSet#1558, first#1559, valueSet#1560]
+Arguments: hashpartitioning(olay_zamani#1339, sensor_id#1340, sicaklik#1342, nem#1343, 200), ENSURE_REQUIREMENTS, [plan_id=894]
+
+(7) Sort
+Input [10]: [olay_zamani#1339, sensor_id#1340, sicaklik#1342, nem#1343, first#1555, valueSet#1556, first#1557, valueSet#1558, first#1559, valueSet#1560]
+Arguments: [olay_zamani#1339 ASC NULLS FIRST, sensor_id#1340 ASC NULLS FIRST, sicaklik#1342 ASC NULLS FIRST, nem#1343 ASC NULLS FIRST], false, 0
+
+(8) SortAggregate
+Input [10]: [olay_zamani#1339, sensor_id#1340, sicaklik#1342, nem#1343, first#1555, valueSet#1556, first#1557, valueSet#1558, first#1559, valueSet#1560]
+Keys [4]: [olay_zamani#1339, sensor_id#1340, sicaklik#1342, nem#1343]
+Functions [3]: [first(bolge#1341, false), first(tarih#1345, false), first(saat#1367, false)]
+Aggregate Attributes [3]: [first(bolge#1341)()#1454, first(tarih#1345)()#1456, first(saat#1367)()#1458]
+Results [6]: [sensor_id#1340, first(bolge#1341)()#1454 AS bolge#1455, sicaklik#1342, nem#1343, first(tarih#1345)()#1456 AS tarih#1457, first(saat#1367)()#1458 AS saat#1459]
+
+(9) Filter
+Input [6]: [sensor_id#1340, bolge#1455, sicaklik#1342, nem#1343, tarih#1457, saat#1459]
+Condition : ((isnotnull(tarih#1457) AND isnotnull(saat#1459)) AND isnotnull(bolge#1455))
+
+(10) Scan parquet 
+Output [5]: [tarih#1375, saat#1376, bolge#1377, ort_sicaklik#1378, ort_nem#1379]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/iot_t1]
+PushedFilters: [IsNotNull(tarih), IsNotNull(saat), IsNotNull(bolge)]
+ReadSchema: struct<tarih:date,saat:int,bolge:string,ort_sicaklik:double,ort_nem:double>
+
+(11) Filter
+Input [5]: [tarih#1375, saat#1376, bolge#1377, ort_sicaklik#1378, ort_nem#1379]
+Condition : ((isnotnull(tarih#1375) AND isnotnull(saat#1376)) AND isnotnull(bolge#1377))
+
+(12) BroadcastExchange
+Input [5]: [tarih#1375, saat#1376, bolge#1377, ort_sicaklik#1378, ort_nem#1379]
+Arguments: HashedRelationBroadcastMode(List(input[0, date, false], input[1, int, false], input[2, string, false]),false), [plan_id=899]
+
+(13) BroadcastHashJoin
+Left keys [3]: [tarih#1457, saat#1459, bolge#1455]
+Right keys [3]: [tarih#1375, saat#1376, bolge#1377]
+Join type: Inner
+Join condition: None
+
+(14) Project
+Output [4]: [bolge#1455, sensor_id#1340, abs((sicaklik#1342 - ort_sicaklik#1378)) AS sicaklik_sapma#1406, abs((nem#1343 - ort_nem#1379)) AS nem_sapma#1417]
+Input [11]: [sensor_id#1340, bolge#1455, sicaklik#1342, nem#1343, tarih#1457, saat#1459, tarih#1375, saat#1376, bolge#1377, ort_sicaklik#1378, ort_nem#1379]
+
+(15) HashAggregate
+Input [4]: [bolge#1455, sensor_id#1340, sicaklik_sapma#1406, nem_sapma#1417]
+Keys [2]: [bolge#1455, sensor_id#1340]
+Functions [4]: [partial_count(1), partial_avg(sicaklik_sapma#1406), partial_avg(nem_sapma#1417), partial_max(sicaklik_sapma#1406)]
+Aggregate Attributes [6]: [count#1537L, sum#1538, count#1539L, sum#1540, count#1541L, max#1542]
+Results [8]: [bolge#1455, sensor_id#1340, count#1543L, sum#1544, count#1545L, sum#1546, count#1547L, max#1548]
+
+(16) Exchange
+Input [8]: [bolge#1455, sensor_id#1340, count#1543L, sum#1544, count#1545L, sum#1546, count#1547L, max#1548]
+Arguments: hashpartitioning(bolge#1455, sensor_id#1340, 200), ENSURE_REQUIREMENTS, [plan_id=904]
+
+(17) HashAggregate
+Input [8]: [bolge#1455, sensor_id#1340, count#1543L, sum#1544, count#1545L, sum#1546, count#1547L, max#1548]
+Keys [2]: [bolge#1455, sensor_id#1340]
+Functions [4]: [count(1), avg(sicaklik_sapma#1406), avg(nem_sapma#1417), max(sicaklik_sapma#1406)]
+Aggregate Attributes [4]: [count(1)#1440L, avg(sicaklik_sapma#1406)#1442, avg(nem_sapma#1417)#1444, max(sicaklik_sapma#1406)#1446]
+Results [6]: [bolge#1455, sensor_id#1340, count(1)#1440L AS olcum_sayisi#1441L, round(avg(sicaklik_sapma#1406)#1442, 4) AS ort_sicaklik_sapma#1443, round(avg(nem_sapma#1417)#1444, 4) AS ort_nem_sapma#1445, round(max(sicaklik_sapma#1406)#1446, 4) AS max_sicaklik_sapma#1447]
+
+(18) AdaptiveSparkPlan
+Output [6]: [bolge#1455, sensor_id#1340, olcum_sayisi#1441L, ort_sicaklik_sapma#1443, ort_nem_sapma#1445, max_sicaklik_sapma#1447]
+Arguments: isFinalPlan=false
+
+================================================================================
+SENARYO: optimize_rol_a (shuffle=16, AQE=true, acik broadcast(iot_t1) (Rol A optimize))
+================================================================================
+== Physical Plan ==
+AdaptiveSparkPlan (18)
++- HashAggregate (17)
+   +- Exchange (16)
+      +- HashAggregate (15)
+         +- Project (14)
+            +- BroadcastHashJoin Inner BuildRight (13)
+               :- Filter (9)
+               :  +- SortAggregate (8)
+               :     +- Sort (7)
+               :        +- Exchange (6)
+               :           +- SortAggregate (5)
+               :              +- Sort (4)
+               :                 +- Project (3)
+               :                    +- Filter (2)
+               :                       +- Scan parquet  (1)
+               +- BroadcastExchange (12)
+                  +- Filter (11)
+                     +- Scan parquet  (10)
+
+
+(1) Scan parquet 
+Output [6]: [olay_zamani#2344, sensor_id#2345, bolge#2346, sicaklik#2347, nem#2348, tarih#2350]
+Batched: true
+Location: InMemoryFileIndex [s3a://islenmis/z4_deney/kompakt]
+PushedFilters: [IsNotNull(bolge), IsNotNull(sicaklik), IsNotNull(nem)]
+ReadSchema: struct<olay_zamani:string,sensor_id:string,bolge:string,sicaklik:double,nem:double>
+
+(2) Filter
+Input [6]: [olay_zamani#2344, sensor_id#2345, bolge#2346, sicaklik#2347, nem#2348, tarih#2350]
+Condition : ((isnotnull(bolge#2346) AND isnotnull(sicaklik#2347)) AND isnotnull(nem#2348))
+
+(3) Project
+Output [7]: [olay_zamani#2344, sensor_id#2345, bolge#2346, sicaklik#2347, nem#2348, tarih#2350, hour(cast(olay_zamani#2344 as timestamp), Some(UTC)) AS saat#2372]
+Input [6]: [olay_zamani#2344, sensor_id#2345, bolge#2346, sicaklik#2347, nem#2348, tarih#2350]
+
+(4) Sort
+Input [7]: [olay_zamani#2344, sensor_id#2345, bolge#2346, sicaklik#2347, nem#2348, tarih#2350, saat#2372]
+Arguments: [olay_zamani#2344 ASC NULLS FIRST, sensor_id#2345 ASC NULLS FIRST, knownfloatingpointnormalized(normalizenanandzero(sicaklik#2347)) AS sicaklik#2347 ASC NULLS FIRST, knownfloatingpointnormalized(normalizenanandzero(nem#2348)) AS nem#2348 ASC NULLS FIRST], false, 0
+
+(5) SortAggregate
+Input [7]: [olay_zamani#2344, sensor_id#2345, bolge#2346, sicaklik#2347, nem#2348, tarih#2350, saat#2372]
+Keys [4]: [olay_zamani#2344, sensor_id#2345, knownfloatingpointnormalized(normalizenanandzero(sicaklik#2347)) AS sicaklik#2347, knownfloatingpointnormalized(normalizenanandzero(nem#2348)) AS nem#2348]
+Functions [3]: [partial_first(bolge#2346, false), partial_first(tarih#2350, false), partial_first(saat#2372, false)]
+Aggregate Attributes [6]: [first#2554, valueSet#2555, first#2556, valueSet#2557, first#2558, valueSet#2559]
+Results [10]: [olay_zamani#2344, sensor_id#2345, sicaklik#2347, nem#2348, first#2560, valueSet#2561, first#2562, valueSet#2563, first#2564, valueSet#2565]
+
+(6) Exchange
+Input [10]: [olay_zamani#2344, sensor_id#2345, sicaklik#2347, nem#2348, first#2560, valueSet#2561, first#2562, valueSet#2563, first#2564, valueSet#2565]
+Arguments: hashpartitioning(olay_zamani#2344, sensor_id#2345, sicaklik#2347, nem#2348, 16), ENSURE_REQUIREMENTS, [plan_id=1726]
+
+(7) Sort
+Input [10]: [olay_zamani#2344, sensor_id#2345, sicaklik#2347, nem#2348, first#2560, valueSet#2561, first#2562, valueSet#2563, first#2564, valueSet#2565]
+Arguments: [olay_zamani#2344 ASC NULLS FIRST, sensor_id#2345 ASC NULLS FIRST, sicaklik#2347 ASC NULLS FIRST, nem#2348 ASC NULLS FIRST], false, 0
+
+(8) SortAggregate
+Input [10]: [olay_zamani#2344, sensor_id#2345, sicaklik#2347, nem#2348, first#2560, valueSet#2561, first#2562, valueSet#2563, first#2564, valueSet#2565]
+Keys [4]: [olay_zamani#2344, sensor_id#2345, sicaklik#2347, nem#2348]
+Functions [3]: [first(bolge#2346, false), first(tarih#2350, false), first(saat#2372, false)]
+Aggregate Attributes [3]: [first(bolge#2346)()#2459, first(tarih#2350)()#2461, first(saat#2372)()#2463]
+Results [6]: [sensor_id#2345, first(bolge#2346)()#2459 AS bolge#2460, sicaklik#2347, nem#2348, first(tarih#2350)()#2461 AS tarih#2462, first(saat#2372)()#2463 AS saat#2464]
+
+(9) Filter
+Input [6]: [sensor_id#2345, bolge#2460, sicaklik#2347, nem#2348, tarih#2462, saat#2464]
+Condition : ((isnotnull(tarih#2462) AND isnotnull(saat#2464)) AND isnotnull(bolge#2460))
+
+(10) Scan parquet 
+Output [5]: [tarih#2380, saat#2381, bolge#2382, ort_sicaklik#2383, ort_nem#2384]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/iot_t1]
+PushedFilters: [IsNotNull(tarih), IsNotNull(saat), IsNotNull(bolge)]
+ReadSchema: struct<tarih:date,saat:int,bolge:string,ort_sicaklik:double,ort_nem:double>
+
+(11) Filter
+Input [5]: [tarih#2380, saat#2381, bolge#2382, ort_sicaklik#2383, ort_nem#2384]
+Condition : ((isnotnull(tarih#2380) AND isnotnull(saat#2381)) AND isnotnull(bolge#2382))
+
+(12) BroadcastExchange
+Input [5]: [tarih#2380, saat#2381, bolge#2382, ort_sicaklik#2383, ort_nem#2384]
+Arguments: HashedRelationBroadcastMode(List(input[0, date, false], input[1, int, false], input[2, string, false]),false), [plan_id=1731]
+
+(13) BroadcastHashJoin
+Left keys [3]: [tarih#2462, saat#2464, bolge#2460]
+Right keys [3]: [tarih#2380, saat#2381, bolge#2382]
+Join type: Inner
+Join condition: None
+
+(14) Project
+Output [4]: [bolge#2460, sensor_id#2345, abs((sicaklik#2347 - ort_sicaklik#2383)) AS sicaklik_sapma#2411, abs((nem#2348 - ort_nem#2384)) AS nem_sapma#2422]
+Input [11]: [sensor_id#2345, bolge#2460, sicaklik#2347, nem#2348, tarih#2462, saat#2464, tarih#2380, saat#2381, bolge#2382, ort_sicaklik#2383, ort_nem#2384]
+
+(15) HashAggregate
+Input [4]: [bolge#2460, sensor_id#2345, sicaklik_sapma#2411, nem_sapma#2422]
+Keys [2]: [bolge#2460, sensor_id#2345]
+Functions [4]: [partial_count(1), partial_avg(sicaklik_sapma#2411), partial_avg(nem_sapma#2422), partial_max(sicaklik_sapma#2411)]
+Aggregate Attributes [6]: [count#2542L, sum#2543, count#2544L, sum#2545, count#2546L, max#2547]
+Results [8]: [bolge#2460, sensor_id#2345, count#2548L, sum#2549, count#2550L, sum#2551, count#2552L, max#2553]
+
+(16) Exchange
+Input [8]: [bolge#2460, sensor_id#2345, count#2548L, sum#2549, count#2550L, sum#2551, count#2552L, max#2553]
+Arguments: hashpartitioning(bolge#2460, sensor_id#2345, 16), ENSURE_REQUIREMENTS, [plan_id=1736]
+
+(17) HashAggregate
+Input [8]: [bolge#2460, sensor_id#2345, count#2548L, sum#2549, count#2550L, sum#2551, count#2552L, max#2553]
+Keys [2]: [bolge#2460, sensor_id#2345]
+Functions [4]: [count(1), avg(sicaklik_sapma#2411), avg(nem_sapma#2422), max(sicaklik_sapma#2411)]
+Aggregate Attributes [4]: [count(1)#2445L, avg(sicaklik_sapma#2411)#2447, avg(nem_sapma#2422)#2449, max(sicaklik_sapma#2411)#2451]
+Results [6]: [bolge#2460, sensor_id#2345, count(1)#2445L AS olcum_sayisi#2446L, round(avg(sicaklik_sapma#2411)#2447, 4) AS ort_sicaklik_sapma#2448, round(avg(nem_sapma#2422)#2449, 4) AS ort_nem_sapma#2450, round(max(sicaklik_sapma#2411)#2451, 4) AS max_sicaklik_sapma#2452]
+
+(18) AdaptiveSparkPlan
+Output [6]: [bolge#2460, sensor_id#2345, olcum_sayisi#2446L, ort_sicaklik_sapma#2448, ort_nem_sapma#2450, max_sicaklik_sapma#2452]
+Arguments: isFinalPlan=false
