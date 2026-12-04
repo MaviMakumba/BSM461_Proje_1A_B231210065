@@ -1,4 +1,4 @@
-=== Z10 VERİ TEMİZLEME VE ZENGİNLEŞTİRME ÖZETİ (SPARK 3.5) ===
+﻿=== Z10 VERİ TEMİZLEME VE ZENGİNLEŞTİRME ÖZETİ (SPARK 3.5) ===
 1. Ham giriş kaydı (s3://ham/iot)          : 3,000,000
 2. Silinen tam tekrar (duplicate)          : -6,050 (%0.202)
 3. Karantinaya alınan eksik/hatalı kayıt   : -6,038 (%0.201)
@@ -6,7 +6,8 @@
    └─ İçindeki uç değer (anomali) işaretli : 9,235 (%0.309)
 Toplam çalışma süresi (okuma+temiz+yazma)  : 36.97 s
 
---- Depolama Bi?imi Kar??la?t?rmas? (JSONL vs Parquet) ---
+--- Depolama Biçimi Karşılaştırması (JSONL vs Parquet) ---
 Ham JSONL boyutu (14 dosya)    : 410.66 MB (DuckDB okuma: 1.05 s)
-Temiz Parquet boyutu (14 g?n)  : 77.14 MB (2,987,912 sat?r, DuckDB okuma: 0.22 s)
-Disk s?k??t?rma kazanc?        : %81.2 daha az yer
+Temiz Parquet boyutu (14 gün)  : 77.14 MB (2,987,912 satır, DuckDB okuma: 0.22 s)
+Disk sıkıştırma kazancı        : %81.2 daha az yer
+
