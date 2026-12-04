@@ -794,6 +794,47 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
 - **Hoca sorarsa:** *"Neden yerel diske yazmadınız?"* → Hızlı olurdu ama checkpoint konteynerle birlikte giderdi; B7'deki "kayıp 0 / çift 0" S3'teki
   checkpoint'e dayanıyor. · *"İşaretler kalınca ne olur?"* → S3'te boş `klasor/` nesneleri birikir; listeleme biraz uzar, veri etkilenmez.
 
+
+### K-19 · Tepe yük (Z11): **ilk kırılan A1'in uyarı süresi** (bellek değil) — `ÖLÇÜLÜYOR` (B8, 4 Ara · `k19a`, `k19b`; `k19d`, `k19c` sürüyor)
+- **Düzen (`is/olcum/b8_tepe_deneyi.sh`):**
+  - Gerçek iş ayarları: A1 oran kipi, uyarı 2 s, tablo MERGE 30 s; A2 eşik 3 s / yoklama 1 s; checkpoint S3'te, K-18 ayarıyla.
+  - Her `--hiz 2000` üreticisi ayrı tohumla aynı 200 sensörü benzetir. Tek Python üreticisi ~3.900/s'de tıkandığı için (B2) tepe yük için birden çok üretici kullanıldı.
+  - Arıza enjeksiyonu iki konumda (pencerenin 5. ve 300. s'si) × 10 sensör × 30 s. Koşu başına ~28 dk.
+  - Özet `kanit/b8/tepe-ozet.txt` (`is/olcum/b8_tepe_ozet.py`; ilk 15 yığın hariç).
+- **Gerçek hız (Kafka'daki mesaj / koşu süresi, `tepe-<etiket>-akis-bosluk.txt`):** k19a 1.896/s · k19b **3.697/s**.
+  k19b kartın tepe yükü (4.000/s) değil, **kartın 1,85 katı**. Raporda "4.000/s" yazılmaz.
+- **Sonuç:**
+
+  | | k19a · 1 üretici (1.896/s) | **k19b · 2 üretici (3.697/s)** |
+  |---|---|---|
+  | A1 tespit (20 atak) | 20/20 · en çok 3,84 s · ≤ 5 s 20/20 | 20/20 · **en çok 5,74 s · ≤ 5 s 10/20** (300. s konumu: 10 sensörün hepsi 5,74 s) |
+  | A1 uyarı yığını medyan / p95 / en çok · 2 s'yi aşan | 1.005 / 1.662 / 3.167 ms · %0,8 | 1.733 / 3.785 / 5.611 ms · **%41,2** |
+  | A1 tablo yazması medyan (alarm_tablo / sayim; 30 s'de bir) | 6,3 / 4,4 s | 15,5 / 11,5 s (en çok 22,0 s, 30 s'ye sığıyor) |
+  | A2 susma (koşu ortası, en az / medyan / en çok) | 7/7 · 3,9 / 4,1 / 4,1 s | 6/6 · 3,7 / 4,1 / 4,4 s |
+  | A2 yığını medyan · 1 s'yi aşan | 612 ms · %0,7 | 515 ms · %2,1 |
+  | A2 yanlış alarm | 0 | 1 (sensor-133, koşunun **6. s**'si, 27,5 s sonra "döndü") |
+  | Spark bellek en çok · kit toplamı en çok | 4,46 · 5,71 GiB | 4,50 · 5,71 GiB |
+  | Üretici teslim hatası · kayıp · sorgu düşmesi | 0 · 0 · 0 | 0 · 0 · 0 |
+
+- **Yorum:**
+  - Hız iki katına yakın çıkınca bellek değişmedi. Değişen, A1'in uyarı yığınının işlem süresi: medyan 1,0 → 1,73 s.
+  - Yığın 2 s'yi aşınca bir sonraki yığın gecikiyor. Atak böyle bir yığına denk gelince tespit 5,74 s oldu.
+  - Uyarı yığınında `addBatch` medyanı 747 → 1.272 ms; geri kalan (planlama, durum yazma) 235 → 418 ms.
+  - A2 etkilenmedi: kendi yığını kısa, 5 s şartı tuttu.
+  - A2'nin yanlış alarmı koşunun ilk saniyelerinde. k17a'da da koşunun 5. s'sinde aynı türden 1 yanlış alarm vardı.
+    "Koşu başı etkisi" bir yorumdur, nedeni ölçülmedi. Tepe yükle bağlantısı görünmüyor: k19a'da yok, k19b'de var; tek gözlem.
+- **Seçilmeyen gözlem:** k19c (3 üretici) ilk denemede geçersiz. Claude Code arka plan betiğini bellek azlığında 13:31'de durdurdu;
+  konteynerde kalan süreçler elle kapatıldı (`tepe-k19c-deney.log`). Eren'in kararıyla yeniden koşuluyor.
+- **Çözüm adayları (Eren, 4 Ara):**
+  - **Ölçülüyor:** uyarı yolunda tekrar ayıklamayı kaldır (`--uyari-tekrar yok`, `k19d` = k19b'nin aynısı). Gerekçe: K-12'de tekrar
+    uyarı kararını değiştirmedi (sıçrama 3.459 ↔ 3.454); tablo yolu ve sayım ayıklamaya devam ediyor.
+  - **Bedeli / güvenlik (otomatik güvenlik incelemesi, 4 Ara):** ayıklama kapalıyken aynı anormal mesajı tekrar tekrar basan biri uyarı
+    yolunda ≥ 15 sıçramaya daha kolay ulaşır (sahte uyarı). Yorum: Kafka'ya yazabilen biri olay saatini değiştirip 15 *farklı* sahte mesaj da
+    basabilir, ayıklama bunu engellemez; asıl kontrol Kafka yazma yetkisi (kitte güvenlik kapalı, README §8). Seçenek açıkken iş açılışta
+    uyarı basar; varsayılan yapılırsa raporda bu bedel yazılır.
+  - Seçilmeyenler: Spark paralelliği 8 → 16 · A1 trigger 2 → 1 s · düzeltme yok, belgele.
+  - Sonuç gelince burada seçilecek.
+
 ---
 
 ## B1 bulguları — Kafka keşfi (24 Kas, `--hiz 20 --sure 60`, kanıt: `kanit/b1/`, `kanit/olcum/B.csv`)
