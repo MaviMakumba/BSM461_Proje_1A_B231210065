@@ -1,0 +1,34 @@
+# B8 / K-17 — Kafka kesintisi · etiket k17c · saatler 'kafka stop' anına göre (+ sonra, − önce)
+# kafka stop → healthy: 114.3 s
+
+## 1. Kapsam
+mesaj 230067 · ayrı ölçüm 229619 · birebir tekrar ya da olay saatsiz 448
+ilk varış -119.3 s · son varış +0.3 s · son olay saati +0.3 s
+
+## 2. Varış boşluğu (Kafka'nın hiç yazmadığı en uzun 3 aralık)
+    1.0 s · -37.6 s → -36.5 s
+    1.0 s · -2.7 s → -1.7 s
+    1.0 s · -57.1 s → -56.0 s
+⚠ Kafka geri geldikten sonra hiç mesaj yazılmadı: son varış +0.3 s, healthy +114.3 s
+
+## 3. Olay saatine göre 5 s'lik dilimler (kesinti çevresi)
+taban (kesintiden önceki 60 s, saniye başına medyan ölçüm): 1686
+dilim_bas | olcum | kesintiden_sonra_yazilan
+   -24 s |   8248 |      0
+   -19 s |   8278 |      0
+   -14 s |   8287 |      0
+    -9 s |   8313 |      0
+    -4 s |   8275 |      0
+delik: yok (kesinti çevresinde her saniyenin ölçümü tabanın en az yarısı kadar)
+(not: tek saniyelik düşüşler kesintiden önce de görülür: üretici her turda 1 s uyur + üretim süresi → ~40 s'de bir saniye kayar;
+ delik sayısı kaybın kanıtı değildir — kayıp yukarıdaki üretici ↔ Kafka karşılaştırmasıdır)
+(not: koşu sonundaki saniyeler geç verinin henüz gelmemesi yüzünden doğal olarak azalır; son olay saati -0.3 s)
+
+## 4. Kuyrukta bekleyenler (olay saati varış boşluğunun içinde, Kafka'ya boşluktan sonra yazılan)
+yok (kesinti sırasında üretilen ölçüm Kafka'ya hiç ulaşmadı)
+
+## 5. Watermark benzetimi (150 s, yığın 2 s)
+watermark'ın gerisinde kalan ölçüm: 0 / 229619 (%0.000)
+  kesintiden önce varan: 0 / 229496
+  boşluktan sonraki ilk 60 s'de varan: 0 / 0
+  daha sonra varan: 0 / 0

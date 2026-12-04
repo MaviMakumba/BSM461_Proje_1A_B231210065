@@ -1,0 +1,15 @@
+[k17a] 11:24:01 kesinti 20 s · üretici 300 s · durdurma +120 s · ek: yok
+✓ 'sensorler' silindi
+✓ 'sensorler' oluşturuldu · bölüm=3 · replika=1 · zaman=LogAppendTime
+[k17a] 11:24:32 A1 + A2 hazır
+[k17a] 11:24:32 üretici başladı t=1796383472.196
+[k17a] 11:26:32 ⏹ kafka stop t=1796383592.356
+[k17a] 11:26:34 kafka durdu (stop komutu 1.5 s sürdü)
+[k17a] 11:26:34   üretici canlı · A1 canlı · A2 canlı
+[k17a] 11:26:53 ▶ kafka start t=1796383613.358
+[k17a] 11:27:17 kafka healthy t=1796383637.115 (start'tan 23.8 s · stop'tan 44.8 s)
+[k17a] 11:27:17   A1 canlı · A2 canlı
+[k17a] 11:29:39 üretici bitti · çıkış kodu 0 · toplam 583.756 · son ilerleme:   581.796 olay gönderildi
+[k17a] 11:30:00 A1/A2 kapandı · A1 hata satırı 0 · A2 hata satırı 0
+[k17a] 11:30:21 analiz bitti → kanit/b8/kesinti-k17a.txt · a2-sonuc-k17a.txt
+[k17a] NOT: bu koşu S3A dizin işareti sorunu altında yapıldı (K-18) → A1 yığın süreleri geçersiz; Kafka/üretici/A2 sonuçları geçerli

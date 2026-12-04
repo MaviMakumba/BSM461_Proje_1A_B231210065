@@ -1,6 +1,6 @@
 # B — İlerleme (Şablon 3 · IoT)
 
-> **Şu an:** B7 bitti (K-14, 4 Ara; main'de PR #13 + #14) · sıradaki B8 (6 Ara) · B0–B7 bitti · Son güncelleme: 2026-12-04
+> **Şu an:** B8 sürüyor — Kafka kesintisi bitti (K-17, K-18), tepe yük (K-19) koşuyor · B0–B7 bitti · Son güncelleme: 2026-12-04
 > Kapsam (Ş3): **Z8** akış hattı (10) · README + docker-compose (Z12'nin parçası) · canlı gösterim ·
 > Z0 akış okları · Z11 ≥1 deney. (Z3 bu şablonda C'de.)
 > Kararlar → [`B-karar-defteri.md`](B-karar-defteri.md) · Ölçümler → `kanit/olcum/B.csv`
@@ -15,11 +15,28 @@
 | B5 | Gerçek çıktı | Delta sink `akis_iot_a1/_a2` + checkpoint + tekrar ayıklama | **2 Ara** (C bekliyor) | ✅ 30 Kas (K-11a/b/c/d, K-12; dog1: A1 20/20 ≤ 3,56 s, A2 5/5, 0 yanlış alarm) |
 | B6 | 🔴 Watermark deneyi | **önce K-10b** (A2 tavanı ≤ 5 s) · kart oranı ↔ `--gec-orani 0.3`; kaçırılan olay sayısı | 4 Ara | ✅ 3 Ara — K-10b (T 1 s / E 3 s → 4,2–4,4 s, 0 yanlış alarm) · K-13 (W 2,5 dk → geç oranı %30'da kayıp 0) |
 | B7 | Yeniden başlatma | kayıp / çift sayım sayıları → teslim garantisi | 5 Ara | ✅ 4 Ara — K-14 (3 × kill -9: MERGE kayıp 0 / çift 0; korumasız append +200 satır; A2 yanlış alarm 0; A1 uyarı geri okuma) |
-| B8 | Kırılma (Z11) | Kafka durdurma ve/veya tepe yük; ağ kopması ↔ susma | 6 Ara | ☐ |
+| B8 | Kırılma (Z11) | Kafka durdurma ve/veya tepe yük; ağ kopması ↔ susma | 6 Ara | 🔄 4 Ara — K-17 (90 s kesinti: önce ~100.000 kayıp + sorgular düştü → sonra kayıp 0) · K-18 (S3A 12 s → 0,95 s) · K-19 tepe yük koşuyor |
 | B9 | Gösterim + README | 60–90 sn ekran kaydı; sıfırdan çalışan README; Z0 okları | 7 Ara | ☐ |
 | B10 | Rapor | bölüm 8 (+3, 11 katkısı), YZ günlüğü, soru bankası | **8 Ara** | ☐ |
 
-## ▶ Sonraki oturum buradan başlar (4 Ara sonu)
+## ▶ Sonraki oturum buradan başlar (4 Ara, B8 ortası)
+- **4 Ara: B8 / K-17 Kafka kesintisi ÖLÇÜLDÜ** (defter K-17, sunum §10.1, kanıt `kanit/b8/`). Koşular: `k17a` (20 s, S3A sorunu altında; A1
+  süreleri geçersiz), `k17b` (20 s), `k17c` (90 s), `k17d` (20 s, acks=0) = kitin üreticisi · `k17e` (20 s), `k17f` (90 s) = düzeltilmiş.
+  - Önce: 20 s kayıp 0 · 90 s üretici 52. s'de Queue full ile çöktü (~100.000 mesaj), A1/A2 68. s'de düştü ve kalkmadı, A2 sessiz · acks=0 1 kayıp.
+  - Sonra: 90 s kayıp 0, sorgular 5,1 s'de yeniden başladı, A2 tek "⛔ hat sessiz" alarmı, yanlış alarm 0.
+  - Kod: `araclar/uretici.py` (geri basınç, teslim raporu, `--kuyruk-mesaj 500000`, `--flush-s`, `--eski-davranis`), `is/akis/surekli.py`
+    (yeni), A1/A2 `--yeniden-s`, A2 `--hat-esik-s` / `--hat-kayit`, `konu_hazirla.py --zaman-tipi`.
+- **4 Ara: K-18 S3A ayarı** — `spark-defaults.conf`'a `fs.s3a.directory.marker.retention keep`. A1 yığını checkpoint S3'te 12 s → 0,95 s
+  (8 paralel S3A yazma 511 → 43 ms/işlem). **Ekibe duyurulmalı** (herkesin Spark işini etkiler). Açık soru: B5–B7'de neden 2–3 s idi.
+- **S3 temizliği (Eren'in seçimi, 4 Ara):** B'nin deney artıkları silindi (`_checkpoint/_b7`, `_b8`; tablolar `_b7_*`, `_dog_*`, `_k11a_*`, `_k13_*`,
+  `_tani_*` — 16.951 nesne; `kanit/b8/s3a-artik-silme.txt`). Sonuçları `kanit/` altında. Eski Kafka kayıtları birebir yeniden oynatılamaz.
+- **Onay bekleyen gerekçeler: K-11d, K-17, K-18** (defterde "taslak, Eren'in onayını bekliyor"; sunum §10, §19'da da taslak).
+- **Koşuyor / sıradaki:** K-19 tepe yük `b8_tepe_deneyi.sh` → `k19a` (1 üretici = 2.000/s), `k19b` (2 = tepe), `k19c` (3) — A1 uyarı gecikmesi,
+  >2 s yığın, bellek, A1'in "≥ 15 sıçrama" kuralının hızla yanlış alarm üretip üretmediği. Sonra: defter K-19 + sunum §10.3 + B.csv, commit, PR.
+- **Deney sonrası temizlik:** Kafka konusu şu an LogAppendTime'lı kalabilir → canlı gösterimden önce `konu_hazirla.py --sil-checkpoint`
+  (varsayılan CreateTime'a döner). S3'te `_checkpoint/_b8/` ve `_b8_*` tabloları B8 artığı.
+
+## Önceki oturum (4 Ara sonu)
 - **3–4 Ara: B7 ÖLÇÜLDÜ** (K-14, defter + sunum §9; kanıt `kanit/b7/`). Koşular: `k14a` (5 koşu, A1), `k14b` (A2 canlı), `k14c` (A1 geri okumalı).
   - Tablo: MERGE ile 3 × kill -9'da **kayıp 0 / çift 0**, Σ ölçüm = Kafka kaynağı. Korumasız append (karşıt) **+200 satır, %19 şişme**.
   - Konsol uyarısı en az bir kez → A1 açılışta `akis_iot_a1`'den geri okuyor (Eren, 4 Ara): uyarı tabloya yazıldıktan sonra çökünce tekrar 0;

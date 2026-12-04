@@ -1,0 +1,6 @@
+12:15:27 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+12:15:37 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+12:15:44 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 6185 milliseconds
+HAZIR — veri bekleniyor
+12:15:48 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2165 milliseconds
+12:18:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 34745 milliseconds

@@ -1,0 +1,40 @@
+%4|1796383472.664|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+%6|1796383592.837|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 120174ms in state UP)
+%3|1796383593.455|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 0ms in state CONNECT)
+%4|1796383623.675|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connection setup timed out in state CONNECT (after 30036ms in state CONNECT)
+%3|1796383623.675|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 0ms in state CONNECT)
+%3|1796383623.861|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+→ Kafka 'sensorler' · acks=all · idempotent=açık
+→ Kafka 'sensorler' konusuna saniyede ~2000 olay · geç oranı 0.15 (en fazla 2 dk) · Ctrl+C ile dur
+  1.941 olay gönderildi
+  21.390 olay gönderildi
+  40.832 olay gönderildi
+  60.220 olay gönderildi
+  81.610 olay gönderildi
+  101.088 olay gönderildi
+  120.571 olay gönderildi
+  140.024 olay gönderildi
+  141.968 olay gönderildi
+  161.401 olay gönderildi
+  180.854 olay gönderildi
+  200.328 olay gönderildi
+  221.749 olay gönderildi
+  241.212 olay gönderildi
+  260.657 olay gönderildi
+  280.145 olay gönderildi
+  301.553 olay gönderildi
+  321.030 olay gönderildi
+  340.487 olay gönderildi
+  361.852 olay gönderildi
+  381.296 olay gönderildi
+  400.771 olay gönderildi
+  420.257 olay gönderildi
+  441.673 olay gönderildi
+  461.173 olay gönderildi
+  480.604 olay gönderildi
+  500.082 olay gönderildi
+  521.500 olay gönderildi
+  540.966 olay gönderildi
+  560.432 olay gönderildi
+  581.796 olay gönderildi
+✓ toplam 583.756 olay

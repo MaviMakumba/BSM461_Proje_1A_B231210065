@@ -500,8 +500,80 @@ silindiği için aynı saldırı tekrar uyarıldı (20 saldırı → 40 uyarı; 
 - *S: Yazmanın tam ortasında ölürse?* → Delta'nın kaydı atomik: ya hiç yazılmamış ya tamamı yazılmış. İki öldürme tam bu ana denk geldi, iz yok.
 - *S: Checkpoint silinirse?* → İş Kafka'nın başından yeniden okur (K-04). MERGE yine çift saymaz; ama uyarılar yeniden basılır.
 
-## 10. Sistem nerede kırılır? (B8)
-[doldurulacak]
+## 10. Sistem nerede kırılır? (B8) — K-17 Kafka kesintisi, K-18 S3 yavaşlığı
+[tepe yük sonuçları (K-19) geldikçe 10.3'e eklenecek]
+
+### 10.1 Kafka'yı çalışırken kapattım (K-17)
+**Basit anlatım:** Sensörler veri gönderirken Kafka'yı (mesaj defterini) kapattım, bir süre sonra yeniden açtım. 20 saniyelik kesinti
+zararsızdı. 90 saniyelik kesintide sistem üç yerden kırıldı. Üçünü düzelttim, aynı deneyi tekrarladım: 90 saniyede de kayıp sıfır.
+
+**Benzetme — postane kapanırsa:** Üretici, mektupları postaneye (Kafka) götüren kurye gibi. Postane kapalıysa kurye mektupları çantasında
+bekletir (yerel kuyruk). Çanta 100.000 mektup alıyor; saniyede 2.000 mektupla ~50 saniyede doluyor.
+- Kitin kuryesi çanta dolunca **çantayı yere atıp gidiyordu** (program çöküyor, içindeki 100.000 mektup kayboluyor).
+- Benim kuryem çanta dolunca **bekliyor** (geri basınç), çantası da daha büyük (500.000 ≈ 4 dakika). Her mektup için "teslim edildi" fişi alıyor.
+
+**Kavramlar:**
+- *Yerel kuyruk:* üreticinin, Kafka'ya henüz gidemeyen mesajları tuttuğu bellek.
+- *Geri basınç (backpressure):* aşağısı yetişemiyorsa yukarının yavaşlaması/beklemesi — taşıp kaybetmek yerine.
+- *Teslim raporu:* Kafka'nın "bu mesajı yazdım" onayı; kitte hiç sayılmıyordu, "toplam" satırı yalnız gönderilmeye çalışılanı sayıyordu.
+- *LogAppendTime:* mesajın saatini Kafka basar (gerçek varış). Varsayılan CreateTime'da saati üretici basar → çantada bekleyen mektup
+  "zamanında gelmiş" görünür. Deneyde gerçek varışı ölçmek için konuyu LogAppendTime ile kurdum.
+
+**Nasıl ölçtüm:** Üretici 2.000/s + A1 + A2 çalışırken 120. saniyede `docker compose stop kafka`, 20 s ya da 90 s sonra `start`.
+Kayıp = üreticinin saydığı ölçüm − Kafka'daki ayrı ölçüm. Kafka'nın açılışı ~23 s sürdüğü için "20 s" kesinti üreticinin gözünde ~40 s.
+
+**Sayılar (`kanit/b8/kesinti-k17*.txt`):**
+| | 20 s kesinti | 90 s kesinti |
+|---|---|---|
+| **Önce** (kitin üreticisi) | kayıp **0** · sorgular bekledi · yanlış alarm 0 | üretici **52. s'de çöktü** → **~100.000 mesaj kayıp** · A1/A2 **68. s'de düştü, bir daha kalkmadı** · A2 **hiç alarm vermedi** |
+| **Sonra** (düzeltilmiş) | kayıp **0** · A2 "⛔ hat sessiz" 10. s'de, "✅ döndü" 35 s sonra | kayıp **0** (583.844 = 583.844) · sorgular düştü ama **5,1 s'de kendini yeniden başlattı** · "⛔ hat sessiz" → "✅ döndü" 106 s · yanlış alarm 0 |
+
+- 20 s'yi `acks=0` ile de koştum: **1 ölçüm sessizce kayboldu** (acks=all ile 0). K-07'deki "acks=all'un faydasını B8'de göstereceğim" sözü.
+- Kuyrukta bekleyip geç gelen 207.045 ölçümün hiçbiri watermark'a takılmadı: kesinti sırasında veri gelmediği için watermark da durdu.
+- 90 s'lik kesintide bir sensör **gerçekten sustu**; A2 onu Kafka döner dönmez yakaladı (son ölçümünden 52,7 s sonra — kesinti tespiti geciktirdi).
+
+**Neden 68. saniyede düşüyordu?** Docker, durdurulan Kafka konteynerinin adını ağdan kaldırıyor; Spark "kafka" adresini bulamayınca
+sorguyu hata ile bitiriyor. (A'nın S3 deneyinde de aynısı: `UnknownHostException: s3`.)
+
+**Üç düzeltme:** (1) üretici: bekle + teslim fişi + 500.000 kuyruk · (2) A1/A2: sorgu düşerse 5 s sonra aynı yerden (checkpoint) yeniden başla
+— B7'de ölçtüğüm gibi kayıp/çift yok · (3) A2: 10 s hiç veri gelmezse **tek** "⛔ veri hattı sessiz" alarmı (200 sensör alarmı değil).
+
+**Ağ kopması ↔ sensör susması (Z11 satırı):** A2'nin saati olay saati. Hat koparsa saat durur → hiçbir sensör "sustu" sayılmaz (doğru),
+ama hat tümden durunca A2 sessiz kalıyordu. Şimdi duvar saatine bakan ayrı bir alarm "hat sessiz" diyor. Hat dönünce biriken ölçümler gelir;
+o arada gerçekten susan sensör yine yakalanır.
+
+**Gerekçe (taslak — Eren onaylayınca "Eren, tarih" olacak):** *"Kafka'yı çalışırken kapattım. Yirmi saniyelik kesinti zararsızdı: üretici bekletti, hiçbir ölçüm kaybolmadı. Doksan saniyede sistem üç yerden kırıldı: üretici elli ikinci saniyede çöktü ve yüz bin mesaj kayboldu, Spark sorguları altmış sekizinci saniyede düştü ve bir daha kalkmadı, A2 de hiç ses çıkarmadı. Üç düzeltme yaptım ve aynı deneyi tekrarladım: doksan saniyelik kesintide kayıp sıfır, sorgular beş saniyede kendini yeniden başlattı, A2 ise iki yüz sensör için alarm vermek yerine tek bir 'veri hattı sessiz' uyarısı verdi."*
+
+**Hoca sorarsa:**
+- *S: Kafka çökerse ne olur?* → 20 s'de hiçbir şey. 90 s'de kitin üreticisi çöküyordu (100.000 mesaj); düzeltmeden sonra kayıp 0.
+- *S: acks=all ne işe yaradı?* → Aynı kesintide acks=0 ile 1 ölçüm kayboldu, acks=all ile 0. Çantadaki (kuyruktaki) mesajı ise acks korumaz; onu geri basınç korudu.
+- *S: Kuyruğu sonsuz büyütseydin?* → Bellek biter, ayrıca Kafka 5 dk'dan eski bekleyen mesajı zaten atar. 500.000 ≈ 4 dk ≈ 72 MB; daha uzun kesintide artık sayıp yazıyoruz, sessiz kayıp yok.
+- *S: Üretimde ne yapardın?* → Kafka'yı 3 düğüm (replika 3, min.insync 2) — tek düğüm düşse hat durmaz. Sorguları bir yönetici (ör. Kubernetes) yeniden başlatır.
+- *S: Yeniden başlayınca çift sayım?* → Aynı checkpoint'ten devam; B7'de kill -9 ile ölçtüm: kayıp 0, çift 0.
+
+### 10.2 Spark'ın S3'e yazması birden 12 kat yavaşladı (K-18)
+**Basit anlatım:** Deney sırasında A1'in her 2 saniyelik işi 12 saniye sürmeye başladı — uyarı 5 saniyeyi tutamazdı. Suç kodumuzda değil,
+Spark'ın S3'e dosya yazma alışkanlığındaydı. Tek bir ayarla 12 saniyeden 1 saniyenin altına indi.
+
+**Benzetme — klasör etiketleri:** S3'te gerçek klasör yok; boş klasörü göstermek için "klasör/" adlı boş bir etiket konur. Spark her dosya
+yazdıktan sonra, "artık klasör boş değil" diye üstteki bütün etiketleri sökmeye çalışıyor. Sekiz işçi aynı anda aynı etiketleri sökmeye
+kalkınca SeaweedFS'te birbirini bekletiyorlar.
+
+**Nasıl buldum (her adım bir ölçüm, `kanit/b8/s3a-tani.txt`):**
+1. Checkpoint yerel diskte → yığın 0,8 s (hızlı). S3'te → 12 s. → sorun S3'e yazmada.
+2. Konu ayarı (LogAppendTime)? Değil — iki ayarda da 0,8 s.
+3. "Eski deney dosyaları birikti" varsayımı: 16.951 nesneyi sildim → **hâlâ 12 s.** Varsayım çürüdü.
+4. Tek tek S3 istekleri hızlı (2–29 ms). Ama 8 iş parçacığı **aynı anda** yazınca işlem başına **511 ms**; etiketleri sökmeyince **43 ms**.
+
+**Karar:** `spark-defaults.conf`: `fs.s3a.directory.marker.retention=keep` (etiketleri sökme). Ekibin bütün Spark işleri için.
+Alternatifler: dosyaları silmek (ölçüldü, işe yaramadı) · checkpoint'i yerel diske almak (hızlı ama konteyner silinince checkpoint gider, B7'nin garantisi bozulur).
+
+**Gerekçe (taslak — Eren onaylayınca "Eren, tarih" olacak):** *"A1 bir anda altı kat yavaşladı. Sebebi kodumuz değil, Spark'ın S3 bağlantısıydı: her dosyadan sonra üst klasörlerin işaretini silmeye çalışıyor ve sekiz paralel yazma SeaweedFS'te birbirini bekletiyor. Tek ayarla bu silmeyi kapattım; işlem başına süre 511 milisaniyeden 43'e, A1'in yığını 12 saniyeden bir saniyenin altına indi. Önce deney artıklarını sildim ama hiçbir şey değişmedi, yani sorun birikim değildi."*
+
+**Dürüst not:** B5–B7'de aynı ayarla yığınlar 2–3 s idi; o gün neden 12 s'ye çıktığını bilmiyorum (S3 konteyneri önceki gece zorla kapanmıştı).
+
+**Hoca sorarsa:** *S: Neden checkpoint'i yerel diske almadın?* → Hızlı olurdu ama konteyner silinince checkpoint de gider; "kayıp 0 / çift 0" S3'teki checkpoint'e dayanıyor.
+· *S: Etiketler kalınca zararı?* → S3'te boş "klasör/" nesneleri kalır; veri etkilenmez.
 
 ## 11. Canlı gösterim senaryosu (5–7. dk)
 [B9'da yazılacak: hangi komut, ekranda ne görünecek, ne söylenecek, aksarsa yedek]
@@ -635,3 +707,39 @@ olayı iki kez gönderirse Kafka bunları iki ayrı mesaj sayar. Bu yüzden ayı
 daha düşük eşikle ölçeceğim (K-10b).
 
 **Hoca sorarsa:** *"Pano neden canlı değil?"* → Uyarı canlı (≤ 3,6 s); pano yarım dakikada bir. Her 2 saniye yazmak uyarıyı 17 saniyeye çıkarıyordu.
+
+## 17. Kitte yaptığımız iki değişiklik (K-01, K-02)
+**Basit anlatım:** Hocanın verdiği hazır ortamda (kit) iki şeyi değiştirdik; ikisi de deneylerin doğru ölçmesi için.
+
+**K-01 · Kafka verisini kalıcı yapmak (hocanın 24 Kas güncellemesi):** Eskiden Kafka mesajlarını Docker'ın kalıcı diskine yazmıyordu;
+konteyner yeniden yaratılınca bütün mesajlar gidiyordu. Güncellemeyi aldık. *Neden:* yeniden başlatma (B7) ve Kafka kesintisi (B8) deneyleri
+"Kafka yeniden açılınca veri duruyor mu?" sorusuna dayanıyor; veri kalıcı değilse deney Kafka'yı değil kit hatasını ölçer.
+B8'de doğrulandı: Kafka kapanıp açılınca konudaki 230.000 mesaj yerindeydi, sayım tuttu.
+- *S: Kafka diski giderse?* → Tek düğüm, tek kopya → veri gider. Üretimde 3 kopya (replika 3, min.insync 2).
+
+**K-02 · S3 sağlık kontrolü (C'nin bulduğu):** S3 konteyneri hep "hasta" görünüyordu, diğerleri başlamıyordu. Kök neden: kontrol `localhost`'a
+gidiyordu; `localhost` önce IPv6 adresine (::1) çözülüyor ama SeaweedFS yalnız IPv4'te dinliyor. Üç deneme: `localhost` → hata, `127.0.0.1` → çalıştı,
+`s3` → çalıştı. C'nin çözümü (`s3`) korundu.
+- *S: Kiti neden değiştirdiniz?* → Kontrol yanlış adrese gidiyordu; üç denemeyle kanıtladık.
+
+## 18. Dört soru nasıl kapandı? (K-03) ve tablo sütunu (K-16)
+**Basit anlatım:** Proje dört soru istiyor: iki toplu (A'nın T1, T2) ve iki akış (benim A1, A2).
+- **A1 — "son 10 dk'da normal dışına çıkan sensör":** "Normal" tanımı A'nın eşik tablosundan (bölge × saat, 504 satır); toplu T2 de aynı tabloyu
+  kullanıyor → "akıştaki anomali ile tablodaki anomali aynı mı?" sorusunun cevabı **evet, aynı tablo**. Kural: 1 dk'lık kayan pencerede sıçrama
+  oranı > %1 ve en az 15 sıçrama (K-09). Sonuç: 40/40 arıza en çok 3,67 s'de, 0 yanlış alarm.
+- **A2 — "susan sensör":** olmayan veriyi bulmak için sensör listesiyle yoklama; 3 s sessizlik = susma (K-10, K-10b): 4,2–4,4 s, 0 yanlış alarm.
+- *Neden A1 ve A2 aynı şey değil?* A1 gelen veriye bakar, A2 gelmeyen veriye.
+- *A'nın önerisi (her sensöre kendi eşiği) neden seçilmedi?* Gürültülü sensör kendi gürültüsüne göre "normal" sayılır, sensörler arası fark
+  kaybolur; T2'nin "hangi model daha çok anomali üretiyor" sorusu anlamsızlaşır.
+
+**K-16 · Tabloya `bolge` sütunu:** C'nin panosu bölgeye göre süzüyor; tablomuzda bölge yoktu → süzgeç boş dönerdi. A1 eşiği zaten bölgeye bağlı
+olduğu için iş her ölçümün bölgesini biliyor, eklemek bedava. `model` eklenmedi: kararda kullanılmıyor, servis katmanı (C) ekliyor — aynı bilgi
+iki yerde tutulmasın. Gerekçe (Eren, 28 Kas): *"A1 eşiği zaten bölge × saat bazında olduğu için akış işi her ölçümün bölgesini biliyor, yani `bolge` bizim için bedava ve tabloyu kendi başına okunur kılıyor. Model ise kararda kullanılmayan bir boyut bilgisi; onu servis katmanının eklemesi doğru, yoksa aynı bilgiyi iki yerde tutmuş oluruz."*
+
+## 19. A1 ve A2 neden iki ayrı Spark işi? (K-11d)
+**Basit anlatım:** İki işi iki ayrı programda çalıştırıyorum. Biri çökerse diğeri çalışmaya devam ediyor.
+- **Ölçüm (`kanit/b5/dog1-bellek.csv`):** ikisi birlikte en çok 4,33 GiB; bütün kit 5,61 / 6,62 GiB → ~1 GiB pay.
+- **Alternatif:** tek programda dört sorgu → ~1 GiB az bellek, ama bir sorgunun hatası hepsini durdurur.
+- **Kanıt ki faydalı:** B7'de ikisini ayrı ayrı öldürüp başlattım; B8'de Kafka kesintisinde ikisi bağımsız düşüp kendini yeniden başlattı.
+- **Gerekçe (taslak — Eren onaylayınca "Eren, tarih" olacak):** *"A1 ile A2'yi iki ayrı Spark işi olarak çalıştırdım. Birlikte en çok 4,3 GiB tuttular, kitin 6,6 GiB'ına sığdılar. Ayrı olmalarının faydası şu: biri çökerse ya da yeniden başlatılırsa diğeri etkilenmiyor. Bedeli bir JVM'lik, yaklaşık 1 GiB fazla bellek."*
+- *S: Bellek yetmezse?* → İlk sınır bu olur; tepe yük deneyinde (B8, K-19) ölçülüyor.

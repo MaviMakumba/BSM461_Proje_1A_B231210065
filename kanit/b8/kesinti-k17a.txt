@@ -1,0 +1,56 @@
+# B8 / K-17 — Kafka kesintisi · etiket k17a · saatler 'kafka stop' anına göre (+ sonra, − önce)
+# kafka stop → healthy: 44.8 s
+
+## 1. Kapsam
+mesaj 584941 · ayrı ölçüm 583756 · birebir tekrar ya da olay saatsiz 1185
+KAYIP = üretici 583756 − Kafka'daki ayrı ölçüm 583756 = 0
+ilk varış -119.2 s · son varış +186.4 s · son olay saati +186.4 s
+
+## 2. Varış boşluğu (Kafka'nın hiç yazmadığı en uzun 3 aralık)
+   35.9 s · +0.1 s → +36.0 s
+    1.0 s · +145.5 s → +146.5 s
+    1.0 s · +173.1 s → +174.1 s
+
+## 3. Olay saatine göre 5 s'lik dilimler (kesinti çevresi)
+taban (kesintiden önceki 60 s, saniye başına medyan ölçüm): 1940
+dilim_bas | olcum | kesintiden_sonra_yazilan
+   -22 s |   8020 |   1404
+   -17 s |   9702 |   1434
+   -12 s |   9730 |   1448
+    -7 s |   9606 |   1378
+    -2 s |   9792 |   4804
+    +3 s |   9660 |   9660
+    +8 s |   9640 |   9640
+   +13 s |   9764 |   9764
+   +18 s |   9785 |   9785
+   +23 s |   8059 |   8059
+   +28 s |   9718 |   9718
+   +33 s |   9706 |   9706
+   +38 s |   9560 |   9560
+   +43 s |   9716 |   9716
+   +48 s |   9669 |   9669
+   +53 s |   9732 |   9732
+   +58 s |   9679 |   9679
+   +63 s |   8071 |   8071
+   +68 s |   9608 |   9608
+   +73 s |   9489 |   9489
+   +78 s |   9339 |   9339
+   +83 s |   9371 |   9371
+   +88 s |   9375 |   9375
+   +93 s |   9206 |   9206
+   +98 s |   9156 |   9156
+  +103 s |   7506 |   7506
+delik: 4 saniye · ilk +23 s · son +153 s · tahmini eksik ölçüm ≈ 6202 (taban × saniye − gelen)
+(not: tek saniyelik düşüşler kesintiden önce de görülür: üretici her turda 1 s uyur + üretim süresi → ~40 s'de bir saniye kayar;
+ delik sayısı kaybın kanıtı değildir — kayıp yukarıdaki üretici ↔ Kafka karşılaştırmasıdır)
+(not: koşu sonundaki saniyeler geç verinin henüz gelmemesi yüzünden doğal olarak azalır; son olay saati +185.6 s)
+
+## 4. Kuyrukta bekleyenler (olay saati varış boşluğunun içinde, Kafka'ya boşluktan sonra yazılan)
+sayı 68330 · bekleme en az 0.2 s · medyan 20.6 s · p99 114.1 s · en çok 120.0 s
+boşluktan sonraki ilk 10 s'de yazılan mesaj: 85820
+
+## 5. Watermark benzetimi (150 s, yığın 2 s)
+watermark'ın gerisinde kalan ölçüm: 0 / 583756 (%0.000)
+  kesintiden önce varan: 0 / 228236
+  boşluktan sonraki ilk 60 s'de varan: 0 / 180989
+  daha sonra varan: 0 / 173241
