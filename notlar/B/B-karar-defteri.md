@@ -642,7 +642,18 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
     ~119 s'yi aşanlar; > 118 s olanlar %0,67).
   - Çapraz doğrulama: tablo kaybı Spark'ın `numRowsDroppedByWatermark` sayacıyla tutuyor (593 ↔ 593; 84.125 ↔ 84.285; fark A1'in
     sensor_id süzgecinden).
-  - Kart oranında (%15) kayıp yaklaşık yarıya iner (tahmin: 2 dk'da ~%0,13 → yine %0,1'in üstünde; 2,5 dk'da 0).
+  - ~~Kart oranında (%15) kayıp yaklaşık yarıya iner (tahmin: 2 dk'da ~%0,13)~~ → **ölçüldü (4 Ara, `k13b`, `kanit/b6/k13-sonuc-k13b.txt`),
+    tahmin yanlıştı.** Geç oranı 0,15: 1.757.369 mesajın %14,97'si geç, gecikme 30,0 … 120,0 s (medyan 75 s). Aynı yöntem:
+
+    | W | uyarı yolu kayıp (Spark sayacı) | tablo yolu kayıp | durum belleği uyarı / tablo |
+    |---|---|---|---|
+    | 90 s | %4,638 (81.539) | %0,001 (18) | 37 / 70 MB |
+    | 2 dk | **%0,003 (57)** | %0 | 57 / 78 MB |
+    | **2,5 dk** | **%0** | **%0** | 65 / 81 MB |
+
+    Kart oranında 2 dk bile kayıp sınırının (%0,1) altında kalıyor; 0,3 oranında %0,265 idi. Kaybın oranla doğrusal değil çok daha hızlı
+    düşmesinin nedeni ölçülmedi (yorum: sınırdaki 119–120 s'lik ölçümün watermark'ı geçip geçmemesi, o an gelen en yeni olay saatine bağlı).
+    Karar değişmez: 2,5 dk iki oranda da kayıp 0 veriyor; 2 dk'nın payı yok.
 - **Seçim (Eren, 3 Ara): W = 2,5 dk. Gerekçe (Eren, 3 Ara):** *"Watermark'ı 2,5 dakika seçtim. Kartta geç ölçümler en çok 2 dakika gecikiyor,
   ölçümde de en büyük gecikme tam 120 saniye çıktı. Aynı 15 dakikalık kaydı farklı watermark'larla yeniden oynattım. 2 dakikada tabloya yazan
   sorgu hiçbir şey kaybetmedi ama uyarı sorgusu ölçümlerin %0,27'sini attı, çünkü sınırda hiç pay kalmıyordu. 2,5 dakikada iki yolda da kayıp

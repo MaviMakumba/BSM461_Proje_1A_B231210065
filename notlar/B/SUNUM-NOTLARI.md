@@ -433,7 +433,15 @@ olay saatinden W kadar geriye bir çizgi çeker. Çizginin gerisinde kalan ölç
 - Uyarı yolunda kayıp basit hesapla birebir: W'den uzun geciken ölçümler kayboluyor (30 s → %30, 1 dk → %20, 90 s → %10).
 - Tablo yolu daha az kaybediyor, çünkü 30 saniyede bir çalışıyor; geç ölçüme fiilen ~30 s fazladan süre tanınıyor.
 - **2 dk tam sınır, pay yok.** 119–120 s geciken ölçümler çizginin öbür yanına düşüyor → uyarı yolunda %0,265, kartın %0,1 sınırının üstünde.
-  Kart oranında (%15) bu yaklaşık yarıya iner (~%0,13), yine sınırın üstünde.
+- **Kart oranında da ölçtüm (4 Ara, `k13b`):** geç oranı %14,97 iken 2 dk'da uyarı yolu yalnız 57 ölçüm attı (%0,003) — sınırın altında;
+  2,5 dk'da yine 0. (Daha önce "~%0,13" diye tahmin etmiştim; ölçüm tahmini çürüttü, bu yüzden deftere ve rapora ölçülen sayı yazıldı.)
+
+  | W | Geç oranı %30 (zor durum) | Geç oranı %15 (kart) |
+  |---|---|---|
+  | 2 dk | 4.646 ölçüm (%0,265) | 57 ölçüm (%0,003) |
+  | 2,5 dk | 0 | 0 |
+
+- *S: İki oranda kaç olay kaçırdınız?* → Yukarıdaki tablo. 2,5 dk'yı ikisinde de sıfır kayıp verdiği için seçtim; 2 dk kart oranında yetiyor ama payı yok.
 
 **Seçimim: W = 2,5 dk.** (Eren, 3 Ara) *"Watermark'ı 2,5 dakika seçtim. Kartta geç ölçümler en çok 2 dakika gecikiyor, ölçümde de en büyük
 gecikme tam 120 saniye çıktı. Aynı 15 dakikalık kaydı farklı watermark'larla yeniden oynattım. 2 dakikada tabloya yazan sorgu hiçbir şey
