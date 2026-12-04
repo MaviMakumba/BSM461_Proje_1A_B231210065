@@ -31,7 +31,8 @@
   Eski taslak `rol-b-bolum-8.md` kaldırıldı. §8.3'ün sayıları B.csv'ye karşı denetlendi (6 eksik satır kanıttan eklendi).
   Eksik: Bölüm 3'e (C'nin) B'nin katkısı gerekiyor mu ekiple konuş; bolum-05/07 A'nın.
 - **Sıradaki (öncelik sırasıyla):**
-  1. `rol-b` → main PR (Eren: "bugünün işleri bitince main'e"), ekibe K-18 + K-19 + `uretici.py` değişikliklerini duyur.
+  1. **PR #16 açık** (`rol-b` → main, 4 Ara gece; C'nin #15'i önce rol-b'ye birleştirildi, çakışma yok). Eren birleştirecek; birleşince
+     ekibe K-18 (`spark-defaults.conf`) + K-19 (A1 yeni checkpoint) + `uretici.py` (geri basınç) duyurusu (taslak PR açıklamasında).
   2. Canlı gösterim provası (`is/gosterim/`, sunum §11 — henüz prova edilmedi; A1'in yeni checkpoint'i ilk açılışta konuyu baştan okur).
   3. Rapor bölüm 11 katkısı (Z11 tablosu: Kafka kesintisi, S3A, tepe yük) + bölüm 3 katkısı → 8 Ara.
   4. Küçük ölçümler (isteğe bağlı): 500.000 kuyruğun gerçek belleği/süresi (şu an hesap), CreateTime'da kesinti görünürlüğü (belgeden), acks=0 tekrarı (tek koşu).
