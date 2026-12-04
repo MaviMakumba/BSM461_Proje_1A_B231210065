@@ -500,8 +500,7 @@ silindiği için aynı saldırı tekrar uyarıldı (20 saldırı → 40 uyarı; 
 - *S: Yazmanın tam ortasında ölürse?* → Delta'nın kaydı atomik: ya hiç yazılmamış ya tamamı yazılmış. İki öldürme tam bu ana denk geldi, iz yok.
 - *S: Checkpoint silinirse?* → İş Kafka'nın başından yeniden okur (K-04). MERGE yine çift saymaz; ama uyarılar yeniden basılır.
 
-## 10. Sistem nerede kırılır? (B8) — K-17 Kafka kesintisi, K-18 S3 yavaşlığı
-[tepe yük sonuçları (K-19) geldikçe 10.3'e eklenecek]
+## 10. Sistem nerede kırılır? (B8) — K-17 Kafka kesintisi, K-18 S3 yavaşlığı, K-19 tepe yük
 
 ### 10.1 Kafka'yı çalışırken kapattım (K-17)
 **Basit anlatım:** Sensörler veri gönderirken Kafka'yı (mesaj defterini) kapattım, bir süre sonra yeniden açtım. 20 saniyelik kesinti
@@ -574,6 +573,50 @@ Alternatifler: dosyaları silmek (ölçüldü, işe yaramadı) · checkpoint'i y
 
 **Hoca sorarsa:** *S: Neden checkpoint'i yerel diske almadın?* → Hızlı olurdu ama konteyner silinince checkpoint de gider; "kayıp 0 / çift 0" S3'teki checkpoint'e dayanıyor.
 · *S: Etiketler kalınca zararı?* → S3'te boş "klasör/" nesneleri kalır; veri etkilenmez.
+
+### 10.3 Hızı iki katına çıkardım: ilk kırılan uyarı süresi oldu (K-19)
+
+**Basit anlatım:** Bir postaneye iki kat mektup gelince depo dolmadı (bellek yetti), ama gişedeki memur
+mektupları zamanında ayıklayamadı: kuyruk uzadı. Memurun her mektupta yaptığı gereksiz bir işi
+("bu mektup daha önce geldi mi?" kontrolü — uyarı için gereksiz, kayıt için gerekli) gişeden aldım,
+arka odadaki kayıt memuruna bıraktım. Kuyruk yine kısaldı.
+
+**Ne yaptım:**
+- Kartın hızıyla (1 üretici) ve iki katına yakın hızla (2 üretici) yaklaşık 28'er dakika koştum.
+- Her koşuda A1 ve A2 gerçek ayarlarla çalıştı; 10 sensöre iki kez arıza enjekte ettim.
+
+| | Kart hızı (1.896/s) | **Tepe (3.697/s)** | **Tepe + düzeltme (3.695/s)** |
+|---|---|---|---|
+| A1: 20 atağın kaçı ≤ 5 s · en kötüsü | 20/20 · 3,84 s | **10/20 · 5,74 s** | **20/20 · 4,30 s** |
+| A1: süresine sığmayan 2 s'lik yığın | %0,8 | **%41** | %8 |
+| A2 susan sensör (en kötü) | 4,1 s | 4,4 s | 4,3 s |
+| Spark belleği (en çok) | 4,46 GiB | 4,50 GiB | 4,38 GiB |
+| Kayıp / sorgu düşmesi | 0 / 0 | 0 / 0 | 0 / 0 |
+
+**Kavramlar:**
+- *Tepe yük:* kart, normal hızın iki katına çıkan anlar olacağını söylüyor (4.000/s). Benim ulaşabildiğim 3.697/s oldu (kartın 1,85 katı),
+  çünkü tek Python üreticisi ~1.900/s veriyor. Raporda "4.000" değil, ölçtüğüm hız yazıyor.
+- *Yığının süresine sığmaması:* Spark 2 saniyede bir yığın başlatıyor; yığın 2 saniyeden uzun sürerse bir sonraki geç başlıyor ve
+  gecikme birikiyor. Atak böyle bir ana denk gelince uyarı 5 saniyeyi aştı.
+
+**Düzeltme:** Uyarı yolunda tekrar ayıklama yok, tablo yolunda var.
+- Tekrarlar (%0,2) uyarı kararını değiştirmiyor; bunu B5'te ölçmüştüm (sıçrama 3.459 ↔ 3.454).
+- Kayıtlı sayılar tabloya ayıklanarak yazılmaya devam ettiği için değişmedi.
+
+**Bedeli:** Kafka'ya yazabilen biri aynı anormal mesajı tekrarlayarak sahte uyarıyı biraz daha kolay tetikleyebilir.
+Ama 15 farklı sahte mesaj da basabilirdi; asıl koruma Kafka'ya yazma yetkisi (kitte güvenlik kapalı).
+
+**Gerekçe (Eren, 4 Ara):** *"Tepe yükte A1'in uyarısı yirmi atağın onunda beş saniyeyi aştı, en kötüsü 5,74 saniye. Sorun bellek değil
+işlem süresiydi. Uyarı yolundan tekrar ayıklamayı kaldırdım, çünkü daha önce ölçmüştüm: tekrarlar uyarı kararını değiştirmiyor. Aynı hızda
+yirmi atağın yirmisi en çok 4,30 saniyede yakalandı; süresine sığmayan yığınlar %41'den %8'e indi. Tabloya yazan yol ayıklamaya devam ettiği
+için kayıtlı sayılar değişmedi. Bedeli, Kafka'ya yazabilen birinin aynı mesajı tekrarlayarak sahte uyarıyı biraz daha kolay tetikleyebilmesi."*
+
+**Hoca sorarsa:**
+- *S: Sistem nerede kırılıyor?* → Bellek değil, A1'in uyarı yığınının işlem süresi. Kartın 1,85 katında 2 s'lik yığınların %41'i taştı.
+- *S: Tek koşuyla mı karar verdin?* → Her ayar bir tam koşu (20 atak). Yarım kalan ilk deneme (k19d) de aynı yönü gösterdi: aynı sürede taşan yığın 75 → 22.
+- *S: Daha da artarsa?* → [k19f: 3 üretici, yeni ayarla — sonuç gelince]
+- *S: Başka ne denedin?* → Seçenekler: Spark paralelliğini artırmak, trigger'ı 1 s yapmak, ya da sınırı belgelemek. En ucuz ve
+  ölçümle desteklenen bu olduğu için önce bunu ölçtüm.
 
 ## 11. Canlı gösterim senaryosu (5–7. dk)
 
