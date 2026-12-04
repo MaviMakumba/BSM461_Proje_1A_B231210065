@@ -551,7 +551,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
 - **Alternatifler (4 Ara'da yazıldı):** (1) **ayrı uygulamalar** · (2) tek uygulama, dört sorgu (bir JVM; ~1 GiB az bellek, ama bir sorgunun
   hatası ya da `kill` hepsini durdurur; A2'nin 1 s'lik yığınları A1'in 2 s'lik yığınlarıyla aynı yürütücüleri paylaşır).
   B7'de ikisi ayrı ayrı öldürülüp yeniden başlatıldı (K-14); B8'de Kafka kesintisinde ikisi bağımsız düşüp kalktı (k17f).
-- **Gerekçe (taslak, Eren'in onayını bekliyor):** *"A1 ile A2'yi iki ayrı Spark işi olarak çalıştırdım. Birlikte en çok 4,3 GiB tuttular,
+- **Gerekçe (Eren, 4 Ara):** *"A1 ile A2'yi iki ayrı Spark işi olarak çalıştırdım. Birlikte en çok 4,3 GiB tuttular,
   kitin 6,6 GiB'ına sığdılar. Ayrı olmalarının faydası şu: biri çökerse ya da yeniden başlatılırsa diğeri etkilenmiyor. Bedeli bir JVM'lik,
   yaklaşık 1 GiB fazla bellek."*
 - **Bedeli:** İki JVM (~1 GiB ek). Pay 1 GiB → B8'in tepe yük denemesinde bellek ilk sınır olabilir; orada ölçülecek.
@@ -715,26 +715,26 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   mesaj "zamanında" görünürdü). Betik `is/olcum/b8_kesinti_deneyi.sh`, analiz `b8_kesinti_analiz.py` + `b4_akis_bosluk.py` + `b4_a2_analiz.py`.
 - **k17a (20 s, S3A sorunu altında — A1 süreleri geçersiz, bkz. K-18):** üretici çökmedi · Kafka 35,9 s hiç yazmadı (stop → healthy 44,8 s) ·
   68.330 ölçüm üreticinin kuyruğunda bekledi, Kafka dönünce ilk 10 s'de 85.820 mesaj · **kayıp 0** (üretici 583.756 = Kafka 583.756 ayrı ölçüm) ·
-  watermark'a takılan 0 · A1/A2 çökmedi, beklediler (kesinti yığını A1 47,6 s, A2 37,2 s) · **A2 toplu yanlış alarm yok** (A2'nin "şimdi"si olay
+  watermark'a takılan 0 (benzetim) · A1/A2 çökmedi, beklediler (kesinti yığını A1 47,6 s, A2 37,2 s) · **A2 kesinti kaynaklı yanlış alarm yok** (1 yanlış alarm koşunun 5. saniyesinde, sensor-152 — kesintiden 2 dk önce, koşu başı kenar etkisi) (A2'nin "şimdi"si olay
   saati; veri gelmeyince ilerlemiyor).
 - **ÖNCE (kitin üreticisi, K-18 sonrası; kanıt `kanit/b8/kesinti-<etiket>.txt`, `a2-sonuc-`, `<etiket>-deney.log`):**
 
   | Koşu | Kafka stop → healthy | Kafka'nın yazmadığı süre | Üretici | Kayıp (üretici − Kafka ayrı ölçüm) | A1 / A2 sorgusu | A2 yanlış alarm |
   |---|---|---|---|---|---|---|
   | k17b · 20 s · acks=all | 44,4 s | 39,1 s | bekletti; 74.157 ölçüm kuyrukta | **0** (583.933) | beklediler, kesinti yığını 35 / 37 s | 0 |
-  | k17d · 20 s · **acks=0** | 45,7 s | 41,9 s | bekletti; 78.895 ölçüm kuyrukta | **1** (583.945 → 583.944) | beklediler | 0 |
-  | k17c · 90 s · acks=all | 114,3 s | — (sonra hiç yazılmadı) | **52. s'de `BufferError: Queue full` ile ÇÖKTÜ**; kuyruktaki 100.000 mesaj (14,3 MB) kayboldu | ~100.000 mesaj + çökmeden sonraki her şey | **68. s'de ikisi de düştü** (`No resolvable bootstrap urls` — Docker `kafka` adını DNS'ten kaldırıyor), Kafka dönünce **başlamadılar** | 0 — ama hat tümden durunca **hiç alarm yok** |
+  | k17d · 20 s · **acks=0** (tek koşu) | 45,7 s | 41,9 s | bekletti; 78.895 ölçüm kuyrukta | **1** (583.945 → 583.944) | beklediler | 0 |
+  | k17c · 90 s · acks=all | 114,3 s | — (sonra hiç yazılmadı) | **53,5. s'de `BufferError: Queue full` ile ÇÖKTÜ** (librdkafka TERMINATE damgası); kuyruktaki 100.000 mesaj (14,3 MB) kayboldu | ~100.000 mesaj + çökmeden sonraki her şey | **A2 67,7 s, A1 68,7 s'de düştü** (`No resolvable bootstrap urls` — Docker `kafka` adını DNS'ten kaldırıyor), Kafka dönünce **başlamadılar** | 0 — ama hat tümden durunca **hiç alarm yok** |
 
-  - Kuyrukta bekleyenlerin varış gecikmesi medyan 21–25 s, en çok ~120 s (= kesinti + kurgulanmış geç veri). **Watermark'a takılan 0** (her koşu).
+  - Kuyrukta bekleyenlerin varış gecikmesi medyan 21–25 s, en çok 120 s (bu ölçü varış − olay saati; üretici geç olayları zaten 30–120 s geriye tarihlediği için en büyük değer kurgulanmış gecikmedir, kesinti değil). **Watermark'a takılan 0** (her koşu) (benzetim: `b8_kesinti_analiz.py` §5, mesajlar varış sırasıyla, W 150 s; Spark'ın kendi atılan-satır sayacı bu koşularda kaydedilmedi).
   - k17b'de A1 yığını medyan 0,84 s (K-18 öncesi k17a'da 12 s).
   - "Delik" sezgisi (5 s'lik dilim sayımı) yanıltıcı çıktı: tek saniyelik düşüşler kesintiden önce de var (üretici döngüsü ~40 s'de bir saniye
     kayıyor) → kayıp yalnız üretici ↔ Kafka sayımıyla ölçülür.
   - Deney betiği ilk sürümde süreç canlılığına bakıyordu → k17c'de "A1 canlı" dedi ama sorgu düşmüştü (sürücü `--sure` dolana kadar bekliyor);
     betik artık günlükteki "terminated with error" satırına da bakıyor.
-- **Kırılma noktaları (k17c):** ~50 s (üreticinin 100.000'lik kuyruğu) ve ~60–70 s (Spark'ın Kafka kaynağı). İkisi de tek düğüm Kafka'da
+- **Kırılma noktaları (k17c, ölçülen):** 53,5 s (üreticinin 100.000'lik kuyruğu doldu) ve 67,7 / 68,7 s (A2 / A1 sorgusu düştü). İkisi de tek düğüm Kafka'da
   "Kafka yeniden başlatma süresi + kesinti" ile aşılıyor: 20 s'lik `stop` bile üretici açısından 39–42 s'lik kesinti (Kafka'nın açılışı ~23 s).
 - **Düzeltmeler (Eren, 4 Ara):** (1) üretici: kuyruk dolunca çökme yerine bekle (geri basınç) + her mesajın teslim raporu + kuyruk 500.000
-  (~4 dk, ~72 MB; mesaj zaman aşımı 5 dk ile uyumlu) + kapanışta 60 s bekle ve kalanı yaz; `--eski-davranis` kitin çöken hâlini yeniden üretir ·
+  (hesap, ölçülmedi: 500.000 / 2.004 msg/s ≈ 250 s; 14,26 MB / 100.000 mesaj × 5 ≈ 71 MB · librdkafka'nın varsayılan mesaj zaman aşımı 300 s — belgeden) + kapanışta 60 s bekle ve kalanı yaz; `--eski-davranis` kitin çöken hâlini yeniden üretir ·
   (2) A1/A2: düşen sorgu sürücü içinde 5 s sonra aynı checkpoint'ten yeniden başlar (`is/akis/surekli.py`; K-14'e göre kayıpsız/çiftsiz) ·
   (3) A2: duvar saatine göre 10 s hiç veri yoksa TEK "⛔ veri hattı sessiz" alarmı, dönünce "✅ hat döndü" (sensör alarmı üretilmez).
 - **SONRA (düzeltilmiş üretici + A1/A2; aynı düzen):**
@@ -745,7 +745,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   | k17f · 90 s | 111,0 s | 585.012 onaylandı · hata 0 · kalan 0 · bekleme 0 (kuyruk 500.000 yetti) | **0** (583.844) | A1 3, A2 4 kez düştü; her seferinde **5,1 s** sonra yeniden başladı; Kafka dönünce devam | ⛔ hat sessiz +10 s · ✅ döndü 106,1 s · yanlış alarm 0 · susma 3/3 doğru |
 
   - k17f: 207.045 ölçüm kuyrukta bekledi (bekleme medyan 60,9 s, en çok 120 s); Kafka dönünce ilk 10 s'de 228.235 mesaj; A1'in o yığını 12,8 s.
-    **Watermark'a takılan yine 0:** kesinti boyunca yeni veri gelmediği için en büyük olay saati (dolayısıyla watermark) de ilerlemiyor;
+    **Watermark'a takılan yine 0 (benzetim).** Yorum: kesinti boyunca yeni veri gelmediği için en büyük olay saati (dolayısıyla watermark) de ilerlemiyor;
     biriken veri geldiğinde watermark hâlâ kesinti öncesindeydi. Kesinti süresi değil, geç verinin kendi gecikmesi (≤ 2 dk) belirleyici.
   - k17f'de sensor-019 **kesinti sırasında gerçekten sustu** (son ölçüm Kafka kapalıyken). A2 bunu Kafka dönünce ilk yığında yakaladı —
     son ölçümden **52,7 s** sonra. Kesinti, gerçek susmanın fark edilmesini de geciktirir; bunu "hat sessiz" alarmı bildirir.
@@ -754,21 +754,21 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
 - **Seçilmeyen alternatifler:** üretici için "yalnız kuyruğu büyüt" (çökme sınırını öteler, kayıp yine sessiz kalır) ve "yalnız geri basınç,
   kuyruk 100.000" (çökme biter ama ~50 s'den sonra ölçüm üretilmez → veri deliği); Spark için dışarıdan kabuk döngüsüyle yeniden başlatma
   (her seferinde Spark açılışı 17–47 s, B7) ve yalnız belgeleme. A2 için "hat alarmı yok, belgele".
-- **Bedeli:** 500.000 mesajlık kuyruk ~72 MB bellek; 5 dk'dan uzun kesintide mesajlar zaman aşımına uğrar (artık sayılıp yazılır, sessiz değil).
+- **Bedeli:** 500.000 mesajlık kuyruk ≈ 71 MB bellek (hesap: k17c'de 100.000 mesaj = 14,26 MB, librdkafka'nın kendi sayımı); varsayılan 300 s'den uzun kesintide mesajlar zaman aşımına uğrar (artık sayılıp yazılır, sessiz değil).
   Geri basınçta üretici bekler → sensörün kendi belleği yoksa o süredeki ölçüm üretilmez. Yeniden başlatma döngüsü Kafka gelene kadar günlüğü
   doldurur. Hat alarmı 10 s'den kısa kesintileri bildirmez; hat hiç başlamamışsa (ilk veri gelmeden) alarm yok.
-- **Gerekçe (taslak, Eren'in onayını bekliyor):** *"Kafka'yı çalışırken kapattım. Yirmi saniyelik kesinti zararsızdı: üretici bekletti,
-  hiçbir ölçüm kaybolmadı. Doksan saniyede sistem üç yerden kırıldı: üretici elli ikinci saniyede çöktü ve yüz bin mesaj kayboldu, Spark
+- **Gerekçe (Eren, 4 Ara):** *"Kafka'yı çalışırken kapattım. Yirmi saniyelik kesinti zararsızdı: üretici bekletti,
+  hiçbir ölçüm kaybolmadı. Doksan saniyede sistem üç yerden kırıldı: üretici elli dördüncü saniyede çöktü ve yüz bin mesaj kayboldu, Spark
   sorguları altmış sekizinci saniyede düştü ve bir daha kalkmadı, A2 de hiç ses çıkarmadı. Üç düzeltme yaptım ve aynı deneyi tekrarladım:
   doksan saniyelik kesintide kayıp sıfır, sorgular beş saniyede kendini yeniden başlattı, A2 ise iki yüz sensör için alarm vermek yerine tek
   bir 'veri hattı sessiz' uyarısı verdi."*
 - **Hoca sorarsa:**
   - *"Kafka çökerse ne olur?"* → Ölçtüm: 20 s'de hiçbir şey kaybolmuyor; 90 s'de kitin üreticisi çöküyordu (100.000 mesaj). Düzeltmeden sonra 90 s'de kayıp 0.
-  - *"acks=all ne kattı?"* → Aynı 20 s kesintide acks=0 ile 1 ölçüm sessizce kayboldu, acks=all ile 0. Kuyruktaki mesajı ise acks korumaz; onu geri basınç korudu.
+  - *"acks=all ne kattı?"* → Aynı 20 s kesintide acks=0 ile 1 ölçüm sessizce kayboldu, acks=all ile üç koşuda 0 (acks=0 tek koşu; fark küçük ama yön beklenen). Kuyruktaki mesajı ise acks korumaz; onu geri basınç korudu.
   - *"Ağ kopması ile sensör susmasını nasıl ayırıyorsunuz?"* → A2'nin saati olay saati: hat koparsa saat durur, 200 sensör "sustu" denmez;
     duvar saatine bakan ayrı bir hat alarmı "veri hattı sessiz" der. Hat dönünce biriken ölçümler gelir; gerçekten susan sensör yine yakalanır (k17f, sensor-019).
   - *"Neden 60 s'de düşüyor?"* → Docker, durdurulan konteynerin adını DNS'ten kaldırıyor; Spark'ın Kafka yönetici istemcisi adresi çözemeyince sorgu hatayla bitiyor.
-    Üretimde Kafka birden çok düğümlü olur, tek düğümün düşmesi hattı durdurmaz.
+    Üretimde Kafka birden çok düğümlü olur, tek düğümün düşmesi hattı durdurmaz (öneri; kitte tek düğüm olduğu için ölçülmedi).
   - *"Yeniden başlayınca çift sayım olmaz mı?"* → Aynı checkpoint'ten devam ediyor; B7'de (K-14) kill -9 ile ölçtük: kayıp 0, çift 0.
 
 ### K-18 · Spark S3A: **dizin işaretlerini silme** (`fs.s3a.directory.marker.retention=keep`) — `ÖLÇÜLDÜ` (B8 tanısı, 4 Ara · `kanit/b8/s3a-tani.txt`)
@@ -787,7 +787,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
 - **Seçim:** (1), `spark-defaults.conf` (ekibin bütün Spark işleri). Sonrası: ek ayar olmadan 8 paralel yazma 45 ms/işlem.
 - **Açık soru:** B5–B7'de A1 yığınları 2–3 s idi (k10b1); aynı ayarla bugün neden 12 s olduğu bilinmiyor (SeaweedFS 13 saat önce kill ile
   kapanmıştı). Önceki ölçümlerdeki "2 s'yi aşan yığın %9" (K-10b) kısmen bundan olabilir — ölçülmedi.
-- **Gerekçe (taslak, Eren'in onayını bekliyor):** *"A1 bir anda altı kat yavaşladı. Sebebi kodumuz değil, Spark'ın S3 bağlantısıydı: her dosyadan
+- **Gerekçe (Eren, 4 Ara):** *"A1'in iki saniyelik yığınları bir anda on iki saniye sürmeye başladı. Sebebi kodumuz değil, Spark'ın S3 bağlantısıydı: her dosyadan
   sonra üst klasörlerin işaretini silmeye çalışıyor ve sekiz paralel yazma SeaweedFS'te birbirini bekletiyor. Tek ayarla bu silmeyi kapattım;
   işlem başına süre 511 milisaniyeden 43'e, A1'in yığını 12 saniyeden bir saniyenin altına indi. Önce deney artıklarını sildim ama hiçbir şey
   değişmedi, yani sorun birikim değildi."*
