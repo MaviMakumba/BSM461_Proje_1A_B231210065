@@ -1,2 +1,6 @@
-[k19c] 13:30:17 üretici 3 × 2.000/s · ataklar 5,300 × 30 s
-[k19c] 13:31:04 A1 + A2 hazır · ilk atak penceresi 13:40 UTC · bitiş 13:56:30 UTC
+[k19c] 13:43:58 üretici 3 × 2.000/s · ataklar 5,300 × 30 s
+failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+[k19c] 13:44:01 A1 ya da A2 hazır olmadan kapandı

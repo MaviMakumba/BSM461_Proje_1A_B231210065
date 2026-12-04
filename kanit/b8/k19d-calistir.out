@@ -1,0 +1,9 @@
+[k19d] 13:35:15 üretici 2 × 2.000/s · ataklar 5,300 × 30 s
+[k19d] 13:35:53 A1 + A2 hazır · ilk atak penceresi 13:40 UTC · bitiş 13:56:30 UTC
+[k19d] 13:43:48 üretici 1:  · 
+[k19d] 13:43:48 üretici 2:  · 
+failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+cp: cannot stat 'kanit/b3/enjeksiyon-sonuc-k19d.txt': No such file or directory
+failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+[k19d] 13:43:50 analiz bitti → kanit/b8/tepe-k19d-a1-sonuc.txt, tepe-k19d-a2-sonuc.txt, tepe-k19d-bellek.csv
