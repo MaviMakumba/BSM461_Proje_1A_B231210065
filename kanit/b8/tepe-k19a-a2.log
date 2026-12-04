@@ -1,0 +1,73 @@
+
+:::: ERRORS
+	unknown resolver null
+
+	unknown resolver null
+
+
+12:29:04 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+12:29:05 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1347 milliseconds
+HAZIR — veri bekleniyor
+12:29:17 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1135 milliseconds
+12:29:18 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1018 milliseconds
+🔇 [tablo] yığın 4: sensor-001 SUSTU · HİÇ veri yok · şimdi−son nan s · son ölçümden nan s sonra
+🔇 [tablo] yığın 4: sensor-019 SUSTU · HİÇ veri yok · şimdi−son nan s · son ölçümden nan s sonra
+12:29:19 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1393 milliseconds
+12:29:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1197 milliseconds
+12:29:23 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1029 milliseconds
+12:29:24 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1032 milliseconds
+12:29:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1003 milliseconds
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 63.33% for 12 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 58.46% for 13 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 54.29% for 14 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 50.67% for 15 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 47.50% for 16 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 50.67% for 15 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 54.29% for 14 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 58.46% for 13 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 63.33% for 12 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+12:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+12:29:37 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1093 milliseconds
+🔈 [tablo] yığın 46: sensor-019 döndü · 46.0 s sessizdi
+🔇 [tablo] yığın 48: sensor-114 SUSTU · son ölçüm 12:29:59 · şimdi−son 3.2 s · son ölçümden 4.2 s sonra
+12:30:09 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1050 milliseconds
+12:31:47 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1107 milliseconds
+🔈 [tablo] yığın 345: sensor-114 döndü · 300.5 s sessizdi
+12:37:02 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1011 milliseconds
+🔇 [tablo] yığın 645: sensor-076 SUSTU · son ölçüm 12:39:59 · şimdi−son 3.1 s · son ölçümden 3.9 s sonra
+🔈 [tablo] yığın 943: sensor-076 döndü · 300.9 s sessizdi
+🔇 [tablo] yığın 945: sensor-171 SUSTU · son ölçüm 12:44:59 · şimdi−son 3.1 s · son ölçümden 4.0 s sonra
+12:47:32 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1224 milliseconds
+12:47:33 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1066 milliseconds
+12:47:35 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1064 milliseconds
+12:48:31 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1020 milliseconds
+12:49:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1074 milliseconds
+🔈 [tablo] yığın 1241: sensor-171 döndü · 301.0 s sessizdi
+🔇 [tablo] yığın 1243: sensor-038 SUSTU · son ölçüm 12:49:59 · şimdi−son 3.2 s · son ölçümden 4.1 s sonra
+🔈 [tablo] yığın 1540: sensor-038 döndü · 300.8 s sessizdi
+🔇 [tablo] yığın 1542: sensor-133 SUSTU · son ölçüm 12:54:59 · şimdi−son 3.5 s · son ölçümden 3.9 s sonra
+12:57:05 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1122 milliseconds

@@ -1,0 +1,17 @@
+# B8 / K-19 tepe yük özeti · ilk 15 yığın hariç · yığın süresi = Spark durationMs.triggerExecution
+etiket | sorgu | yığın | girdi medyan | ms medyan / p95 / en çok | trigger'ı aşan
+k19a | alarm | 828 | 3903.0 | 1005 / 1662 / 3167 | %0.8
+k19a | alarm_tablo | 56 | 56592.0 | 6256 / 8271 / 8350 | -
+k19a | sayim | 55 | 56593 | 4366 / 8468 / 10610 | -
+k19a | a2 | 1667 | 1952 | 612 / 789 / 1222 | %0.7
+k19a | a2_tablo | 52 | - | 2234 / 3221 / 3810 | -
+k19b | alarm | 724 | 7811.0 | 1733 / 3785 / 5611 | %41.2
+k19b | alarm_tablo | 56 | 111117.5 | 15509 / 19976 / 21964 | -
+k19b | sayim | 56 | 111117.5 | 11460 / 19124 / 20466 | -
+k19b | a2 | 1695 | 3901 | 515 / 925 / 1732 | %2.1
+k19b | a2_tablo | 50 | - | 3822 / 5946 / 6620 | -
+
+## Bellek tepesi (docker stats, GiB) · kit sınırı 6,62 GiB
+etiket | spark en çok | spark medyan | kit toplamı en çok (aynı an) | spark CPU en çok
+k19a | 4.46 | 4.17 | 5.71 | %1098
+k19b | 4.50 | 4.09 | 5.71 | %2078
