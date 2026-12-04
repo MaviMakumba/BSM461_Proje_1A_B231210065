@@ -795,26 +795,26 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   checkpoint'e dayanıyor. · *"İşaretler kalınca ne olur?"* → S3'te boş `klasor/` nesneleri birikir; listeleme biraz uzar, veri etkilenmez.
 
 
-### K-19 · Tepe yük (Z11): **ilk kırılan A1'in uyarı süresi** (bellek değil) — `ÖLÇÜLÜYOR` (B8, 4 Ara · `k19a`, `k19b`; `k19d`, `k19c` sürüyor)
+### K-19 · Tepe yük (Z11): **ilk kırılan A1'in uyarı süresi** (bellek değil) — `ÖLÇÜLDÜ` (B8, 4 Ara · `k19a`, `k19b`, `k19e`; `k19f` sürüyor) · çözüm: **uyarı yolunda tekrar ayıklama yok** (seçim Eren'de)
 - **Düzen (`is/olcum/b8_tepe_deneyi.sh`):**
   - Gerçek iş ayarları: A1 oran kipi, uyarı 2 s, tablo MERGE 30 s; A2 eşik 3 s / yoklama 1 s; checkpoint S3'te, K-18 ayarıyla.
   - Her `--hiz 2000` üreticisi ayrı tohumla aynı 200 sensörü benzetir. Tek Python üreticisi ~3.900/s'de tıkandığı için (B2) tepe yük için birden çok üretici kullanıldı.
   - Arıza enjeksiyonu iki konumda (pencerenin 5. ve 300. s'si) × 10 sensör × 30 s. Koşu başına ~28 dk.
   - Özet `kanit/b8/tepe-ozet.txt` (`is/olcum/b8_tepe_ozet.py`; ilk 15 yığın hariç).
-- **Gerçek hız (Kafka'daki mesaj / koşu süresi, `tepe-<etiket>-akis-bosluk.txt`):** k19a 1.896/s · k19b **3.697/s**.
+- **Gerçek hız (Kafka'daki mesaj / koşu süresi, `tepe-<etiket>-akis-bosluk.txt`):** k19a 1.896/s · k19b **3.697/s** · k19e 3.695/s.
   k19b kartın tepe yükü (4.000/s) değil, **kartın 1,85 katı**. Raporda "4.000/s" yazılmaz.
 - **Sonuç:**
 
-  | | k19a · 1 üretici (1.896/s) | **k19b · 2 üretici (3.697/s)** |
-  |---|---|---|
-  | A1 tespit (20 atak) | 20/20 · en çok 3,84 s · ≤ 5 s 20/20 | 20/20 · **en çok 5,74 s · ≤ 5 s 10/20** (300. s konumu: 10 sensörün hepsi 5,74 s) |
-  | A1 uyarı yığını medyan / p95 / en çok · 2 s'yi aşan | 1.005 / 1.662 / 3.167 ms · %0,8 | 1.733 / 3.785 / 5.611 ms · **%41,2** |
-  | A1 tablo yazması medyan (alarm_tablo / sayim; 30 s'de bir) | 6,3 / 4,4 s | 15,5 / 11,5 s (en çok 22,0 s, 30 s'ye sığıyor) |
-  | A2 susma (koşu ortası, en az / medyan / en çok) | 7/7 · 3,9 / 4,1 / 4,1 s | 6/6 · 3,7 / 4,1 / 4,4 s |
-  | A2 yığını medyan · 1 s'yi aşan | 612 ms · %0,7 | 515 ms · %2,1 |
-  | A2 yanlış alarm | 0 | 1 (sensor-133, koşunun **6. s**'si, 27,5 s sonra "döndü") |
-  | Spark bellek en çok · kit toplamı en çok | 4,46 · 5,71 GiB | 4,50 · 5,71 GiB |
-  | Üretici teslim hatası · kayıp · sorgu düşmesi | 0 · 0 · 0 | 0 · 0 · 0 |
+  | | k19a · 1 üretici (1.896/s) | **k19b · 2 üretici (3.697/s)** | **k19e · k19b + uyarı yolunda ayıklama yok (3.695/s)** |
+  |---|---|---|---|
+  | A1 tespit (20 atak) | 20/20 · en çok 3,84 s · ≤ 5 s 20/20 | 20/20 · **en çok 5,74 s · ≤ 5 s 10/20** (300. s konumu: 10 sensörün hepsi 5,74 s) | 20/20 · **en çok 4,30 s · ≤ 5 s 20/20** |
+  | A1 uyarı yığını medyan / p95 / en çok · 2 s'yi aşan | 1.005 / 1.662 / 3.167 ms · %0,8 | 1.733 / 3.785 / 5.611 ms · **%41,2** | 1.153 / 2.170 / 3.311 ms · **%8,4** |
+  | A1 tablo yazması medyan (alarm_tablo / sayim; 30 s'de bir) | 6,3 / 4,4 s | 15,5 / 11,5 s (en çok 22,0 s, 30 s'ye sığıyor) | 10,7 / 7,2 s |
+  | A2 susma (koşu ortası, en az / medyan / en çok) | 7/7 · 3,9 / 4,1 / 4,1 s | 6/6 · 3,7 / 4,1 / 4,4 s | 6/6 · 3,6 / 4,0 / 4,3 s |
+  | A2 yığını medyan · 1 s'yi aşan | 612 ms · %0,7 | 515 ms · %2,1 | 592 ms · %1,6 |
+  | A2 yanlış alarm | 0 | 1 (sensor-133, koşunun **6. s**'si, 27,5 s sonra "döndü") | 0 |
+  | Spark bellek en çok · kit toplamı en çok | 4,46 · 5,71 GiB | 4,50 · 5,71 GiB | 4,38 · 5,67 GiB |
+  | Üretici teslim hatası · kayıp · sorgu düşmesi | 0 · 0 · 0 | 0 · 0 · 0 | 0 · 0 · 0 |
 
 - **Yorum:**
   - Hız iki katına yakın çıkınca bellek değişmedi. Değişen, A1'in uyarı yığınının işlem süresi: medyan 1,0 → 1,73 s.
@@ -825,15 +825,22 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
     "Koşu başı etkisi" bir yorumdur, nedeni ölçülmedi. Tepe yükle bağlantısı görünmüyor: k19a'da yok, k19b'de var; tek gözlem.
 - **Seçilmeyen gözlem:** k19c (3 üretici) ilk denemede geçersiz. Claude Code arka plan betiğini bellek azlığında 13:31'de durdurdu;
   konteynerde kalan süreçler elle kapatıldı (`tepe-k19c-deney.log`). Eren'in kararıyla yeniden koşuluyor.
+- **k19e yorumu:** Aynı hızda (3.695 ↔ 3.697/s) uyarı yolundan ayıklamayı kaldırmak 2 s'yi aşan uyarı yığınını %41,2 → %8,4, en kötü tespiti
+  5,74 → 4,30 s yaptı; 20 atağın 20'si yine 5 s içinde. Tablo yazmaları da kısaldı (15,5 → 10,7 s): sorgular aynı yürütücüleri paylaştığı için
+  bir sorgunun yükü azalınca ötekiler de rahatlıyor (yorum). Tablo ve sayım ayıklamaya devam ettiği için kayıtlı sayılar değişmedi.
+  **Sınır:** her ayar tek koşu, 2 atak konumu × 10 sensör.
+- **k19d (yarım, 4 Ara):** aynı deneyin ilk denemesi; Docker Desktop 13:43 UTC'de kapandı. Ölçülen tek atakta tespit 3,62 s (k19b'de aynı konum
+  4,47 s); hazırdan sonraki aynı 440 s'de 2 s'yi aşan uyarı yığını 22 (k19b 75). k19e ile aynı yönde. Yarım kalan k19c / k19d etiketleri ortak
+  kayıtlara satır yazdığı için tam koşular yeni etiketle yapıldı (k19e, k19f).
 - **Çözüm adayları (Eren, 4 Ara):**
-  - **Ölçülüyor:** uyarı yolunda tekrar ayıklamayı kaldır (`--uyari-tekrar yok`, `k19d` = k19b'nin aynısı). Gerekçe: K-12'de tekrar
+  - **Ölçüldü (k19e):** uyarı yolunda tekrar ayıklamayı kaldır (`--uyari-tekrar yok`). Gerekçe: K-12'de tekrar
     uyarı kararını değiştirmedi (sıçrama 3.459 ↔ 3.454); tablo yolu ve sayım ayıklamaya devam ediyor.
   - **Bedeli / güvenlik (otomatik güvenlik incelemesi, 4 Ara):** ayıklama kapalıyken aynı anormal mesajı tekrar tekrar basan biri uyarı
     yolunda ≥ 15 sıçramaya daha kolay ulaşır (sahte uyarı). Yorum: Kafka'ya yazabilen biri olay saatini değiştirip 15 *farklı* sahte mesaj da
     basabilir, ayıklama bunu engellemez; asıl kontrol Kafka yazma yetkisi (kitte güvenlik kapalı, README §8). Seçenek açıkken iş açılışta
     uyarı basar; varsayılan yapılırsa raporda bu bedel yazılır.
   - Seçilmeyenler: Spark paralelliği 8 → 16 · A1 trigger 2 → 1 s · düzeltme yok, belgele.
-  - Sonuç gelince burada seçilecek.
+  - **Karar bekliyor (Eren):** varsayılan yapılsın mı? Yapılırsa gerçek işte izin listesi kaldırılır ve yukarıdaki güvenlik bedeli raporda yazılır.
 
 ---
 
