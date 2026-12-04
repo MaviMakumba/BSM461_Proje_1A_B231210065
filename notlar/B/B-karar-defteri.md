@@ -806,7 +806,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   checkpoint'e dayanıyor. · *"İşaretler kalınca ne olur?"* → S3'te boş `klasor/` nesneleri birikir; listeleme biraz uzar, veri etkilenmez.
 
 
-### K-19 · Tepe yük (Z11): **ilk kırılan A1'in uyarı süresi** (bellek değil) — `ÖLÇÜLDÜ` (B8, 4 Ara · `k19a`, `k19b`, `k19e`; `k19f` sürüyor) · **KARAR (Eren, 4 Ara): uyarı yolunda tekrar ayıklama yok (canlı varsayılan)**
+### K-19 · Tepe yük (Z11): **ilk kırılan A1'in uyarı süresi** (bellek değil) — `ÖLÇÜLDÜ` (B8, 4 Ara · `k19a`, `k19b`, `k19e`, `k19f`) · **KARAR (Eren, 4 Ara): uyarı yolunda tekrar ayıklama yok (canlı varsayılan)**
 - **Düzen (`is/olcum/b8_tepe_deneyi.sh`):**
   - Gerçek iş ayarları: A1 oran kipi, uyarı 2 s, tablo MERGE 30 s; A2 eşik 3 s / yoklama 1 s; checkpoint S3'te, K-18 ayarıyla.
   - Her `--hiz 2000` üreticisi ayrı tohumla aynı 200 sensörü benzetir. Tek Python üreticisi ~3.900/s'de tıkandığı için (B2) tepe yük için birden çok üretici kullanıldı.
@@ -840,6 +840,17 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   5,74 → 4,30 s yaptı; 20 atağın 20'si yine 5 s içinde. Tablo yazmaları da kısaldı (15,5 → 10,7 s): sorgular aynı yürütücüleri paylaştığı için
   bir sorgunun yükü azalınca ötekiler de rahatlıyor (yorum). Tablo ve sayım ayıklamaya devam ettiği için kayıtlı sayılar değişmedi.
   **Sınır:** her ayar tek koşu, 2 atak konumu × 10 sensör.
+- **k19f · 3 üretici, yeni varsayılanla (`kanit/b8/tepe-k19f-*`, Kafka 6.787.391 mesaj / 1.217 s = 5.575/s, kartın 2,79 katı) — İKİNCİ KIRILMA:**
+  - A1'in uyarı yığınları 17:51'e kadar çalıştı: 2 s'yi aşan 109 yığın (WARN satırları; en uzun 4,59 s). 1. atak (konum 5) 10/10, en çok 3,92 s.
+  - 17:51:31 `sayim` sorgusu "Not enough memory to build and broadcast the table" ile düştü, 5,1 s sonra yeniden başladı; 17:51:53 ilk
+    `java.lang.OutOfMemoryError: Java heap space`, 17:52:43 SparkContext durdu → **A1 süreci tümden kapandı** (Spark kapsayıcısı 4,14 → 2,08 GiB).
+    Yeniden başlatma döngüsü (K-17) JVM'in içinde olduğu için JVM ölünce çalışmaz.
+  - 2. atak (17:55, konum 300): **0/10** — A1 yoktu. A2 ayakta kaldı: 5/5 susma, 3,3 / 3,6 / 4,3 s, yanlış alarm 0, yığını medyan 399 ms.
+  - Kit belleği sınır değil (Spark kapsayıcısı en çok 4,41 GiB, kit 5,64 / 6,62 GiB); sınır **A1 sürücüsünün 1 GB heap'i**
+    (`spark-defaults.conf`: `spark.driver.memory 1g`, local kipte yürütücü de aynı JVM). Heap'i neyin doldurduğu ölçülmedi (yorum: tablo yolundaki
+    iki ayıklama durumu + kayan pencere durumu hızla orantılı büyüyor; HDFS durum deposu bellekte tutuyor).
+  - **Sonuç:** sistemin kırılma sırası 1) ~1,85× kartta A1 uyarı süresi (K-19 düzeltmesiyle giderildi), 2) ~2,8× kartta A1'in JVM belleği (süreç ölür).
+    Olası çözümler (ölçülmedi): sürücü belleği 1 → 2 GB (kitte ~1 GiB pay var), RocksDB durum deposu (durumu heap dışına alır), A1'i ikiye bölmek.
 - **k19d (yarım, 4 Ara):** aynı deneyin ilk denemesi; Docker Desktop 13:43 UTC'de kapandı. Ölçülen tek atakta tespit 3,62 s (k19b'de aynı konum
   4,47 s); hazırdan sonraki aynı 440 s'de 2 s'yi aşan uyarı yığını 22 (k19b 75). k19e ile aynı yönde. Yarım kalan k19c / k19d etiketleri ortak
   kayıtlara satır yazdığı için tam koşular yeni etiketle yapıldı (k19e, k19f).

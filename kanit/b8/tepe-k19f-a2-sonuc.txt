@@ -1,0 +1,22 @@
+# B4 / K-10 — A2 yarışı · etiket k19f · koşu 1217 s · eşik 3.0 s · gerçek susma 5 · alarm satırı 8
+
+## Gerçek susmalar (Kafka verisinden, olay saati)
+tur | sensor | son_olcum | donus | sure_s
+dışlanan | sensor-001 | 17:37:12 | 17:57:30 | 1217.4
+ortada | sensor-076 | 17:39:59 | 17:45:00 | 300.3
+ortada | sensor-171 | 17:44:59 | 17:50:00 | 300.0
+ortada | sensor-038 | 17:49:59 | 17:55:00 | 300.2
+sonda | sensor-133 | 17:54:59 | 17:57:30 | 150.3
+
+## Yöntem karşılaştırması
+yontem | sustu_alarm | dogru | yanlis | kosu_sonu | kacirilan (tur:sensor) | gecikme_s ortada (min/medyan/maks) | donus_gecikme_s (maks)
+tablo | 5 | 5 | 0 | 0 | - | 3.3 / 3.6 / 4.3 | 1.3
+durum | 0 | 0 | 0 | 0 | dışlanan:sensor-001, ortada:sensor-076, ortada:sensor-171, ortada:sensor-038, sonda:sensor-133 | nan / nan / nan | nan
+
+## Susma başına alarm gecikmesi (s, son gerçek ölçümden alarma; başta/dışlanan için koşu başından)
+tur | sensor | sure_s | tablo | durum | fark (durum − tablo)
+dışlanan | sensor-001 | 1217 | 3.4 | YOK | -
+ortada | sensor-076 | 300 | 3.6 | YOK | -
+ortada | sensor-171 | 300 | 4.3 | YOK | -
+ortada | sensor-038 | 300 | 3.3 | YOK | -
+sonda | sensor-133 | 150 | 3.3 | YOK | -

@@ -1,0 +1,32 @@
+# K-09d enjeksiyon sonucu · etiketler k19f · A1 oran kuralı (etiketin kuralı için karar defterine bak: enj1 = 10 dk sabit/≥12, enj2 = 1 dk kayan/≥15; trigger 2 s)
+
+## Konuma göre tespit süresi (s) — konum = atağın 10 dk'lık pencere içinde başladığı saniye
+konum_s | tespit_edilen | en_az | medyan | en_cok | 5 s içinde
+5 | 10/10 | 1.76 | 1.76 | 3.92 | 10/10
+300 | 0/10 | - | - | - | 0
+TÜMÜ | 10/20 | 1.76 | 1.76 | 3.92 | 10/20
+
+## Yanlış alarm: saldırılmayan sensörde ⚠ = 0 · saldırılan sensörde atak dışı ⚠ = 0
+
+## Sensör başına
+etiket | konum_s | sensor | tespit_s | uyari_penceresi_bas | ilk ⚠ anında anomali/ölçüm
+k19f | 5 | sensor-050 | 3.92 | 17:40:00 | 31/217
+k19f | 5 | sensor-051 | 1.76 | 17:39:10 | 15/1425
+k19f | 5 | sensor-052 | 3.92 | 17:40:00 | 31/181
+k19f | 5 | sensor-053 | 1.76 | 17:39:20 | 15/1226
+k19f | 5 | sensor-054 | 1.76 | 17:39:10 | 15/1406
+k19f | 5 | sensor-055 | 1.76 | 17:39:30 | 15/917
+k19f | 5 | sensor-056 | 3.92 | 17:40:00 | 32/246
+k19f | 5 | sensor-057 | 3.92 | 17:40:00 | 31/226
+k19f | 5 | sensor-058 | 1.76 | 17:39:20 | 15/1119
+k19f | 5 | sensor-059 | 1.76 | 17:39:30 | 15/905
+k19f | 300 | sensor-050 | None | - | -
+k19f | 300 | sensor-051 | None | - | -
+k19f | 300 | sensor-052 | None | - | -
+k19f | 300 | sensor-053 | None | - | -
+k19f | 300 | sensor-054 | None | - | -
+k19f | 300 | sensor-055 | None | - | -
+k19f | 300 | sensor-056 | None | - | -
+k19f | 300 | sensor-057 | None | - | -
+k19f | 300 | sensor-058 | None | - | -
+k19f | 300 | sensor-059 | None | - | -

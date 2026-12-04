@@ -622,7 +622,9 @@ için kayıtlı sayılar değişmedi. Bedeli, Kafka'ya yazabilen birinin aynı m
 **Hoca sorarsa:**
 - *S: Sistem nerede kırılıyor?* → Bellek değil, A1'in uyarı yığınının işlem süresi. Kartın 1,85 katında 2 s'lik yığınların %41'i taştı.
 - *S: Tek koşuyla mı karar verdin?* → Her ayar bir tam koşu (20 atak). Yarım kalan ilk deneme (k19d) de aynı yönü gösterdi: aynı sürede taşan yığın 75 → 22.
-- *S: Daha da artarsa?* → [k19f: 3 üretici, yeni ayarla — sonuç gelince]
+- *S: Daha da artarsa?* → Ölçtüm (3 üretici, 5.575/s = kartın 2,8 katı): yeni ayarla uyarılar 14 dakika yetişti, sonra A1'in Java belleği
+  (1 GB) doldu ve A1 tümden kapandı; ikinci atak hiç yakalanmadı. A2 ayakta kaldı. Yani ikinci kırılma noktası bellek, ama kitin belleği
+  değil (5,6 / 6,6 GiB), A1 sürecine ayrılan 1 GB. Çözümü (2 GB ya da RocksDB durum deposu) ölçmedim; raporda öneri olarak yazıyor.
 - *S: Başka ne denedin?* → Seçenekler: Spark paralelliğini artırmak, trigger'ı 1 s yapmak, ya da sınırı belgelemek. En ucuz ve
   ölçümle desteklenen bu olduğu için önce bunu ölçtüm.
 
