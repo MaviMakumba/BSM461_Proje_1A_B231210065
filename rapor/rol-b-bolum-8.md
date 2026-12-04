@@ -309,7 +309,7 @@ B8'de sorgular Kafka kesintisinde de düştü. Artık aynı checkpoint'ten kendi
 | Uyarı ≤ 5 s (A2) | koşu ortası susma 4,2–4,4 s | `kanit/b6/a2-sonuc-k10b1.txt` |
 | Kayıp ≤ %0,1 (geç veri) | W = 2,5 dk'da %0 (geç oranı 0,3 ve 0,15) | `kanit/b6/k13-sonuc-k13a.txt`, `k13-sonuc-k13b.txt` |
 | Kayıp/çift (çökme) | 3 × kill -9: kayıp 0, çift 0 | `kanit/b7/k14-sonuc-k14a.txt` |
-| Tepe ×2 | [K-19 ölçümü sürüyor] | `kanit/b8/tepe-*` |
+| Tepe yük | ölçülen 3.695/s'de (kartın 1,85 katı) A1 20/20 ≤ 4,30 s, A2 ≤ 4,3 s (K-19 düzeltmesiyle; öncesi 10/20, 5,74 s). 5.575/s'de A1'in 1 GB heap'i doldu (Bölüm 11) | `kanit/b8/tepe-ozet.txt` |
 
 **Sınırlılıklar:**
 - Tek düğüm Kafka (replika 1).

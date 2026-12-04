@@ -19,7 +19,25 @@
 | B9 | Gösterim + README | 60–90 sn ekran kaydı; sıfırdan çalışan README; Z0 okları | 7 Ara | ☐ |
 | B10 | Rapor | bölüm 8 (+3, 11 katkısı), YZ günlüğü, soru bankası | **8 Ara** | ☐ |
 
-## ▶ Sonraki oturum buradan başlar (4 Ara, B8 ortası)
+## ▶ Sonraki oturum buradan başlar (4 Ara gece, B8 bitti · B9/B10 sırada)
+- **B8 BİTTİ (4 Ara):** K-17 (Kafka kesintisi), K-18 (S3A), **K-19 (tepe yük)**, K-13 kart oranı (`k13b`). Hepsi defterde, sunumda (§10.1–10.3, §8), B.csv'de.
+  - K-19: ~1,85× kartta A1 uyarısı 5 s'yi aştı (10/20, 5,74 s) → **KARAR (Eren): uyarı yolunda tekrar ayıklama yok** (canlı varsayılan;
+    `--uyari-tekrar ayni` eskisi; yeniden oynatmada `ayni`) → 20/20 ≤ 4,30 s. ~2,8× kartta (`k19f`) A1'in 1 GB sürücü heap'i doldu, A1 kapandı
+    (ikinci kırılma; çözümü — 2 GB / RocksDB — ölçülmedi, raporda öneri).
+  - K-13 kart oranı %15: W 2 dk uyarı yolu %0,003, 2,5 dk %0 (eski "~%0,13" tahmini yanlıştı).
+  - Uyarı yolunun ayıklamasız sorgusu ayrı checkpoint kullanır: `…/a1-oran-hamuyari` (eski plan durumuyla karışmasın).
+- **Rapor bölüm 8 taslağı** `rapor/rol-b-bolum-8.md` (her sayı B.csv'de; denetim betiği bu oturumda). Eksik: §8.9'a K-19 satırı eklendi mi kontrol,
+  bölüm 11 (Z11) katkısı (K-17/K-18/K-19) ayrı dosya olarak yazılmadı, bölüm 3 katkısı yok.
+- **Sıradaki (öncelik sırasıyla):**
+  1. `rol-b` → main PR (Eren: "bugünün işleri bitince main'e"), ekibe K-18 + K-19 + `uretici.py` değişikliklerini duyur.
+  2. Canlı gösterim provası (`is/gosterim/`, sunum §11 — henüz prova edilmedi; A1'in yeni checkpoint'i ilk açılışta konuyu baştan okur).
+  3. Rapor bölüm 11 katkısı (Z11 tablosu: Kafka kesintisi, S3A, tepe yük) + bölüm 3 katkısı → 8 Ara.
+  4. Küçük ölçümler (isteğe bağlı): 500.000 kuyruğun gerçek belleği/süresi (şu an hesap), CreateTime'da kesinti görünürlüğü (belgeden), acks=0 tekrarı (tek koşu).
+  5. B9 ekran kaydı (Eren kaydeder), README'ye K-19 satırı.
+- **Uzun koşu dersi (4 Ara):** Claude Code bellek azlığında arka plan kabuğunu öldürüyor, bir kez de Docker Desktop kapandı. Uzun koşular
+  `is/olcum/b8_zincir.sh` gibi ayrı Windows sürecinde (Start-Process ile Git Bash) ve her koşudan önce sağlık denetimiyle koşulmalı.
+
+## Önceki oturum (4 Ara, B8 ortası)
 - **4 Ara: B8 / K-17 Kafka kesintisi ÖLÇÜLDÜ** (defter K-17, sunum §10.1, kanıt `kanit/b8/`). Koşular: `k17a` (20 s, S3A sorunu altında; A1
   süreleri geçersiz), `k17b` (20 s), `k17c` (90 s), `k17d` (20 s, acks=0) = kitin üreticisi · `k17e` (20 s), `k17f` (90 s) = düzeltilmiş.
   - Önce: 20 s kayıp 0 · 90 s üretici 53,5. s'de Queue full ile çöktü (100.000 mesaj), A1/A2 68. s'de düştü ve kalkmadı, A2 sessiz · acks=0 1 kayıp.
