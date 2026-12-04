@@ -382,12 +382,14 @@ if a.oynat_hiz:                      # K-13 / B7 oynatma: Kafka'daki veri bitinc
     tanim = {"alarm": (oran_uyari, oran_yigin), "alarm_tablo": (oran, alarm_tablo_yigin), "sayim": (sayim, sayim_yigin)}
     for ad in secilen:               # B7: kalıcı checkpoint verilirse (gecici değilse) öldürülüp aynı yerden yeniden başlatılabilir
         chk_o = (f"/tmp/chk-a1-oynat-{ad}-{etiket}-{int(time.time())}" if a.checkpoint == "gecici"
-                 else a.checkpoint + "-" + ad.replace("_", "-"))
+                 else a.checkpoint + "-" + ad.replace("_", "-") + ("-hamuyari" if ad == "alarm" and a.uyari_tekrar == "yok" else ""))
         df_, f = tanim[ad]
         sorgular.append(df_.writeStream.queryName(ad).outputMode("update").foreachBatch(f)
                         .option("checkpointLocation", chk_o).trigger(availableNow=True).start())
 elif a.mod == "oran":
-    chk = f"/tmp/chk-a1-oran-{etiket}-{int(time.time())}" if a.checkpoint == "gecici" else a.checkpoint
+    # K-19: ayıklamasız uyarı sorgusunun planı (durum şeması) farklı → eski (ayıklamalı) checkpoint'le karışmasın, ayrı klasör
+    chk = (f"/tmp/chk-a1-oran-{etiket}-{int(time.time())}" if a.checkpoint == "gecici"
+           else a.checkpoint + ("-hamuyari" if a.uyari_tekrar == "yok" else ""))
     sorgular.baslat(lambda: oran_uyari.writeStream.queryName("alarm").outputMode("update").foreachBatch(oran_yigin)
                     .option("checkpointLocation", chk)
                     .trigger(processingTime=f"{a.trigger} seconds").start())
