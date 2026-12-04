@@ -202,8 +202,12 @@ def oran_tanimi(kaynak):
 oran = oran_tanimi(isaretli)
 oran_uyari = oran_tanimi(isaretli_ham) if a.uyari_tekrar == "yok" else oran    # K-19
 if a.uyari_tekrar == "yok":          # güvenlik incelemesi (4 Ara): birebir tekrar edilen anormal mesaj uyarı yolunda sıçrama sayısını şişirir
-    # → yalnız deneyde: gerçek tabloya/checkpoint'e yazan (varsayılan) işte açılamaz
-    if a.tablo == ap.get_default("tablo") or a.checkpoint == ap.get_default("checkpoint"):
+    # → yalnız deneyde. İzin listesi (bilinmeyen yazım reddedilir): deney tablosu 's3a://tablolar/_…' ya da sink yok;
+    #   checkpoint 'gecici' ya da 's3a://islenmis/_checkpoint/_…' (gerçek iş: _checkpoint/iot/…); '..' ve '//' yok.
+    def _deney_yolu(yol, onek):
+        return yol.startswith(onek) and ".." not in yol and "//" not in yol[len("s3a://"):]
+    if not ((a.sink == "yok" or _deney_yolu(a.tablo, "s3a://tablolar/_"))
+            and (a.checkpoint == "gecici" or _deney_yolu(a.checkpoint, "s3a://islenmis/_checkpoint/_"))):
         sys.exit("--uyari-tekrar yok yalnız deney tablosu + deney checkpoint'i ile çalışır (K-19 deneyi); gerçek iş ayıklamalı kalır")
     print("!! --uyari-tekrar yok: UYARI yolunda tekrar ayıklama KAPALI — aynı mesajın tekrarı sıçrama sayısını artırır "
           "(tablo yolu ayıklamaya devam eder). Yalnız K-19 deneyi için; varsayılan 'ayni'.", flush=True)
