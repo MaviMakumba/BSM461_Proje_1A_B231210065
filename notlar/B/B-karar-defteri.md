@@ -843,6 +843,11 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   - **Seçim (Eren, 4 Ara): canlı varsayılan.** `--uyari-tekrar` canlıda `yok`, yeniden oynatmada `ayni` (K-13/K-14 deneyleriyle karşılaştırılabilir
     kalsın; o an k13b koşuyordu). Deney için konan izin listesi kaldırıldı; güvenlik bedeli yukarıda ve raporda. Eski davranış: `--uyari-tekrar ayni`.
     Seçilmeyenler: sınırı belgele (varsayılan değişmez) · yalnız tepe yükte operatörün açtığı seçenek.
+  - **Checkpoint (güvenlik incelemesi 4, 4 Ara — gerçek hata, düzeltildi):** ayıklamasız uyarı sorgusunun planı farklı (durum şeması değişti);
+    eski kalıcı checkpoint'ten açılırsa iş hata verir ya da yanlış durumla başlar. Uyarı sorgusu artık `…/a1-oran-hamuyari` klasörünü kullanır
+    (`--sil-checkpoint` bunu da siler). İlk açılışta bu sorgu konuyu baştan okur (K-04); zaten uyarılmış sensörler tablodan geri okunduğu
+    için yeniden basılmaz (K-14). Gösterimden önce `hazirla.sh` checkpoint'i zaten sıfırlıyor. İncelemenin diğer iki bulgusu (varsayılanın
+    ayıklamasız olması) Eren'in bedeli bilerek seçtiği karar.
   - **Etki (yorum):** uyarı yolunda geç ölçüm artık ayıklama adımında değil pencere toplamında watermark'a takılır; K-13'ün ölçtüğü kayıp
     sınırı aynı W ile geçerli, ama canlı uyarı yolunda yeniden ölçülmedi. Konsoldaki "oran" ve sıçrama sayısı %0,2 kadar şişik olabilir
     (K-12: 3.459 ↔ 3.454); `esik_asildi` kararı ve tablo değişmez.
