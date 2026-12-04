@@ -200,6 +200,9 @@ def oran_tanimi(kaynak):
 
 oran = oran_tanimi(isaretli)
 oran_uyari = oran_tanimi(isaretli_ham) if a.uyari_tekrar == "yok" else oran    # K-19
+if a.uyari_tekrar == "yok":          # güvenlik incelemesi (4 Ara): birebir tekrar edilen anormal mesaj uyarı yolunda sıçrama sayısını şişirir
+    print("!! --uyari-tekrar yok: UYARI yolunda tekrar ayıklama KAPALI — aynı mesajın tekrarı sıçrama sayısını artırır "
+          "(tablo yolu ayıklamaya devam eder). Yalnız K-19 deneyi için; varsayılan 'ayni'.", flush=True)
 isaretli_once = set()
 
 # ── K-11: Delta çıktısı ──────────────────────────────────────────────────────────────────────────────────────
