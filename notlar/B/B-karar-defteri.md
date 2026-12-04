@@ -795,7 +795,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   checkpoint'e dayanıyor. · *"İşaretler kalınca ne olur?"* → S3'te boş `klasor/` nesneleri birikir; listeleme biraz uzar, veri etkilenmez.
 
 
-### K-19 · Tepe yük (Z11): **ilk kırılan A1'in uyarı süresi** (bellek değil) — `ÖLÇÜLDÜ` (B8, 4 Ara · `k19a`, `k19b`, `k19e`; `k19f` sürüyor) · çözüm: **uyarı yolunda tekrar ayıklama yok** (seçim Eren'de)
+### K-19 · Tepe yük (Z11): **ilk kırılan A1'in uyarı süresi** (bellek değil) — `ÖLÇÜLDÜ` (B8, 4 Ara · `k19a`, `k19b`, `k19e`; `k19f` sürüyor) · **KARAR (Eren, 4 Ara): uyarı yolunda tekrar ayıklama yok (canlı varsayılan)**
 - **Düzen (`is/olcum/b8_tepe_deneyi.sh`):**
   - Gerçek iş ayarları: A1 oran kipi, uyarı 2 s, tablo MERGE 30 s; A2 eşik 3 s / yoklama 1 s; checkpoint S3'te, K-18 ayarıyla.
   - Her `--hiz 2000` üreticisi ayrı tohumla aynı 200 sensörü benzetir. Tek Python üreticisi ~3.900/s'de tıkandığı için (B2) tepe yük için birden çok üretici kullanıldı.
@@ -840,7 +840,16 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
     basabilir, ayıklama bunu engellemez; asıl kontrol Kafka yazma yetkisi (kitte güvenlik kapalı, README §8). Seçenek açıkken iş açılışta
     uyarı basar; varsayılan yapılırsa raporda bu bedel yazılır.
   - Seçilmeyenler: Spark paralelliği 8 → 16 · A1 trigger 2 → 1 s · düzeltme yok, belgele.
-  - **Karar bekliyor (Eren):** varsayılan yapılsın mı? Yapılırsa gerçek işte izin listesi kaldırılır ve yukarıdaki güvenlik bedeli raporda yazılır.
+  - **Seçim (Eren, 4 Ara): canlı varsayılan.** `--uyari-tekrar` canlıda `yok`, yeniden oynatmada `ayni` (K-13/K-14 deneyleriyle karşılaştırılabilir
+    kalsın; o an k13b koşuyordu). Deney için konan izin listesi kaldırıldı; güvenlik bedeli yukarıda ve raporda. Eski davranış: `--uyari-tekrar ayni`.
+    Seçilmeyenler: sınırı belgele (varsayılan değişmez) · yalnız tepe yükte operatörün açtığı seçenek.
+  - **Etki (yorum):** uyarı yolunda geç ölçüm artık ayıklama adımında değil pencere toplamında watermark'a takılır; K-13'ün ölçtüğü kayıp
+    sınırı aynı W ile geçerli, ama canlı uyarı yolunda yeniden ölçülmedi. Konsoldaki "oran" ve sıçrama sayısı %0,2 kadar şişik olabilir
+    (K-12: 3.459 ↔ 3.454); `esik_asildi` kararı ve tablo değişmez.
+  - **Gerekçe (Eren, 4 Ara):** *"Tepe yükte A1'in uyarısı yirmi atağın onunda beş saniyeyi aştı, en kötüsü 5,74 saniye. Sorun bellek değil
+    işlem süresiydi. Uyarı yolundan tekrar ayıklamayı kaldırdım, çünkü daha önce ölçmüştüm: tekrarlar uyarı kararını değiştirmiyor. Aynı hızda
+    yirmi atağın yirmisi en çok 4,30 saniyede yakalandı; süresine sığmayan yığınlar %41'den %8'e indi. Tabloya yazan yol ayıklamaya devam ettiği
+    için kayıtlı sayılar değişmedi. Bedeli, Kafka'ya yazabilen birinin aynı mesajı tekrarlayarak sahte uyarıyı biraz daha kolay tetikleyebilmesi."*
 
 ---
 

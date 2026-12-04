@@ -40,7 +40,6 @@ B5 / K-11 — Delta çıktısı (oran kipi): s3a://tablolar/akis_iot_a1, satır 
 import argparse
 import csv
 import os
-import sys
 import threading
 import time
 
@@ -72,9 +71,10 @@ ap.add_argument("--checkpoint", default="s3a://islenmis/_checkpoint/iot/a1-oran"
 ap.add_argument("--ilerleme-kayit", default=None, help="iş bitince her yığının süreleri (Spark recentProgress) bu CSV'ye (K-11a)")
 ap.add_argument("--tekrar", default="parmak", choices=["parmak", "yok"],
                 help="K-12: birebir tekrar ayıklama — ham mesajın xxhash64 özeti + olay_zamani (watermark kadar hatırlanır) | yok")
-ap.add_argument("--uyari-tekrar", default="ayni", choices=["ayni", "yok"],
-                help="B8 / K-19: uyarı (alarm) sorgusunda tekrar ayıklama · ayni = --tekrar ile aynı | yok = yalnız uyarı yolunda ayıklama yok "
-                     "(tablo yolu ve sayım ayıklamaya devam eder; K-12: tekrar uyarı kararını değiştirmiyor, sıçrama 3.459 ↔ 3.454)")
+ap.add_argument("--uyari-tekrar", default=None, choices=["ayni", "yok"],
+                help="B8 / K-19 (Eren, 4 Ara): uyarı (alarm) sorgusunda tekrar ayıklama · yok = uyarı yolunda ayıklama yok (CANLI VARSAYILAN; "
+                     "tablo yolu ve sayım ayıklamaya devam eder) | ayni = --tekrar ile aynı (yeniden oynatma varsayılanı, K-13/K-14 ile karşılaştırılabilir). "
+                     "Ölçüm k19b ↔ k19e (3.695/s): 2 s'yi aşan uyarı yığını %41,2 → %8,4, en kötü tespit 5,74 → 4,30 s")
 ap.add_argument("--tablo-trigger", type=float, default=30.0, help="K-11a: kayıt yolu (tabloya yazan sorgular) kaç saniyede bir")
 ap.add_argument("--oynat-hiz", type=int, default=0,
                 help="K-13 deneyi: Kafka'daki kaydı yeniden oynat (0 = canlı). Yığın = bu hız × sorgunun trigger'ı kadar mesaj; veri bitince iş kapanır")
@@ -199,18 +199,13 @@ def oran_tanimi(kaynak):
                 "olcum_sayisi", "anomali_sayisi", "son_kafka"))
 
 
+if a.uyari_tekrar is None:           # K-19: canlıda "yok", yeniden oynatmada "ayni" (B6/B7 deneyleriyle karşılaştırılabilirlik)
+    a.uyari_tekrar = "ayni" if a.oynat_hiz else "yok"
 oran = oran_tanimi(isaretli)
 oran_uyari = oran_tanimi(isaretli_ham) if a.uyari_tekrar == "yok" else oran    # K-19
-if a.uyari_tekrar == "yok":          # güvenlik incelemesi (4 Ara): birebir tekrar edilen anormal mesaj uyarı yolunda sıçrama sayısını şişirir
-    # → yalnız deneyde. İzin listesi (bilinmeyen yazım reddedilir): deney tablosu 's3a://tablolar/_…' ya da sink yok;
-    #   checkpoint 'gecici' ya da 's3a://islenmis/_checkpoint/_…' (gerçek iş: _checkpoint/iot/…); '..' ve '//' yok.
-    def _deney_yolu(yol, onek):
-        return yol.startswith(onek) and ".." not in yol and "//" not in yol[len("s3a://"):]
-    if not ((a.sink == "yok" or _deney_yolu(a.tablo, "s3a://tablolar/_"))
-            and (a.checkpoint == "gecici" or _deney_yolu(a.checkpoint, "s3a://islenmis/_checkpoint/_"))):
-        sys.exit("--uyari-tekrar yok yalnız deney tablosu + deney checkpoint'i ile çalışır (K-19 deneyi); gerçek iş ayıklamalı kalır")
-    print("!! --uyari-tekrar yok: UYARI yolunda tekrar ayıklama KAPALI — aynı mesajın tekrarı sıçrama sayısını artırır "
-          "(tablo yolu ayıklamaya devam eder). Yalnız K-19 deneyi için; varsayılan 'ayni'.", flush=True)
+if a.uyari_tekrar == "yok":          # güvenlik bedeli (otomatik inceleme, 4 Ara; K-19'da yazılı): birebir tekrar edilen anormal mesaj uyarı
+    # yolunda sıçrama sayısını şişirir. Kafka'ya yazabilen biri 15 FARKLI sahte mesajı da basabilir → asıl kontrol Kafka yazma yetkisi.
+    print("ℹ K-19: uyarı yolunda tekrar ayıklama yok (tablo yolu ayıklar) · eski davranış: --uyari-tekrar ayni", flush=True)
 isaretli_once = set()
 
 # ── K-11: Delta çıktısı ──────────────────────────────────────────────────────────────────────────────────────
