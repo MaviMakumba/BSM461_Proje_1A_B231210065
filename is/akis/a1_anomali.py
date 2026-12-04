@@ -71,6 +71,9 @@ ap.add_argument("--checkpoint", default="s3a://islenmis/_checkpoint/iot/a1-oran"
 ap.add_argument("--ilerleme-kayit", default=None, help="iş bitince her yığının süreleri (Spark recentProgress) bu CSV'ye (K-11a)")
 ap.add_argument("--tekrar", default="parmak", choices=["parmak", "yok"],
                 help="K-12: birebir tekrar ayıklama — ham mesajın xxhash64 özeti + olay_zamani (watermark kadar hatırlanır) | yok")
+ap.add_argument("--uyari-tekrar", default="ayni", choices=["ayni", "yok"],
+                help="B8 / K-19: uyarı (alarm) sorgusunda tekrar ayıklama · ayni = --tekrar ile aynı | yok = yalnız uyarı yolunda ayıklama yok "
+                     "(tablo yolu ve sayım ayıklamaya devam eder; K-12: tekrar uyarı kararını değiştirmiyor, sıçrama 3.459 ↔ 3.454)")
 ap.add_argument("--tablo-trigger", type=float, default=30.0, help="K-11a: kayıt yolu (tabloya yazan sorgular) kaç saniyede bir")
 ap.add_argument("--oynat-hiz", type=int, default=0,
                 help="K-13 deneyi: Kafka'daki kaydı yeniden oynat (0 = canlı). Yığın = bu hız × sorgunun trigger'ı kadar mesaj; veri bitince iş kapanır")
@@ -177,9 +180,13 @@ isaretli = (olay.join(F.broadcast(esik_genis), ["bolge", "saat"])
             .where(F.col("sicaklik").isNotNull() | F.col("nem").isNotNull() | F.col("titresim").isNotNull())
             .withColumn("anomali", asti("sicaklik") | asti("nem") | asti("titresim"))
             .withWatermark("olay_zamani", a.watermark))
+isaretli_ham = isaretli               # K-19: ayıklanmamış hâl (yalnız --uyari-tekrar yok ise uyarı sorgusu kullanır)
 if a.tekrar == "parmak":             # K-12 (Eren, 30 Kas): birebir tekrar = aynı ham mesaj. Durum watermark kadar tutulur, sonra silinir.
     isaretli = isaretli.dropDuplicates(["parmak_izi", "olay_zamani"])
-oran = (isaretli
+
+
+def oran_tanimi(kaynak):
+    return (kaynak
         .groupBy(F.window("olay_zamani", a.pencere, a.kayma) if a.kayma else F.window("olay_zamani", a.pencere), "sensor_id", "bolge")
         .agg(F.count("*").alias("olcum_sayisi"), F.sum(F.col("anomali").cast("int")).alias("anomali_sayisi"),
              F.max("kafka_zamani").alias("son_kafka"))
@@ -189,6 +196,10 @@ oran = (isaretli
                 ((100 * F.col("anomali_sayisi") / F.col("olcum_sayisi") > a.oran_esik)
                  & (F.col("anomali_sayisi") >= a.min_sicrama)).alias("esik_asildi"),             # K-09c
                 "olcum_sayisi", "anomali_sayisi", "son_kafka"))
+
+
+oran = oran_tanimi(isaretli)
+oran_uyari = oran_tanimi(isaretli_ham) if a.uyari_tekrar == "yok" else oran    # K-19
 isaretli_once = set()
 
 # ── K-11: Delta çıktısı ──────────────────────────────────────────────────────────────────────────────────────
@@ -362,7 +373,7 @@ if a.oynat_hiz:                      # K-13 / B7 oynatma: Kafka'daki veri bitinc
     assert a.oynat_sorgu == "alarm" or a.sink != "yok", "tabloya yazan oynatma: --sink merge|append"
     secilen = {"sayim": ["sayim"], "alarm": ["alarm"], "tablo": ["alarm_tablo", "sayim"],
                "hepsi": ["alarm", "alarm_tablo", "sayim"]}[a.oynat_sorgu]
-    tanim = {"alarm": (oran, oran_yigin), "alarm_tablo": (oran, alarm_tablo_yigin), "sayim": (sayim, sayim_yigin)}
+    tanim = {"alarm": (oran_uyari, oran_yigin), "alarm_tablo": (oran, alarm_tablo_yigin), "sayim": (sayim, sayim_yigin)}
     for ad in secilen:               # B7: kalıcı checkpoint verilirse (gecici değilse) öldürülüp aynı yerden yeniden başlatılabilir
         chk_o = (f"/tmp/chk-a1-oynat-{ad}-{etiket}-{int(time.time())}" if a.checkpoint == "gecici"
                  else a.checkpoint + "-" + ad.replace("_", "-"))
@@ -371,7 +382,7 @@ if a.oynat_hiz:                      # K-13 / B7 oynatma: Kafka'daki veri bitinc
                         .option("checkpointLocation", chk_o).trigger(availableNow=True).start())
 elif a.mod == "oran":
     chk = f"/tmp/chk-a1-oran-{etiket}-{int(time.time())}" if a.checkpoint == "gecici" else a.checkpoint
-    sorgular.baslat(lambda: oran.writeStream.queryName("alarm").outputMode("update").foreachBatch(oran_yigin)
+    sorgular.baslat(lambda: oran_uyari.writeStream.queryName("alarm").outputMode("update").foreachBatch(oran_yigin)
                     .option("checkpointLocation", chk)
                     .trigger(processingTime=f"{a.trigger} seconds").start())
     if a.sink != "yok":              # K-11a kayıt yolu: iki sorgu yalnız tabloya yazar, --tablo-trigger (30 s); ayrı checkpoint'ler

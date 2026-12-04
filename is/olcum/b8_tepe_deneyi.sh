@@ -5,6 +5,7 @@
 #   Aynı 200 sensörü her üretici ayrı benzetir → sensör başına ölçüm hızı da üretici sayısıyla artar.
 # Düzen dog1 / K-10b ile aynı (gerçek işin ayarları): A1 oran kipi, tablo MERGE (deney tablosu) 30 s, uyarı 2 s; A2 T 1 s / E 3 s, MERGE 30 s;
 #   checkpoint S3'te (gerçekteki gibi; K-18 sonrası). Arıza enjeksiyonu (b3_ariza_enjeksiyonu.py): her konumda 10 sensör × 30 s atak.
+# A1'e ek seçenek: A1_EK="--uyari-tekrar yok" bash is/olcum/b8_tepe_deneyi.sh … (K-19 çözüm denemesi)
 # Çıktılar: kanit/b8/tepe-<etiket>-*.{log,txt,csv}; yığın süreleri kanit/b8/tepe-yiginlar.csv; A1 uyarıları kanit/b3/enjeksiyon-uyarilar.csv.
 set -u
 cd "$(dirname "$0")/../.."
@@ -26,7 +27,7 @@ BP=$!
 docker compose exec -T spark spark-submit is/akis/a1_anomali.py --mod oran --trigger 2 --etiket "$ET" --sink merge \
   --tablo "s3a://tablolar/_b8_a1_$ET" --checkpoint "s3a://islenmis/$CHK/a1" --tablo-trigger 30 \
   --uyari-kayit kanit/b3/enjeksiyon-uyarilar.csv --ilerleme-kayit kanit/b8/tepe-yiginlar.csv \
-  --sure 7200 --hazir-dosyasi "$H1" --dur-dosyasi "$DUR" > "kanit/b8/tepe-$ET-a1.log" 2>&1 &
+  --sure 7200 --hazir-dosyasi "$H1" --dur-dosyasi "$DUR" ${A1_EK:-} > "kanit/b8/tepe-$ET-a1.log" 2>&1 &
 P1=$!
 docker compose exec -T spark spark-submit is/akis/a2_susan.py --mod tablo --trigger 1 --esik-s 3 --yok-say sensor-001 --sink merge \
   --tablo "s3a://tablolar/_b8_a2_$ET" --checkpoint "s3a://islenmis/$CHK/a2" --tablo-aralik 30 \
