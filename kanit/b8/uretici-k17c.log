@@ -1,0 +1,32 @@
+%4|1796385374.516|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+%6|1796385494.868|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 120356ms in state UP)
+%3|1796385495.535|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 1ms in state CONNECT)
+%4|1796385525.858|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connection setup timed out in state CONNECT (after 30036ms in state CONNECT)
+%3|1796385533.735|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 7876ms in state CONNECT)
+%3|1796385538.638|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 3902ms in state CONNECT, 1 identical error(s) suppressed)
+→ Kafka 'sensorler' · acks=all · idempotent=açık
+→ Kafka 'sensorler' konusuna saniyede ~2000 olay · geç oranı 0.15 (en fazla 2 dk) · Ctrl+C ile dur
+  1.948 olay gönderildi
+  21.405 olay gönderildi
+  40.856 olay gönderildi
+  60.294 olay gönderildi
+  81.687 olay gönderildi
+  101.186 olay gönderildi
+  120.665 olay gönderildi
+  140.100 olay gönderildi
+  161.475 olay gönderildi
+  180.928 olay gönderildi
+  200.403 olay gönderildi
+  221.846 olay gönderildi
+  241.296 olay gönderildi
+  260.754 olay gönderildi
+  280.231 olay gönderildi
+  301.617 olay gönderildi
+  321.103 olay gönderildi
+Traceback (most recent call last):
+  File "/kit/araclar/uretici.py", line 390, in <module>
+    akis(a, olay, SABLONLAR[a.sablon]["anahtar"], r)
+  File "/kit/araclar/uretici.py", line 295, in akis
+    p.produce(konu, key=anah, value=deger)
+BufferError: Local: Queue full
+%4|1796385547.855|TERMINATE|rdkafka#producer-1| [thrd:app]: Producer terminating with 100000 messages (14261546 bytes) still in queue or transit: use flush() to wait for outstanding message delivery

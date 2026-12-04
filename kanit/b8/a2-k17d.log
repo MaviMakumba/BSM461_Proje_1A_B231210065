@@ -1,0 +1,16 @@
+
+:::: ERRORS
+	unknown resolver null
+
+
+12:08:14 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+12:08:16 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1689 milliseconds
+HAZIR — veri bekleniyor
+12:08:25 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1445 milliseconds
+🔇 [tablo] yığın 4: sensor-001 SUSTU · HİÇ veri yok · şimdi−son nan s · son ölçümden nan s sonra
+🔇 [tablo] yığın 4: sensor-095 SUSTU · HİÇ veri yok · şimdi−son nan s · son ölçümden nan s sonra
+🔈 [tablo] yığın 98: sensor-095 döndü · 96.4 s sessizdi
+🔇 [tablo] yığın 100: sensor-190 SUSTU · son ölçüm 12:09:59 · şimdi−son 3.1 s · son ölçümden 4.1 s sonra
+12:11:00 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 36076 milliseconds
+12:11:07 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1504 milliseconds
+12:11:44 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1002 milliseconds

@@ -1,0 +1,70 @@
+# B8 / K-17 — Kafka kesintisi · etiket k17f · saatler 'kafka stop' anına göre (+ sonra, − önce)
+# kafka stop → healthy: 115.4 s
+
+## 1. Kapsam
+mesaj 585012 · ayrı ölçüm 583844 · birebir tekrar ya da olay saatsiz 1168
+KAYIP = üretici 583844 − Kafka'daki ayrı ölçüm 583844 = 0
+ilk varış -119.3 s · son varış +187.3 s · son olay saati +187.3 s
+
+## 2. Varış boşluğu (Kafka'nın hiç yazmadığı en uzun 3 aralık)
+  111.0 s · +0.6 s → +111.6 s
+    1.2 s · +112.3 s → +113.4 s
+    1.0 s · +169.9 s → +170.9 s
+
+## 3. Olay saatine göre 5 s'lik dilimler (kesinti çevresi)
+taban (kesintiden önceki 60 s, saniye başına medyan ölçüm): 1943
+dilim_bas | olcum | kesintiden_sonra_yazilan
+   -24 s |   9728 |   1440
+   -19 s |   9697 |   1413
+   -14 s |   8046 |   1414
+    -9 s |   9668 |   1408
+    -4 s |   9700 |   1403
+    +1 s |   9755 |   9755
+    +6 s |   9643 |   9643
+   +11 s |   9705 |   9705
+   +16 s |   9725 |   9725
+   +21 s |   8056 |   8056
+   +26 s |   9732 |   9732
+   +31 s |   9675 |   9675
+   +36 s |   9668 |   9668
+   +41 s |   9679 |   9679
+   +46 s |   9760 |   9760
+   +51 s |   9723 |   9723
+   +56 s |   9693 |   9693
+   +61 s |   7995 |   7995
+   +66 s |   9653 |   9653
+   +71 s |   9491 |   9491
+   +76 s |   9476 |   9476
+   +81 s |   9290 |   9290
+   +86 s |   9408 |   9408
+   +91 s |   9281 |   9281
+   +96 s |   9201 |   9201
+  +101 s |   9146 |   9146
+  +106 s |   7418 |   7418
+  +111 s |   9040 |   9040
+  +116 s |   8903 |   8903
+  +121 s |   8833 |   8833
+  +126 s |   8729 |   8729
+  +131 s |   8718 |   8718
+  +136 s |   6940 |   6940
+  +141 s |   8548 |   8548
+  +146 s |   8425 |   8425
+  +151 s |   8349 |   8349
+  +156 s |   8301 |   8301
+  +161 s |   8263 |   8263
+  +166 s |   8322 |   8322
+  +171 s |   8225 |   8225
+delik: 7 saniye · ilk +21 s · son +179 s · tahmini eksik ölçüm ≈ 9133 (taban × saniye − gelen)
+(not: tek saniyelik düşüşler kesintiden önce de görülür: üretici her turda 1 s uyur + üretim süresi → ~40 s'de bir saniye kayar;
+ delik sayısı kaybın kanıtı değildir — kayıp yukarıdaki üretici ↔ Kafka karşılaştırmasıdır)
+(not: koşu sonundaki saniyeler geç verinin henüz gelmemesi yüzünden doğal olarak azalır; son olay saati +187.1 s)
+
+## 4. Kuyrukta bekleyenler (olay saati varış boşluğunun içinde, Kafka'ya boşluktan sonra yazılan)
+sayı 207045 · bekleme en az 0.5 s · medyan 60.9 s · p99 110.9 s · en çok 120.0 s
+boşluktan sonraki ilk 10 s'de yazılan mesaj: 228235
+
+## 5. Watermark benzetimi (150 s, yığın 2 s)
+watermark'ın gerisinde kalan ölçüm: 0 / 583844 (%0.000)
+  kesintiden önce varan: 0 / 229588
+  boşluktan sonraki ilk 60 s'de varan: 0 / 323146
+  daha sonra varan: 0 / 31105

@@ -1,0 +1,16 @@
+[k17c] 11:55:50 kesinti 90 s · üretici 300 s · durdurma +120 s · ek: yok
+✓ 'sensorler' silindi
+✓ 'sensorler' oluşturuldu · bölüm=3 · replika=1 · zaman=LogAppendTime
+[k17c] 11:56:14 A1 + A2 hazır
+[k17c] 11:56:14 üretici başladı t=1796385374.155
+[k17c] 11:58:14 ⏹ kafka stop t=1796385494.310
+[k17c] 11:58:15 kafka durdu (stop komutu 1.5 s sürdü)
+[k17c] 11:58:16   üretici canlı · A1 canlı · A2 canlı
+[k17c] 11:59:08   üretici ÖLDÜ · A1 canlı · A2 canlı
+[k17c] 11:59:45 ▶ kafka start t=1796385585.144
+[k17c] 12:00:08 kafka healthy t=1796385608.629 (start'tan 23.5 s · stop'tan 114.3 s)
+[k17c] 12:00:08 üretici bitti · çıkış kodu 1 · toplam satırı YOK · son ilerleme:   321.103 olay gönderildi
+    26:Traceback (most recent call last):
+    31:BufferError: Local: Queue full
+[k17c] 12:00:29 A1/A2 kapandı · A1 hata satırı 10 · A2 hata satırı 9
+[k17c] 12:00:41 analiz bitti → kanit/b8/kesinti-k17c.txt · a2-sonuc-k17c.txt

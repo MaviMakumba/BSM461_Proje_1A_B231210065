@@ -272,8 +272,34 @@ def akis(a, olay, anahtar, r):
     idempotent = a.acks == "all" and not a.idempotent_kapali         # idempotent üretici acks=all ister
     if a.acks != "all" and not a.idempotent_kapali:
         print(f"ℹ️  acks={a.acks} ile idempotent üretici çalışmaz; kapatıldı.")
-    p = Producer({"bootstrap.servers": KAFKA, "acks": a.acks, "enable.idempotence": idempotent,
-                  "linger.ms": 20, "compression.type": "lz4"})
+    ayar = {"bootstrap.servers": KAFKA, "acks": a.acks, "enable.idempotence": idempotent,
+            "linger.ms": 20, "compression.type": "lz4"}
+    if a.kuyruk_mesaj:               # B8 / K-17: yerel kuyruk (Kafka yokken biriken mesajlar); kitin varsayılanı 100.000 ≈ 50 s @ 2.000/s
+        ayar["queue.buffering.max.messages"] = a.kuyruk_mesaj
+    p = Producer(ayar)
+    # B8 / K-17: teslim raporu — her mesajın Kafka'ya ulaşıp ulaşmadığı sayılır (kitte "toplam" yalnız produce() çağrısını sayıyordu)
+    teslim = {"ok": 0, "hata": 0, "dolu_tur": 0, "dolu_s": 0.0}
+    hata_turu = {}
+
+    def rapor(hata, _mesaj):
+        if hata is None:
+            teslim["ok"] += 1
+        else:
+            teslim["hata"] += 1
+            hata_turu[hata.name()] = hata_turu.get(hata.name(), 0) + 1
+
+    def gonder(anah, deger):
+        while True:
+            try:
+                p.produce(konu, key=anah, value=deger, on_delivery=rapor)
+                return
+            except BufferError:      # B8 / K-17: kuyruk dolu → kitte program çöküyor, kuyruktaki her şey kayboluyordu (k17c: 100.000)
+                if a.eski_davranis:
+                    raise
+                t = time.time()      # geri basınç: Kafka'ya gönderilip yer açılana kadar bekle (bu sürede yeni ölçüm üretilmez)
+                p.poll(0.5)
+                teslim["dolu_tur"] += 1
+                teslim["dolu_s"] += time.time() - t
     konu = a.konu or SABLONLAR[a.sablon]["konu"]
     gec_en_fazla = a.gec_en_fazla_dk * 60
     print(f"→ Kafka '{konu}' · acks={a.acks} · idempotent={'açık' if idempotent else 'kapalı'}")
@@ -292,9 +318,9 @@ def akis(a, olay, anahtar, r):
                 o = {"olay_zamani": zaman_damgasi(an), **kirlet(o, r, a.kirli_orani)}
                 deger = json.dumps(o, ensure_ascii=False).encode("utf-8")
                 anah = str(o.get(anahtar, "")).encode("utf-8")
-                p.produce(konu, key=anah, value=deger)
+                gonder(anah, deger)
                 if r.random() < a.tekrar_orani:                 # aynı olay ikinci kez
-                    p.produce(konu, key=anah, value=deger)
+                    gonder(anah, deger)
                 gonderilen += 1
             p.poll(0)
             saniye += 1                                     # her tur bir saniyelik olay
@@ -305,8 +331,11 @@ def akis(a, olay, anahtar, r):
                 print(f"  {gonderilen:,} olay gönderildi".replace(",", "."))
     except KeyboardInterrupt:
         pass
-    p.flush(10)
+    kalan = p.flush(a.flush_s)       # kitte 10 s; Kafka o an yoksa kalanlar sessizce kayboluyordu → sayısı yazılır
     print(f"✓ toplam {gonderilen:,} olay".replace(",", "."))
+    print(f"✓ teslim: Kafka onayladı {teslim['ok']:,} mesaj · teslim hatası {teslim['hata']:,} {hata_turu or ''} · "
+          f"kapanışta kuyrukta kalan (kayıp) {kalan:,} · kuyruk dolu bekleme {teslim['dolu_tur']:,} tur / {teslim['dolu_s']:.1f} s"
+          .replace(",", "."))
 
 
 def toplu(a, olay, r):
@@ -371,6 +400,11 @@ if __name__ == "__main__":
     ap.add_argument("--gec-en-fazla-dk", type=int, default=None, help="geç olay en fazla kaç dk (varsayılan: senaryo kartı)")
     ap.add_argument("--acks", default="all", choices=["0", "1", "all"], help="akış: üretici onayı (varsayılan all)")
     ap.add_argument("--idempotent-kapali", action="store_true", help="akış: idempotent üreticiyi kapat")
+    ap.add_argument("--kuyruk-mesaj", type=int, default=500000,
+                    help="akış: üreticinin yerel kuyruğu, mesaj (B8 / K-17: 500.000 ≈ 4 dk @ 2.000/s, ~72 MB; kit varsayılanı 100.000)")
+    ap.add_argument("--flush-s", type=float, default=60.0, help="akış: kapanışta kuyruğun boşalması için en çok kaç s beklensin (kit: 10)")
+    ap.add_argument("--eski-davranis", action="store_true",
+                    help="akış: kuyruk dolunca çök (kitin davranışı; B8 önce/sonra deneyi için) — --kuyruk-mesaj 100000 ile birlikte")
     ap.add_argument("--ekle", action="store_true", help="toplu: eski veriyi silmeden üstüne ekle")
     ap.add_argument("--kirli-orani", type=float, default=0.002, help="kusurlu kayıt oranı")
     ap.add_argument("--tekrar-orani", type=float, default=0.002, help="iki kez gönderilen olay oranı")
