@@ -26,8 +26,10 @@
     (ikinci kırılma; çözümü — 2 GB / RocksDB — ölçülmedi, raporda öneri).
   - K-13 kart oranı %15: W 2 dk uyarı yolu %0,003, 2,5 dk %0 (eski "~%0,13" tahmini yanlıştı).
   - Uyarı yolunun ayıklamasız sorgusu ayrı checkpoint kullanır: `…/a1-oran-hamuyari` (eski plan durumuyla karışmasın).
-- **Rapor bölüm 8 taslağı** `rapor/rol-b-bolum-8.md` (her sayı B.csv'de; denetim betiği bu oturumda). Eksik: §8.9'a K-19 satırı eklendi mi kontrol,
-  bölüm 11 (Z11) katkısı (K-17/K-18/K-19) ayrı dosya olarak yazılmadı, bölüm 3 katkısı yok.
+- **Rapor (C'nin iskeletine göre, 4 Ara gece):** `rapor/bolum-06.md` (Z8 akış hattı: kart, konu, A1, A2, yazma/ayıklama) ve
+  `rapor/bolum-08.md` (watermark, teslim garantisi, **§8.3 Z11 kırılma: Kafka kesintisi, S3A, tepe yük + kırılma tablosu**, özet) dolu.
+  Eski taslak `rol-b-bolum-8.md` kaldırıldı. §8.3'ün sayıları B.csv'ye karşı denetlendi (6 eksik satır kanıttan eklendi).
+  Eksik: Bölüm 3'e (C'nin) B'nin katkısı gerekiyor mu ekiple konuş; bolum-05/07 A'nın.
 - **Sıradaki (öncelik sırasıyla):**
   1. `rol-b` → main PR (Eren: "bugünün işleri bitince main'e"), ekibe K-18 + K-19 + `uretici.py` değişikliklerini duyur.
   2. Canlı gösterim provası (`is/gosterim/`, sunum §11 — henüz prova edilmedi; A1'in yeni checkpoint'i ilk açılışta konuyu baştan okur).

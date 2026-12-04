@@ -311,7 +311,12 @@ docker compose exec araclar python araclar/uretici.py --grup B231210065 --sablon
 - Checkpoint'ler `s3a://islenmis/_checkpoint/iot/` altında kalıcıdır: iş yeniden başlarsa kaldığı yerden devam eder. **Kafka konusunu
   sıfırlarsanız checkpoint'i de sıfırlayın** (`--sil-checkpoint`), yoksa iş artık var olmayan ofsetleri arar. Bu seçenek `akis_iot_a2`'yi
   de siler (eski "son görülme" kalırsa ilk yığında toplu yanlış alarm çıkar); `akis_iot_a1` (geçmiş) silinmez.
-- A1 birebir tekrar eden mesajları ayıklar (ham mesajın özeti + olay saati, K-12). A2 başlarken son durumunu `akis_iot_a2`'den, A1
+- A1 birebir tekrar eden mesajları **tabloya yazarken** ayıklar (ham mesajın özeti + olay saati, K-12). **Canlı uyarı yolunda ayıklamaz**
+  (K-19, B8 tepe yük: kartın 1,85 katı hızda ayıklama uyarıyı 5,74 s'ye geciktirdi; kaldırınca 20/20 ≤ 4,30 s). Konsoldaki oran bu yüzden
+  tekrar oranı kadar şişik olabilir, karar değişmez (ölçüm: 3.459 ↔ 3.454 sıçrama). Eski davranış: `--uyari-tekrar ayni`. Bu sorgunun
+  checkpoint'i ayrıdır (`…/a1-oran-hamuyari`; `--sil-checkpoint` onu da siler).
+- **Hız sınırı (K-19, ölçüldü):** kartın 2,79 katında (5.575/s) A1'in 1 GB sürücü belleği ~15 dk'da doluyor (`OutOfMemoryError`) ve A1
+  kapanıyor; A2 etkilenmedi. Kartın hızında (2.000/s, tepe 4.000/s) sorun yok. A2 başlarken son durumunu `akis_iot_a2`'den, A1
   "zaten uyarılan" sensörleri `akis_iot_a1`'den geri okur (K-14). Teslim garantisi (K-14, 3 × kill -9 ile ölçüldü): tabloya etkisi **tam bir
   kez** (MERGE üzerine yazar; kayıp 0, çift 0), konsol uyarısı **en az bir kez** (çökme uyarıdan sonraki ~30 s içindeyse tekrar basılabilir).
 - A1'in watermark'ı 2,5 dk (K-13): 2,5 dk'dan geç gelen ölçüm sayılmaz. Ölçümde (geç oranı %30, en geç 120 s) kayıp 0. Geç
