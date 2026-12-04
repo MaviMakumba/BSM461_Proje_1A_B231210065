@@ -1,0 +1,42 @@
+[k17f] 12:21:35 kesinti 90 s · üretici 300 s · durdurma +120 s · ek: yok
+✓ 'sensorler' silindi
+✓ 'sensorler' oluşturuldu · bölüm=3 · replika=1 · zaman=LogAppendTime
+[k17f] 12:21:58 A1 + A2 hazır
+[k17f] 12:21:58 üretici başladı t=1796386918.764
+[k17f] 12:23:58 ⏹ kafka stop t=1796387038.899
+[k17f] 12:24:00 kafka durdu (stop komutu 2.0 s sürdü)
+[k17f] 12:24:01   üretici canlı · A1 canlı · A2 canlı
+[k17f] 12:25:03   üretici canlı · A1 canlı · A2 SORGU DÜŞTÜ
+[k17f] 12:25:07   üretici canlı · A1 SORGU DÜŞTÜ · A2 SORGU DÜŞTÜ
+[k17f] 12:25:10   üretici canlı · A1 SORGU DÜŞTÜ · A2 canlı (sorgu yeniden başladı)
+[k17f] 12:25:13   üretici canlı · A1 canlı (sorgu yeniden başladı) · A2 canlı (sorgu yeniden başladı)
+[k17f] 12:25:16   üretici canlı · A1 SORGU DÜŞTÜ · A2 canlı (sorgu yeniden başladı)
+[k17f] 12:25:17   üretici canlı · A1 SORGU DÜŞTÜ · A2 SORGU DÜŞTÜ
+[k17f] 12:25:22   üretici canlı · A1 canlı (sorgu yeniden başladı) · A2 canlı (sorgu yeniden başladı)
+[k17f] 12:25:25   üretici canlı · A1 canlı (sorgu yeniden başladı) · A2 SORGU DÜŞTÜ
+[k17f] 12:25:28   üretici canlı · A1 SORGU DÜŞTÜ · A2 SORGU DÜŞTÜ
+[k17f] 12:25:30 ▶ kafka start t=1796387129.969
+[k17f] 12:25:54 kafka healthy t=1796387154.287 (start'tan 24.3 s · stop'tan 115.4 s)
+[k17f] 12:25:54   A1 canlı (sorgu yeniden başladı) · A2 canlı (sorgu yeniden başladı)
+[k17f] 12:27:06 üretici bitti · çıkış kodu 0 · toplam 583.844 · son ilerleme:   581.887 olay gönderildi
+    45:✓ teslim: Kafka onayladı 585.012 mesaj · teslim hatası 0  · kapanışta kuyrukta kalan (kayıp) 0 · kuyruk dolu bekleme 0 tur / 0.0 s
+    a1-k17f.log: 12:25:07 ⛔ sorgu düştü (alarm): Failed to create new KafkaAdminClient → 5 s sonra aynı checkpoint'ten yeniden
+    a1-k17f.log: 12:25:12 ↻ sorgu yeniden başladı (alarm) · ilk düşüşten 5.1 s sonra · toplam 1. yeniden başlatma
+    a1-k17f.log: 12:25:16 ⛔ sorgu düştü (alarm): Failed to create new KafkaAdminClient → 5 s sonra aynı checkpoint'ten yeniden
+    a1-k17f.log: 12:25:21 ↻ sorgu yeniden başladı (alarm) · ilk düşüşten 5.1 s sonra · toplam 2. yeniden başlatma
+    a1-k17f.log: 12:25:28 ⛔ sorgu düştü (alarm): Failed to create new KafkaAdminClient → 5 s sonra aynı checkpoint'ten yeniden
+    a1-k17f.log: 12:25:33 ↻ sorgu yeniden başladı (alarm) · ilk düşüşten 5.1 s sonra · toplam 3. yeniden başlatma
+    a2-k17f.log: 12:24:09 ⛔ veri hattı sessiz: 10.2 s'dir hiç veri yok (Kafka ya da üretici) — sensör alarmı değil; olay saati ilerlemediği için sensör alarmları da duraklar
+    a2-k17f.log: 12:25:04 ⛔ sorgu düştü (0): Failed to create new KafkaAdminClient → 5 s sonra aynı checkpoint'ten yeniden
+    a2-k17f.log: 12:25:09 ↻ sorgu yeniden başladı (0) · ilk düşüşten 5.1 s sonra · toplam 1. yeniden başlatma
+    a2-k17f.log: 12:25:16 ⛔ sorgu düştü (0): Failed to create new KafkaAdminClient → 5 s sonra aynı checkpoint'ten yeniden
+    a2-k17f.log: 12:25:21 ↻ sorgu yeniden başladı (0) · ilk düşüşten 5.1 s sonra · toplam 2. yeniden başlatma
+    a2-k17f.log: 12:25:24 ⛔ sorgu düştü (0): Failed to create new KafkaAdminClient → 5 s sonra aynı checkpoint'ten yeniden
+    a2-k17f.log: 12:25:29 ↻ sorgu yeniden başladı (0) · ilk düşüşten 5.1 s sonra · toplam 3. yeniden başlatma
+    a2-k17f.log: 12:25:36 ⛔ sorgu düştü (0): Failed to create new KafkaAdminClient → 5 s sonra aynı checkpoint'ten yeniden
+    a2-k17f.log: 12:25:41 ↻ sorgu yeniden başladı (0) · ilk düşüşten 5.1 s sonra · toplam 4. yeniden başlatma
+    a2-k17f.log: 12:25:45 ✅ veri hattı döndü · 106.1 s hiç veri gelmedi (biriken ölçümler bu yığında; sensör susması değil)
+    a2-k17f.log: 12:27:18 ⛔ veri hattı sessiz: 10.4 s'dir hiç veri yok (Kafka ya da üretici) — sensör alarmı değil; olay saati ilerlemediği için sensör alarmları da duraklar
+[k17f] 12:27:28 A1/A2 kapandı · A1 hata satırı 32 · A2 hata satırı 40
+# Kafka'dan okunan: 585012 mesaj → kanit/b4/akis-k17f-ham.csv
+[k17f] 12:27:49 analiz bitti → kanit/b8/kesinti-k17f.txt · a2-sonuc-k17f.txt

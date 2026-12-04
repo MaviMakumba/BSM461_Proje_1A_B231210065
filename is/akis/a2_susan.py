@@ -57,6 +57,10 @@ ap.add_argument("--checkpoint", default="s3a://islenmis/_checkpoint/iot/a2-tablo
                 help="kalıcı checkpoint; 'gecici' → /tmp altında her koşuya yeni (B4 deneyleri gibi)")
 ap.add_argument("--ilerleme-kayit", default=None, help="iş bitince her yığının süreleri bu CSV'ye (K-11a)")
 ap.add_argument("--tablo-aralik", type=float, default=30.0, help="K-11a: A2 durum tablosu kaç saniyede bir yazılsın (arka planda)")
+ap.add_argument("--yeniden-s", type=float, default=5.0, help="B8 / K-17: düşen sorgu kaç s sonra aynı checkpoint'ten yeniden başlatılsın")
+ap.add_argument("--hat-esik-s", type=float, default=10.0,
+                help="B8 / K-17: duvar saatine göre bu kadar s hiç veri gelmezse TEK '⛔ veri hattı sessiz' alarmı (sensör alarmı değil)")
+ap.add_argument("--hat-kayit", default=None, help="B8: hat sessiz / döndü geçişlerinin ekleneceği CSV (repo köküne göre)")
 ap.add_argument("--ileri-pay-s", type=float, default=0.5,
                 help="B7 güvenlik: olay_zamani duvar saatinden bu kadar ileriyse yok sayılır (tek ileri tarihli mesaj 'şimdi'yi kaydırıp "
                      "200 sensöre birden yanlış alarm çıkarmasın). Eşikten KÜÇÜK olmalı: pay + sağlam sensörün en uzun sessizliği "
@@ -212,9 +216,53 @@ def yazici():                        # kayıt yolu: --tablo-aralik saniyede bir,
                 son_yazilan = None
 
 
+# ── B8 / K-17: veri HATTI izleme ─────────────────────────────────────────────────────────────────────────────
+# A2'nin "şimdi"si olay saati: Kafka ya da üretici giderse saat durur → hiçbir sensör "susmuş" görünmez (k17b: 20 s kesintide 200 yanlış
+# alarm yok — doğru), ama hat tümüyle durunca da A2 sessiz kalır (k17c). Bu yüzden ayrıca DUVAR saatiyle bakılır: --hat-esik-s boyunca
+# hiç veri gelmezse bir kez "hat sessiz" yazılır; sensör alarmı üretilmez (ağ/hat kopması ≠ sensör susması).
+hat = {"son_veri": None, "sessiz_bas": None}
+
+
+def hat_kaydet(olay, t, sure_s):
+    if not a.hat_kayit:
+        return
+    yol = os.path.join("/kit", a.hat_kayit)
+    yeni = not os.path.exists(yol)
+    with open(yol, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if yeni:
+            w.writerow(["etiket", "olay", "t", "sure_s"])
+        w.writerow([a.etiket, olay, round(t, 3), round(sure_s, 1)])
+
+
+def hat_veri_geldi(t):
+    with kilit:
+        if hat["sessiz_bas"] is not None:
+            sure = t - hat["sessiz_bas"]
+            print(f"{time.strftime('%H:%M:%S')} ✅ veri hattı döndü · {sure:.1f} s hiç veri gelmedi "
+                  f"(biriken ölçümler bu yığında; sensör susması değil)", flush=True)
+            hat_kaydet("dondu", t, sure)
+            hat["sessiz_bas"] = None
+        hat["son_veri"] = t
+
+
+def hat_denetle():                   # sürücünün bekleme döngüsünden, yarım saniyede bir (yığın Kafka'yı beklerken de çalışır)
+    with kilit:
+        son = hat["son_veri"]
+        if son is None or hat["sessiz_bas"] is not None:   # ilk veriden önce (hat henüz başlamadı) alarm yok
+            return
+        if time.time() - son > a.hat_esik_s:
+            hat["sessiz_bas"] = son
+            print(f"{time.strftime('%H:%M:%S')} ⛔ veri hattı sessiz: {time.time() - son:.1f} s'dir hiç veri yok "
+                  f"(Kafka ya da üretici) — sensör alarmı değil; olay saati ilerlemediği için sensör alarmları da duraklar", flush=True)
+            hat_kaydet("sessiz", time.time(), time.time() - son)
+
+
 def tablo_yigin(df, yigin_id):
     yeni = df.groupBy("sensor_id").agg(F.max("olay_zamani").alias("m")).collect()   # ≤ 200 satır (+ bilinmeyen anahtarlar)
     t_bitti = time.time()
+    if yeni:
+        hat_veri_geldi(t_bitti)
     # B7 güvenlik: bilinmeyen sensör ve duvar saatinden ileri olay saati 'şimdi'yi belirlemesin (tek mesaj 200 yanlış alarm çıkarırdı)
     sinir = duvar_ms() + ILERI_PAY_MS
     atilan = [r for r in yeni if r["sensor_id"] not in boyut or int(r["m"].timestamp() * 1000) > sinir]
@@ -278,11 +326,13 @@ def durum_yigin(df, yigin_id):
     kaydet("durum", [(r["tur"], r["sensor_id"], r["son_ms"], r["simdi_ms"]) for r in satirlar], t_bitti, yigin_id)
 
 
-sorgular = []
+from surekli import Sorgular  # noqa: E402  (B8 / K-17: düşen sorguyu aynı checkpoint'ten yeniden başlat)
+
+sorgular = Sorgular(a.yeniden_s)
 etiket = a.etiket or "a2"
 if a.mod in ("tablo", "ikisi"):
     chk = f"/tmp/chk-a2-tablo-{etiket}-{int(time.time())}" if a.checkpoint == "gecici" else a.checkpoint
-    sorgular.append(olay.writeStream.foreachBatch(tablo_yigin)
+    sorgular.baslat(lambda: olay.writeStream.foreachBatch(tablo_yigin)
                     .option("checkpointLocation", chk)
                     .trigger(processingTime=f"{int(a.trigger * 1000)} milliseconds").start())
 if a.mod in ("durum", "ikisi"):
@@ -291,8 +341,9 @@ if a.mod in ("durum", "ikisi"):
                .groupBy("sensor_id")
                .applyInPandasWithState(durum_f, "tur STRING, sensor_id STRING, son_ms LONG, simdi_ms LONG",
                                        "son_ms LONG, susuyor BOOLEAN", "Update", GroupStateTimeout.EventTimeTimeout))
-    sorgular.append(durumlu.writeStream.outputMode("update").foreachBatch(durum_yigin)
-                    .option("checkpointLocation", f"/tmp/chk-a2-durum-{etiket}-{int(time.time())}")
+    chk_d = f"/tmp/chk-a2-durum-{etiket}-{int(time.time())}"
+    sorgular.baslat(lambda: durumlu.writeStream.outputMode("update").foreachBatch(durum_yigin)
+                    .option("checkpointLocation", chk_d)
                     .trigger(processingTime=f"{int(a.trigger * 1000)} milliseconds").start())
 
 if TABLO_YAZ:
@@ -310,13 +361,13 @@ if a.sure:
     while not (a.hazir_dosyasi and os.path.exists(os.path.join("/kit", a.hazir_dosyasi))):
         time.sleep(0.5)
     bitis = time.time() + a.sure     # --sure dolunca YA DA --dur-dosyasi oluşunca temiz kapanış (ölçümler ve son tablo yazılır)
-    while time.time() < bitis and not (a.dur_dosyasi and os.path.exists(os.path.join("/kit", a.dur_dosyasi))):
-        time.sleep(0.5)
+    sorgular.bekle(bitis, dur=lambda: bool(a.dur_dosyasi) and os.path.exists(os.path.join("/kit", a.dur_dosyasi)),
+                   her_tur=hat_denetle)
     for q in sorgular:
         q.stop()
 else:
-    try:
-        spark.streams.awaitAnyTermination()
+    try:                             # B8 / K-17: awaitAnyTermination yerine — düşen sorgu yeniden başlatılır, hat izlenir
+        sorgular.bekle(her_tur=hat_denetle)
     except KeyboardInterrupt:
         pass
 
@@ -330,7 +381,7 @@ if a.ilerleme_kayit:                 # K-11a: her yığının süreleri (ms)
         w = csv.writer(f)
         if yeni:
             w.writerow(["etiket", "sink", "sorgu", "yigin", "girdi_satir", "toplam_ms", "addBatch_ms", "yazma_s"])
-        for q in sorgular[:1]:
+        for q in sorgular.tum(0):
             for p in q.recentProgress:
                 if p["numInputRows"]:
                     d = p["durationMs"]

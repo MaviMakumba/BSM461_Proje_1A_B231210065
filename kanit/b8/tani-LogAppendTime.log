@@ -1,0 +1,9 @@
+11:33:54 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+11:33:59 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 5695 milliseconds
+HAZIR — veri bekleniyor
+11:35:32 WARN TaskSetManager: Lost task 1.0 in stage 518.0 (TID 6432) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 236 cancelled part of cancelled job group 4f9102a2-c481-4fdf-92a5-f2ff8d827a37)
+11:35:32 WARN TaskSetManager: Lost task 3.0 in stage 518.0 (TID 6434) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 236 cancelled part of cancelled job group 4f9102a2-c481-4fdf-92a5-f2ff8d827a37)
+11:35:32 WARN TaskSetManager: Lost task 2.0 in stage 518.0 (TID 6433) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 236 cancelled part of cancelled job group 4f9102a2-c481-4fdf-92a5-f2ff8d827a37)
+11:35:32 WARN TaskSetManager: Lost task 6.0 in stage 518.0 (TID 6437) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 236 cancelled part of cancelled job group 4f9102a2-c481-4fdf-92a5-f2ff8d827a37)
+11:35:32 WARN TaskSetManager: Lost task 4.0 in stage 518.0 (TID 6435) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 236 cancelled part of cancelled job group 4f9102a2-c481-4fdf-92a5-f2ff8d827a37)
+11:35:32 WARN TaskSetManager: Lost task 5.0 in stage 518.0 (TID 6436) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 236 cancelled part of cancelled job group 4f9102a2-c481-4fdf-92a5-f2ff8d827a37)

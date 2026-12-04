@@ -1,0 +1,508 @@
+
+:::: ERRORS
+	unknown resolver null
+
+	unknown resolver null
+
+	unknown resolver null
+
+
+16:21:47 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+!! --uyari-tekrar yok: UYARI yolunda tekrar ayıklama KAPALI — aynı mesajın tekrarı sıçrama sayısını artırır (tablo yolu ayıklamaya devam eder). Yalnız K-19 deneyi için; varsayılan 'ayni'.
+16:22:12 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+16:22:12 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+16:22:13 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+✎ yazma başladı alarm_tablo yığın 0 t=1796401339.841
+16:22:19 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 7023 milliseconds
+✎ yazma bitti alarm_tablo yığın 0 t=1796401341.910
+✎ yazma başladı sayim yığın 0 t=1796401341.910
+✎ yazma bitti sayim yığın 0 t=1796401342.664
+HAZIR — veri bekleniyor
+16:22:28 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2787 milliseconds
+✎ yazma başladı sayim yığın 1 t=1796401352.427
+16:22:33 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 1 t=1796401353.660
+✎ yazma başladı alarm_tablo yığın 1 t=1796401353.660
+16:22:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2129 milliseconds
+16:22:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 1 t=1796401357.077
+✎ yazma başladı sayim yığın 2 t=1796401383.510
+16:23:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2016 milliseconds
+16:23:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 2 t=1796401386.517
+✎ yazma başladı alarm_tablo yığın 2 t=1796401386.517
+16:23:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 2 t=1796401389.471
+✎ yazma başladı sayim yığın 3 t=1796401413.336
+16:23:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 3 t=1796401416.023
+✎ yazma başladı alarm_tablo yığın 3 t=1796401416.024
+16:23:38 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 3 t=1796401418.813
+✎ yazma başladı sayim yığın 4 t=1796401443.552
+16:24:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+16:24:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2358 milliseconds
+✎ yazma bitti sayim yığın 4 t=1796401446.465
+✎ yazma başladı alarm_tablo yığın 4 t=1796401446.465
+16:24:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 4 t=1796401449.506
+16:24:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2363 milliseconds
+✎ yazma başladı sayim yığın 5 t=1796401474.365
+✎ yazma bitti sayim yığın 5 t=1796401477.432
+✎ yazma başladı alarm_tablo yığın 5 t=1796401477.435
+16:24:40 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+16:24:40 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2117 milliseconds
+✎ yazma bitti alarm_tablo yığın 5 t=1796401482.749
+✎ yazma başladı sayim yığın 6 t=1796401503.595
+16:25:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2462 milliseconds
+16:25:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2338 milliseconds
+16:25:07 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 6 t=1796401507.825
+✎ yazma başladı alarm_tablo yığın 6 t=1796401507.825
+16:25:11 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 6 t=1796401511.636
+16:25:32 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2022 milliseconds
+✎ yazma başladı sayim yığın 7 t=1796401534.072
+16:25:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2069 milliseconds
+16:25:37 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 7 t=1796401537.674
+✎ yazma başladı alarm_tablo yığın 7 t=1796401537.674
+16:25:40 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2069 milliseconds
+16:25:40 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 7 t=1796401540.883
+16:26:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2076 milliseconds
+✎ yazma başladı sayim yığın 8 t=1796401564.094
+16:26:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2493 milliseconds
+16:26:07 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 8 t=1796401568.048
+✎ yazma başladı alarm_tablo yığın 8 t=1796401568.048
+16:26:11 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 8 t=1796401571.375
+✎ yazma başladı sayim yığın 9 t=1796401593.416
+16:26:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 9 t=1796401596.509
+✎ yazma başladı alarm_tablo yığın 9 t=1796401596.509
+16:26:40 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+16:26:40 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2864 milliseconds
+✎ yazma bitti alarm_tablo yığın 9 t=1796401601.144
+✎ yazma başladı sayim yığın 10 t=1796401624.492
+16:27:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2716 milliseconds
+16:27:07 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 10 t=1796401627.821
+✎ yazma başladı alarm_tablo yığın 10 t=1796401627.821
+16:27:10 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 10 t=1796401633.926
+16:27:14 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2095 milliseconds
+✎ yazma başladı sayim yığın 11 t=1796401653.556
+16:27:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2002 milliseconds
+16:27:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 11 t=1796401656.540
+✎ yazma başladı alarm_tablo yığın 11 t=1796401656.540
+16:27:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 11 t=1796401659.768
+✎ yazma başladı sayim yığın 12 t=1796401684.184
+16:28:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2438 milliseconds
+16:28:07 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 12 t=1796401687.523
+✎ yazma başladı alarm_tablo yığın 12 t=1796401687.523
+16:28:10 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 12 t=1796401690.526
+✎ yazma başladı sayim yığın 13 t=1796401713.620
+16:28:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 13 t=1796401716.776
+✎ yazma başladı alarm_tablo yığın 13 t=1796401716.777
+16:28:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 13 t=1796401719.841
+✎ yazma başladı sayim yığın 14 t=1796401743.424
+16:29:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2047 milliseconds
+16:29:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 14 t=1796401746.649
+✎ yazma başladı alarm_tablo yığın 14 t=1796401746.649
+16:29:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 14 t=1796401749.784
+✎ yazma başladı sayim yığın 15 t=1796401773.694
+16:29:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2013 milliseconds
+16:29:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 15 t=1796401777.136
+✎ yazma başladı alarm_tablo yığın 15 t=1796401777.137
+16:29:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 15 t=1796401782.438
+✎ yazma başladı sayim yığın 16 t=1796401803.938
+16:30:07 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 16 t=1796401807.422
+✎ yazma başladı alarm_tablo yığın 16 t=1796401807.423
+⚠ yığın 232: sensor-050 normal dışı · pencere 16:30 · oran %19.108 (30/157) · Kafka'dan 2.18 s sonra
+⚠ yığın 232: sensor-059 normal dışı · pencere 16:30 · oran %18.129 (31/171) · Kafka'dan 2.18 s sonra
+⚠ yığın 232: sensor-058 normal dışı · pencere 16:30 · oran %20.548 (30/146) · Kafka'dan 2.18 s sonra
+⚠ yığın 232: sensor-051 normal dışı · pencere 16:30 · oran %17.241 (30/174) · Kafka'dan 2.18 s sonra
+⚠ yığın 232: sensor-057 normal dışı · pencere 16:30 · oran %17.964 (30/167) · Kafka'dan 2.18 s sonra
+⚠ yığın 232: sensor-054 normal dışı · pencere 16:30 · oran %20.0 (30/150) · Kafka'dan 2.18 s sonra
+⚠ yığın 232: sensor-052 normal dışı · pencere 16:30 · oran %22.464 (31/138) · Kafka'dan 2.18 s sonra
+⚠ yığın 232: sensor-056 normal dışı · pencere 16:30 · oran %17.143 (30/175) · Kafka'dan 2.18 s sonra
+⚠ yığın 232: sensor-055 normal dışı · pencere 16:30 · oran %18.634 (30/161) · Kafka'dan 2.18 s sonra
+⚠ yığın 232: sensor-053 normal dışı · pencere 16:30 · oran %19.355 (30/155) · Kafka'dan 2.18 s sonra
+16:30:10 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2174 milliseconds
+16:30:10 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 16 t=1796401810.568
+✎ yazma başladı sayim yığın 17 t=1796401835.105
+16:30:35 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 3312 milliseconds
+16:30:38 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 17 t=1796401838.243
+✎ yazma başladı alarm_tablo yığın 17 t=1796401838.244
+16:30:40 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 17 t=1796401841.113
+✎ yazma başladı sayim yığın 18 t=1796401864.172
+16:31:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2360 milliseconds
+✎ yazma bitti sayim yığın 18 t=1796401867.761
+✎ yazma başladı alarm_tablo yığın 18 t=1796401867.762
+16:31:10 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2495 milliseconds
+16:31:11 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 18 t=1796401871.485
+✎ yazma başladı sayim yığın 19 t=1796401893.837
+16:31:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2269 milliseconds
+16:31:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 19 t=1796401897.207
+✎ yazma başladı alarm_tablo yığın 19 t=1796401897.208
+16:31:40 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+16:31:40 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2263 milliseconds
+✎ yazma bitti alarm_tablo yığın 19 t=1796401900.530
+✎ yazma başladı sayim yığın 20 t=1796401923.844
+16:32:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2274 milliseconds
+16:32:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 20 t=1796401926.846
+✎ yazma başladı alarm_tablo yığın 20 t=1796401926.847
+16:32:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 20 t=1796401932.140
+✎ yazma başladı sayim yığın 21 t=1796401953.736
+16:32:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2055 milliseconds
+16:32:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 21 t=1796401957.045
+✎ yazma başladı alarm_tablo yığın 21 t=1796401957.045
+✎ yazma bitti alarm_tablo yığın 21 t=1796401959.919
+✎ yazma başladı sayim yığın 22 t=1796401983.845
+16:33:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 22 t=1796401987.016
+✎ yazma başladı alarm_tablo yığın 22 t=1796401987.016
+16:33:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 22 t=1796401990.021
+✎ yazma başladı sayim yığın 23 t=1796402013.825
+16:33:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2198 milliseconds
+16:33:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 23 t=1796402016.947
+✎ yazma başladı alarm_tablo yığın 23 t=1796402016.947
+16:33:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 23 t=1796402020.112
+✎ yazma başladı sayim yığın 24 t=1796402043.603
+16:34:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2063 milliseconds
+16:34:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 24 t=1796402046.908
+✎ yazma başladı alarm_tablo yığın 24 t=1796402046.908
+16:34:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 24 t=1796402049.989
+✎ yazma başladı sayim yığın 25 t=1796402073.152
+16:34:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+16:34:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2079 milliseconds
+✎ yazma bitti sayim yığın 25 t=1796402076.258
+✎ yazma başladı alarm_tablo yığın 25 t=1796402076.259
+16:34:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 25 t=1796402081.685
+16:34:42 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2077 milliseconds
+✎ yazma başladı sayim yığın 26 t=1796402104.076
+16:35:07 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 26 t=1796402107.595
+✎ yazma başladı alarm_tablo yığın 26 t=1796402107.596
+16:35:10 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 26 t=1796402110.654
+✎ yazma başladı sayim yığın 27 t=1796402133.960
+16:35:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2733 milliseconds
+16:35:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2112 milliseconds
+16:35:37 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 27 t=1796402137.345
+✎ yazma başladı alarm_tablo yığın 27 t=1796402137.345
+16:35:40 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 27 t=1796402140.428
+✎ yazma başladı sayim yığın 28 t=1796402163.603
+16:36:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2102 milliseconds
+16:36:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 28 t=1796402167.128
+✎ yazma başladı alarm_tablo yığın 28 t=1796402167.128
+16:36:10 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2008 milliseconds
+16:36:10 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 28 t=1796402170.902
+✎ yazma başladı sayim yığın 29 t=1796402193.300
+16:36:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 29 t=1796402196.339
+✎ yazma başladı alarm_tablo yığın 29 t=1796402196.340
+16:36:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 29 t=1796402199.487
+✎ yazma başladı sayim yığın 30 t=1796402223.778
+16:37:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 30 t=1796402226.922
+✎ yazma başladı alarm_tablo yığın 30 t=1796402226.922
+16:37:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 30 t=1796402232.142
+16:37:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2149 milliseconds
+✎ yazma başladı sayim yığın 31 t=1796402254.164
+16:37:37 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 31 t=1796402257.579
+✎ yazma başladı alarm_tablo yığın 31 t=1796402257.579
+16:37:40 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 31 t=1796402260.656
+✎ yazma başladı sayim yığın 32 t=1796402283.679
+16:38:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2148 milliseconds
+16:38:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 32 t=1796402286.576
+✎ yazma başladı alarm_tablo yığın 32 t=1796402286.576
+16:38:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 32 t=1796402289.849
+✎ yazma başladı sayim yığın 33 t=1796402314.059
+16:38:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2424 milliseconds
+16:38:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 33 t=1796402317.235
+✎ yazma başladı alarm_tablo yığın 33 t=1796402317.236
+16:38:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 33 t=1796402320.226
+✎ yazma başladı sayim yığın 34 t=1796402343.532
+16:39:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2051 milliseconds
+16:39:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 34 t=1796402346.681
+✎ yazma başladı alarm_tablo yığın 34 t=1796402346.681
+16:39:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 34 t=1796402349.838
+✎ yazma başladı sayim yığın 35 t=1796402373.696
+16:39:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2429 milliseconds
+16:39:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2249 milliseconds
+16:39:37 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 35 t=1796402377.512
+✎ yazma başladı alarm_tablo yığın 35 t=1796402377.513
+16:39:40 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 35 t=1796402382.962
+✎ yazma başladı sayim yığın 36 t=1796402403.832
+16:40:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 36 t=1796402407.004
+✎ yazma başladı alarm_tablo yığın 36 t=1796402407.005
+16:40:10 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2060 milliseconds
+16:40:10 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 36 t=1796402410.355
+✎ yazma başladı sayim yığın 37 t=1796402434.518
+16:40:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2706 milliseconds
+16:40:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2272 milliseconds
+16:40:38 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 37 t=1796402438.513
+✎ yazma başladı alarm_tablo yığın 37 t=1796402438.521
+16:40:41 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 37 t=1796402441.665
+✎ yazma başladı sayim yığın 38 t=1796402464.385
+16:41:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2561 milliseconds
+✎ yazma bitti sayim yığın 38 t=1796402467.989
+✎ yazma başladı alarm_tablo yığın 38 t=1796402467.994
+16:41:10 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 38 t=1796402471.284
+✎ yazma başladı sayim yığın 39 t=1796402493.610
+16:41:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2012 milliseconds
+16:41:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 39 t=1796402496.597
+✎ yazma başladı alarm_tablo yığın 39 t=1796402496.598
+16:41:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 39 t=1796402500.051
+✎ yazma başladı sayim yığın 40 t=1796402523.832
+16:42:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2197 milliseconds
+16:42:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 40 t=1796402526.958
+✎ yazma başladı alarm_tablo yığın 40 t=1796402526.959
+16:42:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 40 t=1796402532.215
+✎ yazma başladı sayim yığın 41 t=1796402553.601
+16:42:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2094 milliseconds
+16:42:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 41 t=1796402556.761
+✎ yazma başladı alarm_tablo yığın 41 t=1796402556.762
+16:42:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 41 t=1796402559.998
+✎ yazma başladı sayim yığın 42 t=1796402583.717
+16:43:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2079 milliseconds
+16:43:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 42 t=1796402586.985
+✎ yazma başladı alarm_tablo yığın 42 t=1796402586.986
+16:43:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 42 t=1796402589.863
+✎ yazma başladı sayim yığın 43 t=1796402613.853
+16:43:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2164 milliseconds
+16:43:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 43 t=1796402616.908
+✎ yazma başladı alarm_tablo yığın 43 t=1796402616.908
+16:43:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 43 t=1796402619.871
+✎ yazma başladı sayim yığın 44 t=1796402643.244
+16:44:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+16:44:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2243 milliseconds
+✎ yazma bitti sayim yığın 44 t=1796402646.564
+✎ yazma başladı alarm_tablo yığın 44 t=1796402646.565
+16:44:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 44 t=1796402649.715
+✎ yazma başladı sayim yığın 45 t=1796402673.882
+16:44:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2170 milliseconds
+16:44:37 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 45 t=1796402677.448
+✎ yazma başladı alarm_tablo yığın 45 t=1796402677.449
+16:44:40 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 45 t=1796402682.383
+✎ yazma başladı sayim yığın 46 t=1796402703.684
+⚠ yığın 679: sensor-054 normal dışı · pencere 16:45 · oran %36.364 (20/55) · Kafka'dan 1.88 s sonra
+⚠ yığın 679: sensor-057 normal dışı · pencere 16:45 · oran %38.462 (20/52) · Kafka'dan 1.88 s sonra
+⚠ yığın 679: sensor-056 normal dışı · pencere 16:45 · oran %36.207 (21/58) · Kafka'dan 1.88 s sonra
+⚠ yığın 679: sensor-055 normal dışı · pencere 16:45 · oran %43.478 (20/46) · Kafka'dan 1.88 s sonra
+⚠ yığın 679: sensor-059 normal dışı · pencere 16:45 · oran %34.483 (20/58) · Kafka'dan 1.88 s sonra
+⚠ yığın 679: sensor-058 normal dışı · pencere 16:45 · oran %38.462 (20/52) · Kafka'dan 1.88 s sonra
+⚠ yığın 679: sensor-050 normal dışı · pencere 16:45 · oran %37.736 (20/53) · Kafka'dan 1.88 s sonra
+⚠ yığın 679: sensor-052 normal dışı · pencere 16:45 · oran %55.556 (20/36) · Kafka'dan 1.88 s sonra
+⚠ yığın 679: sensor-053 normal dışı · pencere 16:45 · oran %45.455 (20/44) · Kafka'dan 1.88 s sonra
+⚠ yığın 679: sensor-051 normal dışı · pencere 16:45 · oran %38.889 (21/54) · Kafka'dan 1.88 s sonra
+16:45:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 46 t=1796402706.865
+✎ yazma başladı alarm_tablo yığın 46 t=1796402706.865
+16:45:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 46 t=1796402709.961
+16:45:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2707 milliseconds
+✎ yazma başladı sayim yığın 47 t=1796402734.721
+16:45:37 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 47 t=1796402737.910
+✎ yazma başladı alarm_tablo yığın 47 t=1796402737.910
+16:45:40 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 47 t=1796402741.142
+16:46:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2266 milliseconds
+✎ yazma başladı sayim yığın 48 t=1796402764.315
+16:46:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2257 milliseconds
+16:46:08 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2392 milliseconds
+16:46:09 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 48 t=1796402769.737
+✎ yazma başladı alarm_tablo yığın 48 t=1796402769.737
+16:46:13 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2394 milliseconds
+16:46:13 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 48 t=1796402773.857
+✎ yazma başladı sayim yığın 49 t=1796402793.985
+16:46:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2441 milliseconds
+16:46:37 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 3005 milliseconds
+16:46:38 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 49 t=1796402798.991
+✎ yazma başladı alarm_tablo yığın 49 t=1796402799.001
+16:46:43 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2692 milliseconds
+16:46:43 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 49 t=1796402803.733
+16:47:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2236 milliseconds
+✎ yazma başladı sayim yığın 50 t=1796402824.284
+16:47:07 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 50 t=1796402828.098
+✎ yazma başladı alarm_tablo yığın 50 t=1796402828.098
+16:47:11 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+16:47:14 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2257 milliseconds
+✎ yazma bitti alarm_tablo yığın 50 t=1796402835.181
+16:47:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2266 milliseconds
+✎ yazma başladı sayim yığın 51 t=1796402854.275
+16:47:37 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 51 t=1796402858.050
+✎ yazma başladı alarm_tablo yığın 51 t=1796402858.050
+16:47:42 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2459 milliseconds
+✎ yazma bitti alarm_tablo yığın 51 t=1796402862.991
+✎ yazma başladı sayim yığın 52 t=1796402884.381
+16:48:07 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 52 t=1796402888.136
+✎ yazma başladı alarm_tablo yığın 52 t=1796402888.136

@@ -1,0 +1,18 @@
+# B6 / K-13 — watermark deneyi · etiket k13b
+
+## 1. Gerçek gecikme (Kafka dökümü, varış − olay saati) · 1,757,369 mesaj
+geç (> 10 s): 263,152 = %14.97 · geç olanlarda gecikme en az / medyan / p99 / en çok: 30.0 / 75.0 / 119.0 / 120.0 s
+basit model (gecikmesi > W olan atılır): W=60dk %0.000 · W=90s %5.001 · W=2dk %0.000 · W=150s %0.000
+
+## 2. Tablo sorgusu (sayim, 30 s'lik yığınlar = canlıdaki K-11a kayıt yolu) · referans W=60 minutes: Σ olcum_sayisi 1,753,876
+W | Σ olcum_sayisi | kayıp (tablo, ref'e göre) | Spark sayacı: atılan (tekrar ayıklama + pencere) | basit model | en büyük durum satırı | en büyük durum belleği (MB) | yığın ms medyan / p95
+60 minutes | 1,753,876 | %0.000 (0) | 0 + 0 | %0.000 | 1,754,475 | 493.4 | 3892 / 5100
+90 seconds | 1,753,858 | %0.001 (18) | 18 + 0 | %5.001 | 208,804 | 69.8 | 3852 / 5006
+2 minutes | 1,753,876 | %0.000 (0) | 0 + 0 | %0.000 | 267,061 | 77.5 | 3894 / 5042
+150 seconds | 1,753,876 | %0.000 (0) | 0 + 0 | %0.000 | 323,901 | 81.1 | 4028 / 5160
+
+## 3. Uyarı sorgusu (alarm, 2 s'lik yığınlar; tabloya yazmaz) — kayıp yalnız Spark sayacıyla
+W | yığın | girdi | atılan (tekrar ayıklama + pencere) | atılan / girdi | basit model | en büyük durum satırı | bellek (MB) | yığın ms medyan / p95
+90 seconds | 440 | 1,758,074 | 81,539 + 0 | %4.638 | %5.001 | 157,518 | 36.8 | 850 / 1036
+2 minutes | 440 | 1,758,074 | 57 + 0 | %0.003 | %0.000 | 214,619 | 56.7 | 910 / 1079
+150 seconds | 440 | 1,758,074 | 0 + 0 | %0.000 | %0.000 | 272,873 | 64.8 | 649 / 1028

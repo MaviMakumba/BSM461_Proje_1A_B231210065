@@ -1,0 +1,19 @@
+[k17e] 12:15:21 kesinti 20 s · üretici 300 s · durdurma +120 s · ek: yok
+✓ 'sensorler' silindi
+✓ 'sensorler' oluşturuldu · bölüm=3 · replika=1 · zaman=LogAppendTime
+[k17e] 12:15:44 A1 + A2 hazır
+[k17e] 12:15:44 üretici başladı t=1796386544.650
+[k17e] 12:17:44 ⏹ kafka stop t=1796386664.794
+[k17e] 12:17:46 kafka durdu (stop komutu 1.6 s sürdü)
+[k17e] 12:17:46   üretici canlı · A1 canlı · A2 canlı
+[k17e] 12:18:04 ▶ kafka start t=1796386684.917
+[k17e] 12:18:29 kafka healthy t=1796386708.957 (start'tan 24.0 s · stop'tan 44.2 s)
+[k17e] 12:18:29   A1 canlı · A2 canlı
+[k17e] 12:20:53 üretici bitti · çıkış kodu 0 · toplam 584.093 · son ilerleme:   580.199 olay gönderildi
+    41:✓ teslim: Kafka onayladı 585.243 mesaj · teslim hatası 0  · kapanışta kuyrukta kalan (kayıp) 0 · kuyruk dolu bekleme 0 tur / 0.0 s
+    a2-k17e.log: 12:17:54 ⛔ veri hattı sessiz: 10.0 s'dir hiç veri yok (Kafka ya da üretici) — sensör alarmı değil; olay saati ilerlemediği için sensör alarmları da duraklar
+    a2-k17e.log: 12:18:19 ✅ veri hattı döndü · 35.3 s hiç veri gelmedi (biriken ölçümler bu yığında; sensör susması değil)
+    a2-k17e.log: 12:21:03 ⛔ veri hattı sessiz: 10.0 s'dir hiç veri yok (Kafka ya da üretici) — sensör alarmı değil; olay saati ilerlemediği için sensör alarmları da duraklar
+[k17e] 12:21:15 A1/A2 kapandı · A1 hata satırı 0 · A2 hata satırı 1
+# Kafka'dan okunan: 585243 mesaj → kanit/b4/akis-k17e-ham.csv
+[k17e] 12:21:35 analiz bitti → kanit/b8/kesinti-k17e.txt · a2-sonuc-k17e.txt

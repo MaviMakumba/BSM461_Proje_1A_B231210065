@@ -1,0 +1,18 @@
+# B4 / K-10 — A2 yarışı · etiket k17f · koşu 307 s · eşik 3.0 s · gerçek susma 3 · alarm satırı 4
+
+## Gerçek susmalar (Kafka verisinden, olay saati)
+tur | sensor | son_olcum | donus | sure_s
+dışlanan | sensor-001 | 12:21:59 | 12:27:06 | 306.6
+başta | sensor-152 | 12:21:59 | 12:25:00 | 181.1
+sonda | sensor-019 | 12:24:59 | 12:27:06 | 126.3
+
+## Yöntem karşılaştırması
+yontem | sustu_alarm | dogru | yanlis | kosu_sonu | kacirilan (tur:sensor) | gecikme_s ortada (min/medyan/maks) | donus_gecikme_s (maks)
+tablo | 3 | 3 | 0 | 0 | - | nan / nan / nan | nan
+durum | 0 | 0 | 0 | 0 | dışlanan:sensor-001, başta:sensor-152, sonda:sensor-019 | nan / nan / nan | nan
+
+## Susma başına alarm gecikmesi (s, son gerçek ölçümden alarma; başta/dışlanan için koşu başından)
+tur | sensor | sure_s | tablo | durum | fark (durum − tablo)
+dışlanan | sensor-001 | 307 | 3.8 | YOK | -
+başta | sensor-152 | 181 | 3.8 | YOK | -
+sonda | sensor-019 | 126 | 52.7 | YOK | -

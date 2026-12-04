@@ -1,0 +1,24 @@
+# B8 tanı / K-18 — Spark S3A yazmaları SeaweedFS'te yavaş (4 Ara 2026)
+Belirti: k17a'da A1 (yalnız uyarı sorgusu, --sink yok) yığınları 8–15 s (tetik 2 s). Kesintiden ÖNCE de böyle.
+
+A1 tek başına, 90 s, --hiz 2000 (yığın süresi, veri gelen yığınlar):
+  checkpoint /tmp, konu CreateTime       : 46 yığın · medyan  801 ms · en çok  1400 · >2 s 0
+  checkpoint /tmp, konu LogAppendTime    : 45 yığın · medyan  822 ms · en çok  1563 · >2 s 0   → LogAppendTime neden değil
+  checkpoint S3                          :  7 yığın · medyan 11956 ms · en çok 12986 · >2 s 7   → neden S3'e yazma
+  checkpoint S3 + marker.retention=keep  : 46 yığın · medyan  950 ms · en çok  2248 · >2 s 1
+  checkpoint S3, B deney artıkları silindikten sonra (16.951 nesne; varsayılan ayar):
+                                         :  7 yığın · medyan 12103 ms · en çok 15245 · >2 s 7   → "birikim" varsayımı ÇÜRÜDÜ
+
+boto3 (araclar konteyneri) tek istekler: put 2,2 ms · get 1,4 ms · list 4–23 ms · copy 7 ms · dizin işareti DELETE 2–7 ms (hızlı)
+Spark içinden S3A, tek iş parçacığı (10 tekrar, medyan): create+write+close 29 ms (keep: 9) · rename 27 (20) · exists 3 (2) ·
+  listStatus 7 (4) · delete 11 (7)
+Spark içinden S3A, 8 iş parçacığı eşzamanlı, kardeş klasörlerde 5 × (create + rename)  [is/olcum/b8_s3a_tani.py]:
+  varsayılan (işaretleri sil) : duvar 5173 ms · işlem başına ort 511 ms · en kötü 1033 ms
+  keep                        : duvar  229 ms · işlem başına ort  43 ms · en kötü   44 ms
+  spark-defaults.conf'a eklendikten sonra (ek --conf yok): duvar 238 ms · ort 45 ms
+
+SeaweedFS günlüğü (varsayılan ayarla koşarken): "deleteDirectoryMarker: failed to delete islenmis/_checkpoint/...: rpc error:
+  code = Canceled desc = context canceled" — 15 dk'da ~1.750 satır; keep ile 0.
+Yorum: S3A (hadoop-aws 3.3.4) her dosya yazışından sonra bütün üst klasörlerin dizin işaretlerini siler. Durum deposu 8 bölümü
+  aynı anda yazar → aynı üst klasörlere eşzamanlı silme → SeaweedFS (4.48) filer'da çakışma/iptal → S3A bekleyip yeniden dener.
+Açık soru: B5–B7'de A1 yığınları 2–3 s idi (k10b1); bugün neden 12 s olduğu bilinmiyor (SeaweedFS 13 saat önce kill ile kapanmıştı).

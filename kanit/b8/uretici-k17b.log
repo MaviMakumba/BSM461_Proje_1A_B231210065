@@ -1,0 +1,39 @@
+%6|1796385120.977|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 120547ms in state UP)
+%3|1796385121.436|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 1ms in state CONNECT)
+%3|1796385121.695|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1796385130.740|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 7870ms in state CONNECT)
+%3|1796385151.571|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 0ms in state CONNECT)
+→ Kafka 'sensorler' · acks=all · idempotent=açık
+→ Kafka 'sensorler' konusuna saniyede ~2000 olay · geç oranı 0.15 (en fazla 2 dk) · Ctrl+C ile dur
+  1.938 olay gönderildi
+  21.390 olay gönderildi
+  40.846 olay gönderildi
+  60.303 olay gönderildi
+  81.715 olay gönderildi
+  101.170 olay gönderildi
+  120.642 olay gönderildi
+  140.111 olay gönderildi
+  161.482 olay gönderildi
+  180.951 olay gönderildi
+  200.444 olay gönderildi
+  221.891 olay gönderildi
+  241.328 olay gönderildi
+  260.772 olay gönderildi
+  280.246 olay gönderildi
+  301.676 olay gönderildi
+  321.157 olay gönderildi
+  340.620 olay gönderildi
+  360.074 olay gönderildi
+  381.474 olay gönderildi
+  400.961 olay gönderildi
+  420.430 olay gönderildi
+  441.854 olay gönderildi
+  461.320 olay gönderildi
+  480.781 olay gönderildi
+  500.263 olay gönderildi
+  521.686 olay gönderildi
+  541.142 olay gönderildi
+  560.601 olay gönderildi
+  580.041 olay gönderildi
+  581.982 olay gönderildi
+✓ toplam 583.933 olay

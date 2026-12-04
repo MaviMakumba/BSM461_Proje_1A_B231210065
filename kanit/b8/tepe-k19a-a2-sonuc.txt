@@ -1,0 +1,26 @@
+# B4 / K-10 — A2 yarışı · etiket k19a · koşu 1690 s · eşik 3.0 s · gerçek susma 7 · alarm satırı 12
+
+## Gerçek susmalar (Kafka verisinden, olay saati)
+tur | sensor | son_olcum | donus | sure_s
+dışlanan | sensor-001 | 12:29:13 | 12:57:23 | 1690.0
+başta | sensor-019 | 12:29:13 | 12:30:00 | 46.8
+ortada | sensor-114 | 12:29:59 | 12:35:00 | 300.3
+ortada | sensor-076 | 12:39:59 | 12:45:00 | 300.7
+ortada | sensor-171 | 12:44:59 | 12:50:00 | 300.6
+ortada | sensor-038 | 12:49:59 | 12:55:00 | 300.8
+sonda | sensor-133 | 12:54:59 | 12:57:23 | 143.9
+
+## Yöntem karşılaştırması
+yontem | sustu_alarm | dogru | yanlis | kosu_sonu | kacirilan (tur:sensor) | gecikme_s ortada (min/medyan/maks) | donus_gecikme_s (maks)
+tablo | 7 | 7 | 0 | 0 | - | 3.9 / 4.1 / 4.1 | 1.4
+durum | 0 | 0 | 0 | 0 | dışlanan:sensor-001, başta:sensor-019, ortada:sensor-114, ortada:sensor-076, ortada:sensor-171, ortada:sensor-038, sonda:sensor-133 | nan / nan / nan | nan
+
+## Susma başına alarm gecikmesi (s, son gerçek ölçümden alarma; başta/dışlanan için koşu başından)
+tur | sensor | sure_s | tablo | durum | fark (durum − tablo)
+dışlanan | sensor-001 | 1690 | 5.7 | YOK | -
+başta | sensor-019 | 47 | 5.7 | YOK | -
+ortada | sensor-114 | 300 | 4.1 | YOK | -
+ortada | sensor-076 | 301 | 3.9 | YOK | -
+ortada | sensor-171 | 301 | 4.0 | YOK | -
+ortada | sensor-038 | 301 | 4.1 | YOK | -
+sonda | sensor-133 | 144 | 3.6 | YOK | -

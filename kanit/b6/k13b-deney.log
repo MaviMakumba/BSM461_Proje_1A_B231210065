@@ -1,0 +1,11 @@
+[k13b] 16:50:50 konu sıfırlanıyor · üretici 900 s · geç oranı 0.15
+[k13b] 17:06:14 kayıt bitti · toplam 1.754.580
+# Kafka'dan okunan: 1758074 mesaj → kanit/b4/akis-k13b-ham.csv
+[k13b] sayim W=60 minutes bitti · 153 s
+[k13b] sayim W=90 seconds bitti · 148 s
+[k13b] sayim W=2 minutes bitti · 149 s
+[k13b] sayim W=150 seconds bitti · 157 s
+[k13b] alarm W=90 seconds bitti · 389 s
+[k13b] alarm W=2 minutes bitti · 436 s
+[k13b] alarm W=150 seconds bitti · 339 s
+[k13b] 17:36:38 analiz bitti → kanit/b6/k13-sonuc-k13b.txt
