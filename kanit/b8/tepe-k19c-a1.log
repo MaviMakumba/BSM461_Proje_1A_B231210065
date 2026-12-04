@@ -1,0 +1,34 @@
+
+:::: ERRORS
+	unknown resolver null
+
+	unknown resolver null
+
+	unknown resolver null
+
+
+13:30:28 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+13:30:52 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+13:30:52 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+13:30:53 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+✎ yazma başladı sayim yığın 0 t=1796391060.217
+13:31:00 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 8221 milliseconds
+✎ yazma bitti sayim yığın 0 t=1796391062.493
+✎ yazma başladı alarm_tablo yığın 0 t=1796391062.493
+✎ yazma bitti alarm_tablo yığın 0 t=1796391063.433
+HAZIR — veri bekleniyor
+13:31:08 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2567 milliseconds
+13:31:11 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2533 milliseconds
+13:31:26 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2565 milliseconds
+13:31:33 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2958 milliseconds
+✎ yazma başladı alarm_tablo yığın 1 t=1796391095.671
+13:31:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 3192 milliseconds
+13:31:37 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti alarm_tablo yığın 1 t=1796391097.680
+✎ yazma başladı sayim yığın 1 t=1796391097.680
+13:31:38 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2619 milliseconds
+13:31:41 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+13:31:41 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2518 milliseconds
+✎ yazma bitti sayim yığın 1 t=1796391101.414
