@@ -27,7 +27,8 @@ def p99_degeri_oku():
 
 
 def akis_senkronize_et():
-    """B5'te üretilen Delta tablolarını (akis_iot_a1, akis_iot_a2) delta_scan ile okuyup MongoDB'ye aktarır."""
+    """B5/B6 Delta tablolarını (akis_iot_a1, akis_iot_a2) delta_scan ile okuyup MongoDB'ye aktarır."""
+    durum = {"a1_canli": False, "a2_canli": False}
     try:
         import duckdb
         from ortak import S3_ADRES, S3_ANAHTAR, S3_GIZLI
@@ -37,13 +38,17 @@ def akis_senkronize_et():
             for s in db.sensor_ozet.find({}, {"_id": 0, "sensor_id": 1, "bolge": 1, "model": 1})
         }
         con = None
-        for tablo_adi, kol_adi in [("akis_iot_a1", "akis_a1_anomali"), ("akis_iot_a2", "akis_a2_susan")]:
+        for anahtar, tablo_adi, kol_adi in [
+            ("a1_canli", "akis_iot_a1", "akis_a1_anomali"),
+            ("a2_canli", "akis_iot_a2", "akis_a2_susan"),
+        ]:
             nesneler = istemci.list_objects_v2(Bucket="tablolar", Prefix=f"{tablo_adi}/_delta_log/").get("Contents", [])
             if nesneler:
+                durum[anahtar] = True
                 if con is None:
                     con = duckdb.connect()
                     con.execute(
-                        f"INSTALL delta; LOAD delta; LOAD httpfs; "
+                        f"LOAD delta; LOAD httpfs; "
                         f"SET s3_endpoint='{S3_ADRES.split('//')[1]}'; SET s3_use_ssl=false; "
                         f"SET s3_url_style='path'; SET s3_access_key_id='{S3_ANAHTAR}'; "
                         f"SET s3_secret_access_key='{S3_GIZLI}'; SET s3_region='us-east-1';"
@@ -60,9 +65,12 @@ def akis_senkronize_et():
                         k["model"] = bilgi.get("model", "-")
                     db[kol_adi].delete_many({})
                     db[kol_adi].insert_many(kayitlar)
+            else:
+                print(f"[PANO BİLGİ] s3://tablolar/{tablo_adi} bulunamadı; Z6 başlangıç örnek verisi gösteriliyor.", file=sys.stderr)
     except Exception as e:
         print(f"[PANO UYARI] Akış tablosu senkronizasyon hatası: {e}", file=sys.stderr)
         traceback.print_exc(file=sys.stderr)
+    return durum
 
 
 HTML_PANO = """<!DOCTYPE html>
@@ -80,12 +88,13 @@ HTML_PANO = """<!DOCTYPE html>
   .kart .deger { font-size: 24px; font-weight: 700; margin-top: 6px; color: #f8fafc; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .panel { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
-  h2 { font-size: 15px; margin: 0 0 12px 0; color: #f1f5f9; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+  h2 { font-size: 15px; margin: 0 0 12px 0; color: #f1f5f9; border-bottom: 1px solid #334155; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #334155; }
   th { color: #94a3b8; font-weight: 600; }
   .rozet-kirmizi { background: #7f1d1d; color: #fecaca; padding: 2px 8px; border-radius: 99px; font-size: 11px; }
   .rozet-yesil { background: #14532d; color: #bbf7d0; padding: 2px 8px; border-radius: 99px; font-size: 11px; }
+  .rozet-uyari { background: #78350f; color: #fde68a; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
   select, button { background: #0f172a; color: #e2e8f0; border: 1px solid #475569; padding: 6px 10px; border-radius: 6px; font-size: 13px; }
   button { cursor: pointer; background: #0284c7; border-color: #0284c7; font-weight: 600; }
 </style>
@@ -122,16 +131,16 @@ HTML_PANO = """<!DOCTYPE html>
       </table>
     </div>
     <div class="panel">
-      <h2>Son Eşik Aşımı Uyarıları (A1 Akış · Oran)</h2>
+      <h2><span>Son Eşik Aşımı Uyarıları (A1 Akış · Oran)</span><span id="etiket-a1"></span></h2>
       <table>
-        <thead><tr><th>Sensör</th><th>Bölge</th><th>Değer / Oran</th><th>Zaman</th><th>Durum</th></tr></thead>
+        <thead><tr><th>Sensör</th><th>Bölge</th><th>Oran (%)</th><th>Pencere Bitiş</th><th>Durum</th></tr></thead>
         <tbody id="tb-anomali"></tbody>
       </table>
     </div>
   </div>
 
   <div class="panel" style="margin-top:18px;">
-    <h2>Susan Sensör İzleme Tablosu (A2 Akış · son_gorulme)</h2>
+    <h2><span>Susan Sensör İzleme Tablosu (A2 Akış · 3 sn Eşik)</span><span id="etiket-a2"></span></h2>
     <table>
       <thead><tr><th>Sensör</th><th>Bölge</th><th>Model</th><th>Son Görülme</th><th>Suskunluk</th><th>Durum</th></tr></thead>
       <tbody id="tb-susan"></tbody>
@@ -152,13 +161,21 @@ async function yukle() {
     `<tr><td><b>${s.sensor_id}</b></td><td>${s.bolge}</td><td>${s.model}</td><td>${s.ort_sicaklik} °C</td><td><span class="rozet-kirmizi">${s.anomali_sayisi}</span></td></tr>`
   ).join("");
 
-  const anom = await (await fetch("/api/anomaliler" + q)).json();
+  const anomResp = await (await fetch("/api/anomaliler" + q)).json();
+  const anom = Array.isArray(anomResp) ? anomResp : anomResp.kayitlar;
+  document.getElementById("etiket-a1").innerHTML = anomResp.canli_delta
+    ? '<span class="rozet-yesil">CANLI DELTA AKIŞI</span>'
+    : '<span class="rozet-uyari">ÖRNEK VERİ (Z6 · DELTA YOK)</span>';
   document.getElementById("tb-anomali").innerHTML = anom.slice(0, 10).map(a => {
     const oran = a.en_kotu_dk_oran !== undefined ? a.en_kotu_dk_oran : a.deger;
-    return `<tr><td><b>${a.anahtar}</b></td><td>${a.bolge || "-"}</td><td>${oran}</td><td>${String(a.pencere_bit || "").slice(0,19)}</td><td><span class="rozet-kirmizi">EŞİK AŞILDI</span></td></tr>`;
+    return `<tr><td><b>${a.anahtar}</b></td><td>${a.bolge || "-"}</td><td>%${oran}</td><td>${String(a.pencere_bit || "").slice(0,19)}</td><td><span class="rozet-kirmizi">EŞİK AŞILDI</span></td></tr>`;
   }).join("");
 
-  const susan = await (await fetch("/api/susan" + q)).json();
+  const susanResp = await (await fetch("/api/susan" + q)).json();
+  const susan = Array.isArray(susanResp) ? susanResp : susanResp.kayitlar;
+  document.getElementById("etiket-a2").innerHTML = susanResp.canli_delta
+    ? '<span class="rozet-yesil">CANLI DELTA AKIŞI</span>'
+    : '<span class="rozet-uyari">ÖRNEK VERİ (Z6 · DELTA YOK)</span>';
   document.getElementById("tb-susan").innerHTML = susan.slice(0, 10).map(s =>
     `<tr><td><b>${s.anahtar}</b></td><td>${s.bolge || "-"}</td><td>${s.model || "-"}</td><td>${String(s.son_gorulme || "-").slice(0,19)}</td><td>${Math.round(s.deger || 0)} sn</td><td><span class="${s.esik_asildi ? 'rozet-kirmizi' : 'rozet-yesil'}">${s.esik_asildi ? 'SUSKUN' : 'AKTİF'}</span></td></tr>`
   ).join("");
@@ -213,17 +230,17 @@ class PanoHandler(BaseHTTPRequestHandler):
             kayit = db.sensor_ozet.find_one({"sensor_id": sid}, {"_id": 0})
             self.json_gonder(kayit or {"hata": "Sensör bulunamadı"}, 200 if kayit else 404)
         elif yol == "/api/anomaliler":
-            akis_senkronize_et()
+            durum = akis_senkronize_et()
             filtre = {"esik_asildi": True}
             if bolge:
                 filtre["bolge"] = bolge
             kayitlar = list(db.akis_a1_anomali.find(filtre, {"_id": 0}).sort("pencere_bit", DESCENDING).limit(50))
-            self.json_gonder(kayitlar)
+            self.json_gonder({"canli_delta": durum["a1_canli"], "kayitlar": kayitlar})
         elif yol == "/api/susan":
-            akis_senkronize_et()
+            durum = akis_senkronize_et()
             filtre = {"bolge": bolge} if bolge else {}
             kayitlar = list(db.akis_a2_susan.find(filtre, {"_id": 0}).sort("deger", DESCENDING).limit(50))
-            self.json_gonder(kayitlar)
+            self.json_gonder({"canli_delta": durum["a2_canli"], "kayitlar": kayitlar})
         else:
             self.json_gonder({"hata": "Bilinmeyen uç nokta"}, 404)
 
