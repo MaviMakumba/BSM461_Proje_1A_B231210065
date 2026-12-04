@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
 sys.path.insert(0, "/kit/araclar")
-from pymongo import MongoClient, DESCENDING, ASCENDING
+from pymongo import MongoClient, DESCENDING
 from ortak import MONGO_ADRES, s3
 
 client = MongoClient(MONGO_ADRES)
@@ -38,25 +38,28 @@ def akis_senkronize_et():
             for s in db.sensor_ozet.find({}, {"_id": 0, "sensor_id": 1, "bolge": 1, "model": 1})
         }
         con = None
+        endpoint = S3_ADRES.split("//")[1]
         for anahtar, tablo_adi, kol_adi in [
             ("a1_canli", "akis_iot_a1", "akis_a1_anomali"),
             ("a2_canli", "akis_iot_a2", "akis_a2_susan"),
         ]:
             nesneler = istemci.list_objects_v2(Bucket="tablolar", Prefix=f"{tablo_adi}/_delta_log/").get("Contents", [])
             if nesneler:
-                durum[anahtar] = True
                 if con is None:
                     con = duckdb.connect()
+                    con.execute("LOAD delta; LOAD httpfs;")
                     con.execute(
-                        f"LOAD delta; LOAD httpfs; "
-                        f"SET s3_endpoint='{S3_ADRES.split('//')[1]}'; SET s3_use_ssl=false; "
-                        f"SET s3_url_style='path'; SET s3_access_key_id='{S3_ANAHTAR}'; "
-                        f"SET s3_secret_access_key='{S3_GIZLI}'; SET s3_region='us-east-1';"
+                        f"CREATE OR REPLACE SECRET s3_yerel ("
+                        f"TYPE S3, KEY_ID '{S3_ANAHTAR}', SECRET '{S3_GIZLI}', "
+                        f"REGION 'us-east-1', ENDPOINT '{endpoint}', URL_STYLE 'path', USE_SSL false);"
                     )
-                kayitlar = con.execute(
-                    f"SELECT * FROM delta_scan('s3://tablolar/{tablo_adi}') "
-                    f"ORDER BY pencere_bit DESC LIMIT 500"
-                ).fetchdf().to_dict(orient="records")
+                df = con.execute(f"SELECT * FROM delta_scan('s3://tablolar/{tablo_adi}')").fetchdf()
+                for sirala_kol in ("pencere_bit", "guncellendi", "pencere_bas"):
+                    if sirala_kol in df.columns:
+                        df = df.sort_values(by=sirala_kol, ascending=False)
+                        break
+                kayitlar = df.head(500).to_dict(orient="records")
+                durum[anahtar] = True
                 if kayitlar:
                     for k in kayitlar:
                         bilgi = sensor_harita.get(k.get("anahtar"), {})
@@ -65,8 +68,6 @@ def akis_senkronize_et():
                         k["model"] = bilgi.get("model", "-")
                     db[kol_adi].delete_many({})
                     db[kol_adi].insert_many(kayitlar)
-            else:
-                print(f"[PANO BİLGİ] s3://tablolar/{tablo_adi} bulunamadı; Z6 başlangıç örnek verisi gösteriliyor.", file=sys.stderr)
     except Exception as e:
         print(f"[PANO UYARI] Akış tablosu senkronizasyon hatası: {e}", file=sys.stderr)
         traceback.print_exc(file=sys.stderr)
@@ -133,7 +134,7 @@ HTML_PANO = """<!DOCTYPE html>
     <div class="panel">
       <h2><span>Son Eşik Aşımı Uyarıları (A1 Akış · Oran)</span><span id="etiket-a1"></span></h2>
       <table>
-        <thead><tr><th>Sensör</th><th>Bölge</th><th>Oran (%)</th><th>Pencere Bitiş</th><th>Durum</th></tr></thead>
+        <thead><tr><th>Sensör</th><th>Bölge</th><th>Oran (%)</th><th>Pencere / Güncelleme</th><th>Durum</th></tr></thead>
         <tbody id="tb-anomali"></tbody>
       </table>
     </div>
@@ -167,8 +168,10 @@ async function yukle() {
     ? '<span class="rozet-yesil">CANLI DELTA AKIŞI</span>'
     : '<span class="rozet-uyari">ÖRNEK VERİ (Z6 · DELTA YOK)</span>';
   document.getElementById("tb-anomali").innerHTML = anom.slice(0, 10).map(a => {
-    const oran = a.en_kotu_dk_oran !== undefined ? a.en_kotu_dk_oran : a.deger;
-    return `<tr><td><b>${a.anahtar}</b></td><td>${a.bolge || "-"}</td><td>%${oran}</td><td>${String(a.pencere_bit || "").slice(0,19)}</td><td><span class="rozet-kirmizi">EŞİK AŞILDI</span></td></tr>`;
+    const oran = a.en_kotu_dk_oran !== undefined && a.en_kotu_dk_oran !== null ? a.en_kotu_dk_oran : a.deger;
+    const zaman = String(a.pencere_bit || a.guncellendi || a.pencere_bas || "").slice(0,19);
+    const rozet = a.esik_asildi ? '<span class="rozet-kirmizi">EŞİK AŞILDI</span>' : '<span class="rozet-yesil">NORMAL</span>';
+    return `<tr><td><b>${a.anahtar}</b></td><td>${a.bolge || "-"}</td><td>%${oran}</td><td>${zaman}</td><td>${rozet}</td></tr>`;
   }).join("");
 
   const susanResp = await (await fetch("/api/susan" + q)).json();
@@ -234,7 +237,10 @@ class PanoHandler(BaseHTTPRequestHandler):
             filtre = {"esik_asildi": True}
             if bolge:
                 filtre["bolge"] = bolge
-            kayitlar = list(db.akis_a1_anomali.find(filtre, {"_id": 0}).sort("pencere_bit", DESCENDING).limit(50))
+            kayitlar = list(db.akis_a1_anomali.find(filtre, {"_id": 0}).sort("deger", DESCENDING).limit(50))
+            if not kayitlar:
+                genel_filtre = {"bolge": bolge} if bolge else {}
+                kayitlar = list(db.akis_a1_anomali.find(genel_filtre, {"_id": 0}).sort("deger", DESCENDING).limit(50))
             self.json_gonder({"canli_delta": durum["a1_canli"], "kayitlar": kayitlar})
         elif yol == "/api/susan":
             durum = akis_senkronize_et()
