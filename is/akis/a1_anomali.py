@@ -40,6 +40,7 @@ B5 / K-11 — Delta çıktısı (oran kipi): s3a://tablolar/akis_iot_a1, satır 
 import argparse
 import csv
 import os
+import sys
 import threading
 import time
 
@@ -201,6 +202,9 @@ def oran_tanimi(kaynak):
 oran = oran_tanimi(isaretli)
 oran_uyari = oran_tanimi(isaretli_ham) if a.uyari_tekrar == "yok" else oran    # K-19
 if a.uyari_tekrar == "yok":          # güvenlik incelemesi (4 Ara): birebir tekrar edilen anormal mesaj uyarı yolunda sıçrama sayısını şişirir
+    # → yalnız deneyde: gerçek tabloya/checkpoint'e yazan (varsayılan) işte açılamaz
+    if a.tablo == ap.get_default("tablo") or a.checkpoint == ap.get_default("checkpoint"):
+        sys.exit("--uyari-tekrar yok yalnız deney tablosu + deney checkpoint'i ile çalışır (K-19 deneyi); gerçek iş ayıklamalı kalır")
     print("!! --uyari-tekrar yok: UYARI yolunda tekrar ayıklama KAPALI — aynı mesajın tekrarı sıçrama sayısını artırır "
           "(tablo yolu ayıklamaya devam eder). Yalnız K-19 deneyi için; varsayılan 'ayni'.", flush=True)
 isaretli_once = set()

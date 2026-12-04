@@ -1,0 +1,6 @@
+[k19d] 13:35:15 üretici 2 × 2.000/s · ataklar 5,300 × 30 s
+[k19d] 13:35:53 A1 + A2 hazır · ilk atak penceresi 13:40 UTC · bitiş 13:56:30 UTC
+[k19d] 13:43:48 üretici 1:  · 
+[k19d] 13:43:48 üretici 2:  · 
+[k19d] 13:43:50 analiz bitti → kanit/b8/tepe-k19d-a1-sonuc.txt, tepe-k19d-a2-sonuc.txt, tepe-k19d-bellek.csv
+[k19d] YARIM: Docker Desktop 13:43 UTC'de kapandı (bellek); yalnız 1. atak (konum 5) ölçüldü: tespit 3,62 s (k19b'de 4,47 s) · hazırdan sonraki 440 s'de 2 s'yi aşan uyarı yığını 22 (k19b'de aynı sürede 75) · üretici günlükleri boş, analiz çıktıları silindi
