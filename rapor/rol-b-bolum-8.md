@@ -229,15 +229,29 @@ canlıdaki gibiydi ve herkes birebir aynı veriyi gördü; fark yalnız W'den ge
 | **2,5 dk** | **%0** | **%0** | **60 / 74 MB** |
 | 3 dk | %0 | %0 | 71 / 125 MB |
 
-**Kart oranı 0,15:** [k13b ölçümü yapılacak: aynı betik, `gec_orani 0.15`, W = 90 s / 2 dk / 2,5 dk. Sonuç gelene kadar bu satıra sayı yazılmaz.]
+**Kart oranı 0,15 (`kanit/b6/k13-sonuc-k13b.txt`).** 1.757.369 ölçümün %14,97'si geç; gecikme 30,0 … 120,0 s (medyan 75 s).
+
+| W | Uyarı yolu kayıp | Tablo yolu kayıp | Durum belleği (uyarı / tablo) |
+|---|---|---|---|
+| 90 s | %4,64 (81.539 ölçüm) | %0,001 (18) | 37 / 70 MB |
+| 2 dk | **%0,003** (57 ölçüm) | %0 | 57 / 78 MB |
+| **2,5 dk** | **%0** | **%0** | **65 / 81 MB** |
+
+**İki oranın karşılaştırması (kaçırılan ölçüm):**
+
+| W | Geç oranı 0,3 | Geç oranı 0,15 (kart) |
+|---|---|---|
+| 2 dk | 4.646 (%0,265) — kart sınırını aşar | 57 (%0,003) — sınırın altında |
+| 2,5 dk | 0 | 0 |
 
 Gözlemler:
 - Uyarı yolu basit modele uyuyor: kayıp ≈ P(gecikme > W).
 - Tablo yolu daha az kaybediyor, çünkü 30 s'de bir çalıştığı için geç ölçüm fiilen ~W + 30 s bekleyebiliyor.
-- 2 dk, ölçülen en büyük gecikmenin tam kendisi; payı sıfır olduğu için sınırdaki ölçümler atılıyor.
+- 2 dk, ölçülen en büyük gecikmenin tam kendisi; payı sıfır olduğu için sınırdaki ölçümler atılıyor. Kart oranında bu kayıp sınırın altında
+  kalıyor, iki kat geç veride aşıyor.
 - Tablo kaybı Spark'ın kendi sayacıyla tutuyor (593 ↔ 593).
 
-**Seçim: W = 2,5 dk** — kartın 2 dk'sı artı 30 s pay. İki yolda da kayıp 0. Bedeli 2 dk'ya göre birkaç on MB durum belleği; yığın süreleri değişmedi.
+**Seçim: W = 2,5 dk** — kartın 2 dk'sı artı 30 s pay. İki geç-veri oranında ve iki yolda da kayıp 0. Bedeli 2 dk'ya göre birkaç on MB durum belleği; yığın süreleri değişmedi.
 3 dk kayıpta ek kazanç getirmedi ama tablo yolunda belleği 74 → 125 MB yaptı.
 
 **Varsayım:** Gerçek gecikmeler kartı 30 s'den fazla aşarsa kayıp yeniden başlar.
@@ -293,7 +307,7 @@ B8'de sorgular Kafka kesintisinde de düştü. Artık aynı checkpoint'ten kendi
 |---|---|---|
 | Uyarı ≤ 5 s (A1) | 40/40 atak, en çok 3,67 s; tablo yazarken 20/20 ≤ 3,56 s | `kanit/b3/enjeksiyon-sonuc-enj2.txt`, `kanit/b5/a1-sonuc-dog1.txt` |
 | Uyarı ≤ 5 s (A2) | koşu ortası susma 4,2–4,4 s | `kanit/b6/a2-sonuc-k10b1.txt` |
-| Kayıp ≤ %0,1 (geç veri) | W = 2,5 dk'da %0 (geç oranı 0,3); kart oranı 0,15 [k13b] | `kanit/b6/k13-sonuc-k13a.txt` |
+| Kayıp ≤ %0,1 (geç veri) | W = 2,5 dk'da %0 (geç oranı 0,3 ve 0,15) | `kanit/b6/k13-sonuc-k13a.txt`, `k13-sonuc-k13b.txt` |
 | Kayıp/çift (çökme) | 3 × kill -9: kayıp 0, çift 0 | `kanit/b7/k14-sonuc-k14a.txt` |
 | Tepe ×2 | [K-19 ölçümü sürüyor] | `kanit/b8/tepe-*` |
 
