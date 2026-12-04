@@ -510,7 +510,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
 
   | | yazmasız | append her yığında | MERGE her yığında |
   |---|---|---|---|
-  | yığın süresi medyan / en çok | **1,2 / 3,5 s** | 16,0 / 19,7 s | 17,3 / 18,4 s |
+  | yığın süresi medyan / en çok | **1,2 / 3,5 s** | 16,0 / 19,7 s | 17,3 / 18,3 s |
   | 2 s'yi aşan yığın | %2 | %100 | %100 |
 
   Fark MERGE↔append değil, Delta'ya yazmanın kendisi. Tanı (`kanit/b5/delta-yazma-tani.txt`): akış dışında tek başına 200 satırlık MERGE
@@ -725,7 +725,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   | k17d · 20 s · **acks=0** (tek koşu) | 45,7 s | 41,9 s | bekletti; 78.895 ölçüm kuyrukta | **1** (583.945 → 583.944) | beklediler | 0 |
   | k17c · 90 s · acks=all | 114,3 s | — (sonra hiç yazılmadı) | **53,5. s'de `BufferError: Queue full` ile ÇÖKTÜ** (librdkafka TERMINATE damgası); kuyruktaki 100.000 mesaj (14,3 MB) kayboldu | ~100.000 mesaj + çökmeden sonraki her şey | **A2 67,7 s, A1 68,7 s'de düştü** (`No resolvable bootstrap urls` — Docker `kafka` adını DNS'ten kaldırıyor), Kafka dönünce **başlamadılar** | 0 — ama hat tümden durunca **hiç alarm yok** |
 
-  - Kuyrukta bekleyenlerin varış gecikmesi medyan 21–25 s, en çok 120 s (bu ölçü varış − olay saati; üretici geç olayları zaten 30–120 s geriye tarihlediği için en büyük değer kurgulanmış gecikmedir, kesinti değil). **Watermark'a takılan 0** (her koşu) (benzetim: `b8_kesinti_analiz.py` §5, mesajlar varış sırasıyla, W 150 s; Spark'ın kendi atılan-satır sayacı bu koşularda kaydedilmedi).
+  - Kuyrukta bekleyenlerin varış gecikmesi medyan 21–25 s, en çok 120 s (bu ölçü varış − olay saati; B6'da Kafka dökümünden ölçülen geç ölçüm gecikmesi 30,0–120,0 s, `kanit/b6/k13-sonuc-k13a.txt` → en büyük değer geç verinin kendi gecikmesidir, kesinti değil). **Watermark'a takılan 0** (her koşu) (benzetim: `b8_kesinti_analiz.py` §5, mesajlar varış sırasıyla, W 150 s; Spark'ın kendi atılan-satır sayacı bu koşularda kaydedilmedi).
   - k17b'de A1 yığını medyan 0,84 s (K-18 öncesi k17a'da 12 s).
   - "Delik" sezgisi (5 s'lik dilim sayımı) yanıltıcı çıktı: tek saniyelik düşüşler kesintiden önce de var (üretici döngüsü ~40 s'de bir saniye
     kayıyor) → kayıp yalnız üretici ↔ Kafka sayımıyla ölçülür.
@@ -752,7 +752,7 @@ Kitteki `is/akis_iskelet.py` yorumu "%5, 1–10 dk" der — bu genel bir örnek;
   - Sorgu düşüş nedeni her seferinde `Failed to create new KafkaAdminClient` (ad çözülemiyor); yeniden başlatma döngüsü Kafka dönene
     kadar 5–12 s'de bir denedi.
 - **Seçilmeyen alternatifler:** üretici için "yalnız kuyruğu büyüt" (çökme sınırını öteler, kayıp yine sessiz kalır) ve "yalnız geri basınç,
-  kuyruk 100.000" (çökme biter ama ~50 s'den sonra ölçüm üretilmez → veri deliği); Spark için dışarıdan kabuk döngüsüyle yeniden başlatma
+  kuyruk 100.000" (çökme biter ama kuyruk dolduktan sonra — k17c'de 53,5. s — üretici bekler ve ölçüm üretilmez → veri deliği); Spark için dışarıdan kabuk döngüsüyle yeniden başlatma
   (her seferinde Spark açılışı 17–47 s, B7) ve yalnız belgeleme. A2 için "hat alarmı yok, belgele".
 - **Bedeli:** 500.000 mesajlık kuyruk ≈ 71 MB bellek (hesap: k17c'de 100.000 mesaj = 14,26 MB, librdkafka'nın kendi sayımı); varsayılan 300 s'den uzun kesintide mesajlar zaman aşımına uğrar (artık sayılıp yazılır, sessiz değil).
   Geri basınçta üretici bekler → sensörün kendi belleği yoksa o süredeki ölçüm üretilmez. Yeniden başlatma döngüsü Kafka gelene kadar günlüğü
@@ -850,7 +850,8 @@ En kötü yığın **1.070 ms** (5.000 ms sınırının çok altında). Soğuk b
 | `bolge` (7 anahtar) | **1,700** (17.147 / 33.553 / 66.341) | – | – |
 | anahtarsız | **1,007** | – | – |
 Not: Aynı anahtar, üretici (Python/librdkafka) ve Spark (Java istemci) ile farklı bölüme düşebiliyor (1,105 ↔ 1,064).
-Muhtemel neden: iki istemcinin varsayılan hash yöntemi farklı (**doğrulanmadı**). Pratik sonucu şu: aynı konuya iki farklı
+Neden: iki istemcinin varsayılan hash yöntemi farklı — **doğrulandı (4 Ara, `kanit/b8/bolumleyici-dogrulama.txt`):** Python üreticisinin
+yazdığı 201 anahtarın 201'i librdkafka'nın `crc32 % 3` formülüyle, yalnız 59'u Java'nın `murmur2 % 3` formülüyle uyuşuyor (3 bölümde rastlantı ≈ 1/3). Pratik sonucu şu: aynı konuya iki farklı
 istemci yazarsa anahtar başına sıra garantisi bozulabilir.
 Yan bulgu: 53 mesajda `bolge` eksik (%0,045) → C'nin kirli veri sayımına.
 
