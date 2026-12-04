@@ -508,16 +508,16 @@ silindiği için aynı saldırı tekrar uyarıldı (20 saldırı → 40 uyarı; 
 zararsızdı. 90 saniyelik kesintide sistem üç yerden kırıldı. Üçünü düzelttim, aynı deneyi tekrarladım: 90 saniyede de kayıp sıfır.
 
 **Benzetme — postane kapanırsa:** Üretici, mektupları postaneye (Kafka) götüren kurye gibi. Postane kapalıysa kurye mektupları çantasında
-bekletir (yerel kuyruk). Çanta 100.000 mektup alıyor; saniyede 2.000 mektupla ~50 saniyede doluyor.
+bekletir (yerel kuyruk). Çanta 100.000 mektup alıyor; saniyede 2.000 mektupla doldu ve kurye 53,5. saniyede çöktü (ölçülen).
 - Kitin kuryesi çanta dolunca **çantayı yere atıp gidiyordu** (program çöküyor, içindeki 100.000 mektup kayboluyor).
-- Benim kuryem çanta dolunca **bekliyor** (geri basınç), çantası da daha büyük (500.000 ≈ 4 dakika). Her mektup için "teslim edildi" fişi alıyor.
+- Benim kuryem çanta dolunca **bekliyor** (geri basınç), çantası da daha büyük (500.000 mektup; hesapla ≈ 4 dakikalık veri). Her mektup için "teslim edildi" fişi alıyor.
 
 **Kavramlar:**
 - *Yerel kuyruk:* üreticinin, Kafka'ya henüz gidemeyen mesajları tuttuğu bellek.
 - *Geri basınç (backpressure):* aşağısı yetişemiyorsa yukarının yavaşlaması/beklemesi — taşıp kaybetmek yerine.
 - *Teslim raporu:* Kafka'nın "bu mesajı yazdım" onayı; kitte hiç sayılmıyordu, "toplam" satırı yalnız gönderilmeye çalışılanı sayıyordu.
 - *LogAppendTime:* mesajın saatini Kafka basar (gerçek varış). Varsayılan CreateTime'da saati üretici basar → çantada bekleyen mektup
-  "zamanında gelmiş" görünür. Deneyde gerçek varışı ölçmek için konuyu LogAppendTime ile kurdum.
+  "zamanında gelmiş" görünür (Kafka belgesindeki davranış; CreateTime ile kesinti deneyi yapmadım). Deneyde gerçek varışı ölçmek için konuyu LogAppendTime ile kurdum.
 
 **Nasıl ölçtüm:** Üretici 2.000/s + A1 + A2 çalışırken 120. saniyede `docker compose stop kafka`, 20 s ya da 90 s sonra `start`.
 Kayıp = üreticinin saydığı ölçüm − Kafka'daki ayrı ölçüm. Kafka'nın açılışı ~23 s sürdüğü için "20 s" kesinti üreticinin gözünde ~40 s.
@@ -525,11 +525,11 @@ Kayıp = üreticinin saydığı ölçüm − Kafka'daki ayrı ölçüm. Kafka'n�
 **Sayılar (`kanit/b8/kesinti-k17*.txt`):**
 | | 20 s kesinti | 90 s kesinti |
 |---|---|---|
-| **Önce** (kitin üreticisi) | kayıp **0** · sorgular bekledi · yanlış alarm 0 | üretici **52. s'de çöktü** → **~100.000 mesaj kayıp** · A1/A2 **68. s'de düştü, bir daha kalkmadı** · A2 **hiç alarm vermedi** |
+| **Önce** (kitin üreticisi) | kayıp **0** · sorgular bekledi · yanlış alarm 0 | üretici **53,5. s'de çöktü** → **100.000 mesaj kayıp** · A1/A2 **68. s'de (67,7 / 68,7) düştü, bir daha kalkmadı** · A2 **hiç alarm vermedi** |
 | **Sonra** (düzeltilmiş) | kayıp **0** · A2 "⛔ hat sessiz" 10. s'de, "✅ döndü" 35 s sonra | kayıp **0** (583.844 = 583.844) · sorgular düştü ama **5,1 s'de kendini yeniden başlattı** · "⛔ hat sessiz" → "✅ döndü" 106 s · yanlış alarm 0 |
 
-- 20 s'yi `acks=0` ile de koştum: **1 ölçüm sessizce kayboldu** (acks=all ile 0). K-07'deki "acks=all'un faydasını B8'de göstereceğim" sözü.
-- Kuyrukta bekleyip geç gelen 207.045 ölçümün hiçbiri watermark'a takılmadı: kesinti sırasında veri gelmediği için watermark da durdu.
+- 20 s'yi `acks=0` ile de koştum (tek koşu): **1 ölçüm sessizce kayboldu** (acks=all ile üç koşuda 0). K-07'deki "acks=all'un faydasını B8'de göstereceğim" sözü.
+- Kuyrukta bekleyip geç gelen 207.045 ölçümün hiçbiri watermark'a takılmadı — bu, benim analiz betiğimdeki **benzetim** (Spark'ın kendi sayacı değil). Yorumum: kesinti sırasında veri gelmediği için watermark da durdu.
 - 90 s'lik kesintide bir sensör **gerçekten sustu**; A2 onu Kafka döner dönmez yakaladı (son ölçümünden 52,7 s sonra — kesinti tespiti geciktirdi).
 
 **Neden 68. saniyede düşüyordu?** Docker, durdurulan Kafka konteynerinin adını ağdan kaldırıyor; Spark "kafka" adresini bulamayınca
@@ -542,16 +542,16 @@ sorguyu hata ile bitiriyor. (A'nın S3 deneyinde de aynısı: `UnknownHostExcept
 ama hat tümden durunca A2 sessiz kalıyordu. Şimdi duvar saatine bakan ayrı bir alarm "hat sessiz" diyor. Hat dönünce biriken ölçümler gelir;
 o arada gerçekten susan sensör yine yakalanır.
 
-**Gerekçe (taslak — Eren onaylayınca "Eren, tarih" olacak):** *"Kafka'yı çalışırken kapattım. Yirmi saniyelik kesinti zararsızdı: üretici bekletti, hiçbir ölçüm kaybolmadı. Doksan saniyede sistem üç yerden kırıldı: üretici elli ikinci saniyede çöktü ve yüz bin mesaj kayboldu, Spark sorguları altmış sekizinci saniyede düştü ve bir daha kalkmadı, A2 de hiç ses çıkarmadı. Üç düzeltme yaptım ve aynı deneyi tekrarladım: doksan saniyelik kesintide kayıp sıfır, sorgular beş saniyede kendini yeniden başlattı, A2 ise iki yüz sensör için alarm vermek yerine tek bir 'veri hattı sessiz' uyarısı verdi."*
+**Gerekçe (Eren, 4 Ara):** *"Kafka'yı çalışırken kapattım. Yirmi saniyelik kesinti zararsızdı: üretici bekletti, hiçbir ölçüm kaybolmadı. Doksan saniyede sistem üç yerden kırıldı: üretici elli dördüncü saniyede çöktü ve yüz bin mesaj kayboldu, Spark sorguları altmış sekizinci saniyede düştü ve bir daha kalkmadı, A2 de hiç ses çıkarmadı. Üç düzeltme yaptım ve aynı deneyi tekrarladım: doksan saniyelik kesintide kayıp sıfır, sorgular beş saniyede kendini yeniden başlattı, A2 ise iki yüz sensör için alarm vermek yerine tek bir 'veri hattı sessiz' uyarısı verdi."*
 
 **Hoca sorarsa:**
 - *S: Kafka çökerse ne olur?* → 20 s'de hiçbir şey. 90 s'de kitin üreticisi çöküyordu (100.000 mesaj); düzeltmeden sonra kayıp 0.
 - *S: acks=all ne işe yaradı?* → Aynı kesintide acks=0 ile 1 ölçüm kayboldu, acks=all ile 0. Çantadaki (kuyruktaki) mesajı ise acks korumaz; onu geri basınç korudu.
-- *S: Kuyruğu sonsuz büyütseydin?* → Bellek biter, ayrıca Kafka 5 dk'dan eski bekleyen mesajı zaten atar. 500.000 ≈ 4 dk ≈ 72 MB; daha uzun kesintide artık sayıp yazıyoruz, sessiz kayıp yok.
-- *S: Üretimde ne yapardın?* → Kafka'yı 3 düğüm (replika 3, min.insync 2) — tek düğüm düşse hat durmaz. Sorguları bir yönetici (ör. Kubernetes) yeniden başlatır.
+- *S: Kuyruğu sonsuz büyütseydin?* → Bellek biter; ayrıca üretici kütüphanesi 5 dk'dan uzun bekleyen mesajı varsayılan olarak düşürür (belgeden). 500.000 mesaj hesapla ≈ 4 dk ≈ 71 MB; daha uzun kesintide artık sayıp yazıyoruz, sessiz kayıp yok.
+- *S: Üretimde ne yapardın?* → Kafka'yı 3 düğüm (replika 3, min.insync 2) — tek düğüm düşse hat durmaz (öneri; kitte tek düğüm, ölçmedim). Sorguları bir yönetici (ör. Kubernetes) yeniden başlatır.
 - *S: Yeniden başlayınca çift sayım?* → Aynı checkpoint'ten devam; B7'de kill -9 ile ölçtüm: kayıp 0, çift 0.
 
-### 10.2 Spark'ın S3'e yazması birden 12 kat yavaşladı (K-18)
+### 10.2 A1'in yığını 1 s yerine 12 s sürmeye başladı (K-18)
 **Basit anlatım:** Deney sırasında A1'in her 2 saniyelik işi 12 saniye sürmeye başladı — uyarı 5 saniyeyi tutamazdı. Suç kodumuzda değil,
 Spark'ın S3'e dosya yazma alışkanlığındaydı. Tek bir ayarla 12 saniyeden 1 saniyenin altına indi.
 
@@ -568,7 +568,7 @@ kalkınca SeaweedFS'te birbirini bekletiyorlar.
 **Karar:** `spark-defaults.conf`: `fs.s3a.directory.marker.retention=keep` (etiketleri sökme). Ekibin bütün Spark işleri için.
 Alternatifler: dosyaları silmek (ölçüldü, işe yaramadı) · checkpoint'i yerel diske almak (hızlı ama konteyner silinince checkpoint gider, B7'nin garantisi bozulur).
 
-**Gerekçe (taslak — Eren onaylayınca "Eren, tarih" olacak):** *"A1 bir anda altı kat yavaşladı. Sebebi kodumuz değil, Spark'ın S3 bağlantısıydı: her dosyadan sonra üst klasörlerin işaretini silmeye çalışıyor ve sekiz paralel yazma SeaweedFS'te birbirini bekletiyor. Tek ayarla bu silmeyi kapattım; işlem başına süre 511 milisaniyeden 43'e, A1'in yığını 12 saniyeden bir saniyenin altına indi. Önce deney artıklarını sildim ama hiçbir şey değişmedi, yani sorun birikim değildi."*
+**Gerekçe (Eren, 4 Ara):** *"A1'in iki saniyelik yığınları bir anda on iki saniye sürmeye başladı. Sebebi kodumuz değil, Spark'ın S3 bağlantısıydı: her dosyadan sonra üst klasörlerin işaretini silmeye çalışıyor ve sekiz paralel yazma SeaweedFS'te birbirini bekletiyor. Tek ayarla bu silmeyi kapattım; işlem başına süre 511 milisaniyeden 43'e, A1'in yığını 12 saniyeden bir saniyenin altına indi. Önce deney artıklarını sildim ama hiçbir şey değişmedi, yani sorun birikim değildi."*
 
 **Dürüst not:** B5–B7'de aynı ayarla yığınlar 2–3 s idi; o gün neden 12 s'ye çıktığını bilmiyorum (S3 konteyneri önceki gece zorla kapanmıştı).
 
@@ -714,7 +714,7 @@ daha düşük eşikle ölçeceğim (K-10b).
 **K-01 · Kafka verisini kalıcı yapmak (hocanın 24 Kas güncellemesi):** Eskiden Kafka mesajlarını Docker'ın kalıcı diskine yazmıyordu;
 konteyner yeniden yaratılınca bütün mesajlar gidiyordu. Güncellemeyi aldık. *Neden:* yeniden başlatma (B7) ve Kafka kesintisi (B8) deneyleri
 "Kafka yeniden açılınca veri duruyor mu?" sorusuna dayanıyor; veri kalıcı değilse deney Kafka'yı değil kit hatasını ölçer.
-B8'de doğrulandı: Kafka kapanıp açılınca konudaki 230.000 mesaj yerindeydi, sayım tuttu.
+B8'de doğrulandı: k17b/e/f'de Kafka kapanıp açıldıktan sonra konu okunduğunda kesintiden önce yazılan mesajların hepsi oradaydı (üretici ↔ Kafka kayıp 0).
 - *S: Kafka diski giderse?* → Tek düğüm, tek kopya → veri gider. Üretimde 3 kopya (replika 3, min.insync 2).
 
 **K-02 · S3 sağlık kontrolü (C'nin bulduğu):** S3 konteyneri hep "hasta" görünüyordu, diğerleri başlamıyordu. Kök neden: kontrol `localhost`'a
@@ -741,5 +741,5 @@ iki yerde tutulmasın. Gerekçe (Eren, 28 Kas): *"A1 eşiği zaten bölge × saa
 - **Ölçüm (`kanit/b5/dog1-bellek.csv`):** ikisi birlikte en çok 4,33 GiB; bütün kit 5,61 / 6,62 GiB → ~1 GiB pay.
 - **Alternatif:** tek programda dört sorgu → ~1 GiB az bellek, ama bir sorgunun hatası hepsini durdurur.
 - **Kanıt ki faydalı:** B7'de ikisini ayrı ayrı öldürüp başlattım; B8'de Kafka kesintisinde ikisi bağımsız düşüp kendini yeniden başlattı.
-- **Gerekçe (taslak — Eren onaylayınca "Eren, tarih" olacak):** *"A1 ile A2'yi iki ayrı Spark işi olarak çalıştırdım. Birlikte en çok 4,3 GiB tuttular, kitin 6,6 GiB'ına sığdılar. Ayrı olmalarının faydası şu: biri çökerse ya da yeniden başlatılırsa diğeri etkilenmiyor. Bedeli bir JVM'lik, yaklaşık 1 GiB fazla bellek."*
+- **Gerekçe (Eren, 4 Ara):** *"A1 ile A2'yi iki ayrı Spark işi olarak çalıştırdım. Birlikte en çok 4,3 GiB tuttular, kitin 6,6 GiB'ına sığdılar. Ayrı olmalarının faydası şu: biri çökerse ya da yeniden başlatılırsa diğeri etkilenmiyor. Bedeli bir JVM'lik, yaklaşık 1 GiB fazla bellek."*
 - *S: Bellek yetmezse?* → İlk sınır bu olur; tepe yük deneyinde (B8, K-19) ölçülüyor.
