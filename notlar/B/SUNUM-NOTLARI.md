@@ -576,7 +576,50 @@ Alternatifler: dosyaları silmek (ölçüldü, işe yaramadı) · checkpoint'i y
 · *S: Etiketler kalınca zararı?* → S3'te boş "klasör/" nesneleri kalır; veri etkilenmez.
 
 ## 11. Canlı gösterim senaryosu (5–7. dk)
-[B9'da yazılacak: hangi komut, ekranda ne görünecek, ne söylenecek, aksarsa yedek]
+
+> **Durum (4 Ara):** senaryo yazıldı, **henüz prova edilmedi.** Tepe yük deneylerinden sonra uçtan uca bir kez denenecek; ekranda görülen gerçek süreler buraya yazılacak.
+
+**Basit anlatım:** İki dakikada iki şey göstereceğim:
+1. Bir arıza başlatıyorum; sistem 5 saniye dolmadan uyarıyor.
+2. Kafka'yı fişten çekiyorum; sistem 200 sensörün hepsi için "sustu" diye bağırmak yerine tek bir "veri hattı sessiz" uyarısı veriyor.
+   Kafka dönünce kendiliğinden toparlanıyor.
+
+**Sunumdan ~10 dk önce (sahne dışı):**
+```bash
+bash is/gosterim/hazirla.sh        # kit ayakta mı, K-18 ayarı yerinde mi; Kafka konusu + checkpoint + A2 hafızası sıfırlanır
+# Terminal 1 — A1:
+docker compose exec spark spark-submit is/akis/a1_anomali.py
+# Terminal 2 — A2:
+docker compose exec spark spark-submit is/akis/a2_susan.py
+# Terminal 3 — veri (A1 ve A2 "hazır" yazdıktan sonra):
+docker compose exec araclar python araclar/uretici.py --grup B231210065 --sablon iot --hiz 2000
+```
+- Ekran düzeni: solda A1, sağda A2, altta küçük bir komut terminali (terminal 4).
+- İlk 1–2 dakikada A2 koşu başındaki susan sensörleri basar (sensor-001 hiç göndermiyor). Bu normaldir; sahneye çıkmadan önce ekranı temizle (`clear`).
+
+**Sahnede (zaman / komut / ekranda ne görünür / ne söylerim):**
+
+| Zaman | Komut (terminal 4) | Ekranda | Söylediğim |
+|---|---|---|---|
+| 0:00 | — | A1 ve A2 her 1–2 s'de bir yığın işliyor | "Saniyede 2.000 ölçüm akıyor; A1 normal dışı sensörü, A2 susan sensörü arıyor." |
+| 0:15 | `bash is/gosterim/ariza_simdi.sh` | ~3 s içinde A1'de 10 satır: `⚠ yığın …: sensor-05x normal dışı · oran %3x` | "Toplu veride ölçtüğüm arıza atağını 10 sensöre basıyorum. Kartın sınırı 5 saniye; 40 atakta en kötü 3,67 saniye ölçtüm." |
+| 0:45 | `docker compose stop kafka` | ~10 s sonra A2'de **tek** satır: `⛔ veri hattı sessiz` (200 ayrı "sustu" yok) | "Kafka'yı kapattım. Sensörler susmadı, hat sustu. A2 'şimdi'yi duvar saatinden değil verinin kendisinden aldığı için bunları ayırıyor." |
+| 1:05 | `docker compose start kafka` | Kafka ~25 s'de açılır; A1/A2'de `⛔ sorgu düştü` / `↻ sorgu yeniden başladı` görülebilir, sonra A2'de `✅ veri hattı döndü · … s` | "Üretici bu sürede ölçümleri kendi kuyruğunda bekletti. 90 saniyelik kesintide bile kayıp sıfır ölçtüm; sorgular 5 saniyede kendini yeniden başlattı." |
+| 1:50 | (isteğe bağlı) üretici terminalinde Ctrl+C | `✓ teslim: Kafka onayladı N mesaj · teslim hatası 0 · kapanışta kuyrukta kalan (kayıp) 0` | "Her mesajın teslim fişi var; kayıp satırı sıfır." |
+
+**Ölçülmüş dayanaklar** (sahnede söylenen her sayı):
+- 3,67 s: `enj2`, 40/40 atak (K-09e).
+- "Hat sessiz" 10 s'de, 20 s'lik `stop` sonrası "döndü" 35,3 s'de: `k17e`.
+- 90 s kesintide kayıp 0 ve yeniden başlatma 5,1 s: `k17f` (K-17).
+
+**Aksarsa (yedek):**
+- Uyarı 5 s'de gelmezse ya da A1 yığınları 10+ s sürüyorsa: büyük olasılıkla K-18 ayarı görünmüyordur (`hazirla.sh` söyler). Söyle: "Bu, B8'de bulduğum S3 yavaşlığı; ayarı şu satır." Ekran kaydına geç.
+- Kafka 60 s'de açılmazsa: ekran kaydına geç. Kafka kendiliğinden döner, sorgular da yeniden başlar; bunun kanıtı `kanit/b8/k17f-deney.log`.
+- Her şey çökerse: 60–90 sn ekran kaydı (B9; Eren kaydeder; aynı sahne sırası).
+
+**Hoca sorarsa:**
+- *"Bu enjeksiyon gerçek mi?"* → Atağın oranı ve sapmaları toplu veriden ölçüldü (sıçrama payı %50,5). Zamanlamasını ben seçiyorum, çünkü gerçek atak günde bir kez geliyor.
+- *"Kafka kapalıyken gelen ölçümler ne oldu?"* → Üreticinin kuyruğunda bekledi, Kafka dönünce gönderildi. Teslim satırında hata 0.
 
 ## 12. Diğer rollerden bilmem gerekenler (sorular bana da gelebilir)
 - **A (toplu/depolama):** T1 = sıcaklık, nem ve titreşimin gün içinde bölgelere göre değişimi · T2 = anomali ve veri kaybı
