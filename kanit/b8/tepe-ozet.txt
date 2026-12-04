@@ -15,9 +15,12 @@ k19e | alarm_tablo | 50 | 109796.5 | 10676 / 13936 / 15276 | -
 k19e | sayim | 51 | 109774 | 7214 / 8567 / 9818 | -
 k19e | a2 | 1511 | 3902 | 592 / 908 / 1351 | %1.6
 k19e | a2_tablo | 46 | - | 3350 / 4500 / 5120 | -
+k19f | a2 | 1202 | 5851.0 | 399 / 808 / 2550 | %0.5
+k19f | a2_tablo | 37 | - | 2983 / 3820 / 4749 | -
 
 ## Bellek tepesi (docker stats, GiB) · kit sınırı 6,62 GiB
 etiket | spark en çok | spark medyan | kit toplamı en çok (aynı an) | spark CPU en çok
 k19a | 4.46 | 4.17 | 5.71 | %1098
 k19b | 4.50 | 4.09 | 5.71 | %2078
 k19e | 4.38 | 4.05 | 5.67 | %1241
+k19f | 4.41 | 4.14 | 5.64 | %1190
