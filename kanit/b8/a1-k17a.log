@@ -1,0 +1,31 @@
+11:24:16 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+11:24:31 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 14215 milliseconds
+HAZIR — veri bekleniyor
+11:24:43 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 9883 milliseconds
+11:24:54 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 10320 milliseconds
+11:25:02 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 8109 milliseconds
+11:25:12 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 10017 milliseconds
+11:25:26 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 14010 milliseconds
+11:25:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 8153 milliseconds
+11:25:45 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 10959 milliseconds
+11:25:53 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 8233 milliseconds
+11:26:05 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 12165 milliseconds
+11:26:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 14894 milliseconds
+11:26:33 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 12944 milliseconds
+11:27:21 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 47597 milliseconds
+11:27:31 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 10428 milliseconds
+11:27:45 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 13869 milliseconds
+11:27:55 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 9954 milliseconds
+11:28:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 11204 milliseconds
+11:28:19 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 12291 milliseconds
+11:28:30 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 11216 milliseconds
+11:28:43 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 13328 milliseconds
+11:28:54 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 11217 milliseconds
+11:29:08 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 13223 milliseconds
+11:29:21 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 13095 milliseconds
+11:29:33 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 12829 milliseconds
+11:29:42 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 8972 milliseconds
+11:29:56 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 13234 milliseconds
+11:30:00 WARN TaskSetManager: Lost task 5.0 in stage 297.0 (TID 3685) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 136 cancelled part of cancelled job group 9f319b9d-5037-4cd3-9b20-9e206c27e11a)
+11:30:00 WARN TaskSetManager: Lost task 6.0 in stage 297.0 (TID 3686) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 136 cancelled part of cancelled job group 9f319b9d-5037-4cd3-9b20-9e206c27e11a)
+11:30:00 WARN TaskSetManager: Lost task 1.0 in stage 297.0 (TID 3681) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 136 cancelled part of cancelled job group 9f319b9d-5037-4cd3-9b20-9e206c27e11a)

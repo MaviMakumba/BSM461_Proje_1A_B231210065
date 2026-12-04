@@ -1,0 +1,8 @@
+etiket,sink,sorgu,yigin,girdi_satir,toplam_ms,addBatch_ms,yazma_s
+tani-s3chk,yok,alarm,1,3909,10637,10229,
+tani-s3chk,yok,alarm,2,19598,12287,11922,
+tani-s3chk,yok,alarm,3,23467,12050,11781,
+tani-s3chk,yok,alarm,4,23514,9999,9709,
+tani-s3chk,yok,alarm,5,19617,12986,12733,
+tani-s3chk,yok,alarm,6,23551,9966,9725,
+tani-s3chk,yok,alarm,7,19583,11956,11724,

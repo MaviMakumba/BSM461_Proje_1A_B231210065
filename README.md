@@ -273,6 +273,9 @@ Kiti olduğu gibi kullanıyoruz; aşağıdaki değişiklikler dışında. Her bi
 | S3 healthcheck `localhost` → `s3` | SeaweedFS yalnızca IPv4 dinliyor, konteynerde `localhost` önce IPv6'ya (`::1`) çözülüyor → `unhealthy` | K-02 |
 | `araclar` servisine `8000:8000` portu | Ekip panosu ve REST API (`servis/pano_api.py`) | `notlar/C/C-karar-defteri.md` |
 | `uretici.py --son-gun YYYY-AA-GG` seçeneği | Toplu verinin günleri "bugünden geriye" sayılıyordu → aynı `--grup` farklı günde farklı veri üretiyordu. Varsayılan davranış değişmedi | K-15 |
+| `spark-defaults.conf`: `spark.hadoop.fs.s3a.directory.marker.retention keep` | Spark her dosya yazışından sonra üst klasörlerin "dizin işaretlerini" siliyor; paralel yazmalarda SeaweedFS'te çakışıyor. Ölçüm: 8 paralel yazmada işlem başına 511 → 43 ms, A1 yığını (checkpoint S3'te) 12 s → 0,95 s | K-18 |
+| `uretici.py` akış kipi: kuyruk dolunca **bekler** (kitte çöküyordu), her mesajın **teslim raporu** (`✓ teslim:` satırı), yerel kuyruk **500.000** mesaj (`--kuyruk-mesaj`; kit 100.000), kapanışta 60 s bekler (`--flush-s`; kit 10). `--eski-davranis` kitin çöken hâlini yeniden üretir | Kafka 90 s kapalı kalınca kitin üreticisi 53,5. saniyede `BufferError: Queue full` ile çöktü ve kuyruktaki 100.000 mesaj kayboldu; düzeltmeden sonra aynı kesintide kayıp 0 | K-17 |
+| `konu_hazirla.py --zaman-tipi LogAppendTime` seçeneği | Deneyde gerçek varış anını ölçmek için (Kafka damgayı yazınca basar). Varsayılan değişmedi (CreateTime) | K-17 |
 
 **Projedeki tüm sayıların üretildiği toplu veri** (her makinede, her gün aynı veri — 24 Kas üretimiyle birebir aynı olduğu sha256 ile doğrulandı):
 
@@ -308,11 +311,25 @@ docker compose exec araclar python araclar/uretici.py --grup B231210065 --sablon
 - Checkpoint'ler `s3a://islenmis/_checkpoint/iot/` altında kalıcıdır: iş yeniden başlarsa kaldığı yerden devam eder. **Kafka konusunu
   sıfırlarsanız checkpoint'i de sıfırlayın** (`--sil-checkpoint`), yoksa iş artık var olmayan ofsetleri arar. Bu seçenek `akis_iot_a2`'yi
   de siler (eski "son görülme" kalırsa ilk yığında toplu yanlış alarm çıkar); `akis_iot_a1` (geçmiş) silinmez.
-- A1 birebir tekrar eden mesajları ayıklar (ham mesajın özeti + olay saati, K-12). A2 başlarken son durumunu `akis_iot_a2`'den, A1
+- A1 birebir tekrar eden mesajları **tabloya yazarken** ayıklar (ham mesajın özeti + olay saati, K-12). **Canlı uyarı yolunda ayıklamaz**
+  (K-19, B8 tepe yük: kartın 1,85 katı hızda ayıklama uyarıyı 5,74 s'ye geciktirdi; kaldırınca 20/20 ≤ 4,30 s). Konsoldaki oran bu yüzden
+  tekrar oranı kadar şişik olabilir, karar değişmez (ölçüm: 3.459 ↔ 3.454 sıçrama). Eski davranış: `--uyari-tekrar ayni`. Bu sorgunun
+  checkpoint'i ayrıdır (`…/a1-oran-hamuyari`; `--sil-checkpoint` onu da siler).
+- **Hız sınırı (K-19, ölçüldü):** kartın 2,79 katında (5.575/s) A1'in 1 GB sürücü belleği ~15 dk'da doluyor (`OutOfMemoryError`) ve A1
+  kapanıyor; A2 etkilenmedi. Kartın hızında (2.000/s, tepe 4.000/s) sorun yok. A2 başlarken son durumunu `akis_iot_a2`'den, A1
   "zaten uyarılan" sensörleri `akis_iot_a1`'den geri okur (K-14). Teslim garantisi (K-14, 3 × kill -9 ile ölçüldü): tabloya etkisi **tam bir
   kez** (MERGE üzerine yazar; kayıp 0, çift 0), konsol uyarısı **en az bir kez** (çökme uyarıdan sonraki ~30 s içindeyse tekrar basılabilir).
 - A1'in watermark'ı 2,5 dk (K-13): 2,5 dk'dan geç gelen ölçüm sayılmaz. Ölçümde (geç oranı %30, en geç 120 s) kayıp 0. Geç
   ölçümler yine de tabloya en çok 30 s sonra yansır (tablo 30 s'de bir yazılır).
 - A2 sensörü son ölçümünden 3 s sonra "susuyor" sayar ve 1 s'de bir yoklar (K-10b): koşu ortasındaki susmalar 4,2–4,4 s'de yakalanır.
-- Deney betikleri (`is/olcum/b*.sh`) gerçek tablolara yazmaz (`--sink yok` ya da `_k11a_*`, `_dog_*`, `_k13_*` deney tabloları, `--checkpoint gecici`).
+- **Kafka ya da hat kesilirse (K-17, B8'de ölçüldü):** Sorgu düşerse (Kafka ~1 dk'dan uzun yoksa Spark'ın Kafka bağlantısı hata verip sorguyu
+  bitiriyor) A1 ve A2 kendini 5 s sonra **aynı checkpoint'ten yeniden başlatır** (`⛔ sorgu düştü` / `↻ sorgu yeniden başladı` satırları;
+  `--yeniden-s`). A2 10 s boyunca hiç veri görmezse **tek** bir `⛔ veri hattı sessiz` uyarısı basar, veri dönünce `✅ veri hattı döndü` —
+  Kafka kesintisi 200 sensör için "sustu" alarmına dönüşmez (`--hat-esik-s`). Ölçüm: 90 s Kafka kesintisinde kayıp 0, yanlış alarm 0.
+- Üretici kapanışta `✓ teslim: Kafka onayladı N mesaj · teslim hatası … · kapanışta kuyrukta kalan (kayıp) …` yazar; `✓ toplam` satırı
+  (kitten) yalnız üretilen olayı sayar, Kafka'ya ulaşanı değil.
+- Deney betikleri (`is/olcum/b*.sh`) gerçek tablolara yazmaz (`--sink yok` ya da `_dog_*`, `_k13_*`, `_b8_*` deney tabloları, deney checkpoint'i).
+  B8 deneyleri Kafka konusunu `LogAppendTime` ile kurar; canlı kullanımdan önce `konu_hazirla.py --sil-checkpoint` konuyu varsayılana döndürür.
+- A1'in yığınları 2 s'yi sürekli aşıyorsa (`Current batch is falling behind … spent 10000+ ms`) `spark-defaults.conf`'taki K-18 satırının
+  konteynerde göründüğünü denetleyin: `docker compose exec spark grep marker /opt/spark/conf/spark-defaults.conf`.
 - Bellek: A1 + A2 birlikte Spark kapsayıcısında en çok 4,46 GiB (K-10b ayarıyla; `kanit/b6/k10b1-bellek.csv`; B5'te 4,33 GiB); bütün kit sınırı 6,62 GiB.

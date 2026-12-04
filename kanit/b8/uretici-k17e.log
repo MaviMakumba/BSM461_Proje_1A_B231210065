@@ -1,0 +1,41 @@
+%4|1796386545.082|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+%4|1796386665.301|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 120222ms in state UP)
+%3|1796386665.303|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 1ms in state CONNECT)
+%3|1796386665.454|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1796386674.768|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 3996ms in state CONNECT)
+%3|1796386693.612|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 0ms in state CONNECT)
+→ Kafka 'sensorler' · acks=all · idempotent=açık
+→ Kafka 'sensorler' konusuna saniyede ~2000 olay · geç oranı 0.15 (en fazla 2 dk) · Ctrl+C ile dur
+  1.948 olay gönderildi
+  21.414 olay gönderildi
+  40.842 olay gönderildi
+  60.322 olay gönderildi
+  81.723 olay gönderildi
+  101.230 olay gönderildi
+  120.719 olay gönderildi
+  140.168 olay gönderildi
+  161.552 olay gönderildi
+  181.018 olay gönderildi
+  200.508 olay gönderildi
+  220.004 olay gönderildi
+  221.949 olay gönderildi
+  241.433 olay gönderildi
+  260.854 olay gönderildi
+  280.333 olay gönderildi
+  301.751 olay gönderildi
+  321.242 olay gönderildi
+  340.717 olay gönderildi
+  360.174 olay gönderildi
+  381.538 olay gönderildi
+  401.032 olay gönderildi
+  420.517 olay gönderildi
+  441.945 olay gönderildi
+  461.433 olay gönderildi
+  480.897 olay gönderildi
+  500.390 olay gönderildi
+  521.814 olay gönderildi
+  541.271 olay gönderildi
+  560.758 olay gönderildi
+  580.199 olay gönderildi
+✓ toplam 584.093 olay
+✓ teslim: Kafka onayladı 585.243 mesaj · teslim hatası 0  · kapanışta kuyrukta kalan (kayıp) 0 · kuyruk dolu bekleme 0 tur / 0.0 s

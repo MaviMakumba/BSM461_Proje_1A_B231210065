@@ -1,0 +1,14 @@
+[k17d] 12:08:00 kesinti 20 s · üretici 300 s · durdurma +120 s · ek: --acks 0
+✓ 'sensorler' silindi
+✓ 'sensorler' oluşturuldu · bölüm=3 · replika=1 · zaman=LogAppendTime
+[k17d] 12:08:23 A1 + A2 hazır
+[k17d] 12:08:23 üretici başladı t=1796386103.214
+[k17d] 12:10:23 ⏹ kafka stop t=1796386223.370
+[k17d] 12:10:25 kafka durdu (stop komutu 1.8 s sürdü)
+[k17d] 12:10:25   üretici canlı · A1 canlı · A2 canlı
+[k17d] 12:10:44 ▶ kafka start t=1796386244.017
+[k17d] 12:11:09 kafka healthy t=1796386269.073 (start'tan 25.1 s · stop'tan 45.7 s)
+[k17d] 12:11:09   A1 canlı · A2 canlı
+[k17d] 12:13:31 üretici bitti · çıkış kodu 0 · toplam 583.945 · son ilerleme:   581.995 olay gönderildi
+[k17d] 12:13:52 A1/A2 kapandı · A1 hata satırı 1 · A2 hata satırı 1
+[k17d] 12:14:08 analiz bitti → kanit/b8/kesinti-k17d.txt · a2-sonuc-k17d.txt

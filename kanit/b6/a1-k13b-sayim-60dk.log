@@ -1,0 +1,121 @@
+17:07:07 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+✎ yazma başladı sayim yığın 0 t=1796404032.580
+✎ yazma bitti sayim yığın 0 t=1796404035.249
+✎ yazma başladı sayim yığın 1 t=1796404037.503
+17:07:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 1 t=1796404040.392
+✎ yazma başladı sayim yığın 2 t=1796404042.149
+17:07:24 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 2 t=1796404044.493
+✎ yazma başladı sayim yığın 3 t=1796404046.278
+17:07:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 3 t=1796404048.831
+✎ yazma başladı sayim yığın 4 t=1796404050.455
+17:07:32 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 4 t=1796404052.388
+✎ yazma başladı sayim yığın 5 t=1796404054.410
+17:07:36 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 5 t=1796404056.280
+✎ yazma başladı sayim yığın 6 t=1796404057.706
+17:07:39 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 6 t=1796404059.717
+✎ yazma başladı sayim yığın 7 t=1796404061.331
+17:07:42 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 7 t=1796404063.058
+✎ yazma başladı sayim yığın 8 t=1796404064.767
+17:07:46 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 8 t=1796404067.116
+✎ yazma başladı sayim yığın 9 t=1796404068.526
+17:07:50 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 9 t=1796404072.266
+✎ yazma başladı sayim yığın 10 t=1796404074.246
+17:07:56 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 10 t=1796404076.610
+✎ yazma başladı sayim yığın 11 t=1796404078.484
+17:08:00 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 11 t=1796404080.441
+✎ yazma başladı sayim yığın 12 t=1796404082.120
+17:08:03 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 12 t=1796404083.989
+✎ yazma başladı sayim yığın 13 t=1796404085.833
+17:08:07 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 13 t=1796404087.835
+✎ yazma başladı sayim yığın 14 t=1796404089.478
+17:08:11 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 14 t=1796404091.676
+✎ yazma başladı sayim yığın 15 t=1796404093.538
+17:08:15 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 15 t=1796404095.488
+✎ yazma başladı sayim yığın 16 t=1796404097.344
+17:08:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 16 t=1796404099.337
+✎ yazma başladı sayim yığın 17 t=1796404101.120
+17:08:22 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 17 t=1796404103.091
+✎ yazma başladı sayim yığın 18 t=1796404104.809
+17:08:26 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 18 t=1796404106.650
+✎ yazma başladı sayim yığın 19 t=1796404108.311
+17:08:30 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 19 t=1796404111.516
+✎ yazma başladı sayim yığın 20 t=1796404113.422
+17:08:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 20 t=1796404115.237
+✎ yazma başladı sayim yığın 21 t=1796404116.808
+17:08:38 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 21 t=1796404118.560
+✎ yazma başladı sayim yığın 22 t=1796404120.275
+17:08:42 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 22 t=1796404122.416
+✎ yazma başladı sayim yığın 23 t=1796404124.288
+17:08:46 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 23 t=1796404126.645
+✎ yazma başladı sayim yığın 24 t=1796404128.272
+17:08:50 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 24 t=1796404130.645
+✎ yazma başladı sayim yığın 25 t=1796404132.550
+17:08:54 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 25 t=1796404134.902
+✎ yazma başladı sayim yığın 26 t=1796404136.648
+17:08:58 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 26 t=1796404138.598
+✎ yazma başladı sayim yığın 27 t=1796404140.341
+17:09:02 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 27 t=1796404142.545
+✎ yazma başladı sayim yığın 28 t=1796404144.425
+17:09:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 28 t=1796404146.734
+✎ yazma başladı sayim yığın 29 t=1796404148.634
+17:09:10 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+✎ yazma bitti sayim yığın 29 t=1796404151.749
+✎ yazma başladı sayim yığın 30 t=1796404152.917
+✎ yazma bitti sayim yığın 30 t=1796404154.494

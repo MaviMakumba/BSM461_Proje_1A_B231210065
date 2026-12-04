@@ -1,0 +1,6 @@
+[k19f] 17:36:40 üretici 3 × 2.000/s · ataklar 5,300 × 30 s
+[k19f] 17:37:12 A1 + A2 hazır · ilk atak penceresi 17:40 UTC · bitiş 17:56:30 UTC
+[k19f] 17:57:52 üretici 1: toplam 2.256.094 · teslim: Kafka onayladı 2.260.692 mesaj · teslim hatası 0  · kapanışta kuyrukta kalan
+[k19f] 17:57:52 üretici 2: toplam 2.255.778 · teslim: Kafka onayladı 2.260.306 mesaj · teslim hatası 0  · kapanışta kuyrukta kalan
+[k19f] 17:57:52 üretici 3: toplam 2.255.855 · teslim: Kafka onayladı 2.260.393 mesaj · teslim hatası 0  · kapanışta kuyrukta kalan
+[k19f] 18:00:32 analiz bitti → kanit/b8/tepe-k19f-a1-sonuc.txt, tepe-k19f-a2-sonuc.txt, tepe-k19f-bellek.csv

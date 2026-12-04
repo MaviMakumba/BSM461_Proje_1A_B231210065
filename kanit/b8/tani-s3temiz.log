@@ -1,0 +1,16 @@
+11:45:53 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+11:46:03 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 10459 milliseconds
+HAZIR — veri bekleniyor
+11:46:18 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 12605 milliseconds
+11:46:30 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 11663 milliseconds
+11:46:42 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 12104 milliseconds
+11:46:57 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 15246 milliseconds
+11:47:08 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 10977 milliseconds
+11:47:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 11989 milliseconds
+11:47:33 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 12900 milliseconds
+11:47:36 WARN TaskSetManager: Lost task 6.0 in stage 99.0 (TID 1223) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 46 cancelled part of cancelled job group f57295d7-242e-4f8a-b43d-4c810cd11e1f)
+11:47:36 WARN TaskSetManager: Lost task 3.0 in stage 99.0 (TID 1220) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 46 cancelled part of cancelled job group f57295d7-242e-4f8a-b43d-4c810cd11e1f)
+11:47:36 WARN TaskSetManager: Lost task 5.0 in stage 99.0 (TID 1222) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 46 cancelled part of cancelled job group f57295d7-242e-4f8a-b43d-4c810cd11e1f)
+11:47:36 WARN TaskSetManager: Lost task 1.0 in stage 99.0 (TID 1218) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 46 cancelled part of cancelled job group f57295d7-242e-4f8a-b43d-4c810cd11e1f)
+11:47:36 WARN TaskSetManager: Lost task 0.0 in stage 99.0 (TID 1217) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 46 cancelled part of cancelled job group f57295d7-242e-4f8a-b43d-4c810cd11e1f)
+11:47:36 WARN TaskSetManager: Lost task 7.0 in stage 99.0 (TID 1224) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 46 cancelled part of cancelled job group f57295d7-242e-4f8a-b43d-4c810cd11e1f)

@@ -1,0 +1,42 @@
+%6|1796386223.936|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 120316ms in state UP)
+%3|1796386224.638|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 1ms in state CONNECT)
+%3|1796386224.847|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1796386233.911|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 7867ms in state CONNECT)
+%3|1796386245.703|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 0ms in state CONNECT)
+%3|1796386255.703|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+ℹ️  acks=0 ile idempotent üretici çalışmaz; kapatıldı.
+→ Kafka 'sensorler' · acks=0 · idempotent=kapalı
+→ Kafka 'sensorler' konusuna saniyede ~2000 olay · geç oranı 0.15 (en fazla 2 dk) · Ctrl+C ile dur
+  1.951 olay gönderildi
+  21.418 olay gönderildi
+  40.862 olay gönderildi
+  60.290 olay gönderildi
+  81.706 olay gönderildi
+  101.216 olay gönderildi
+  120.698 olay gönderildi
+  140.124 olay gönderildi
+  161.490 olay gönderildi
+  180.954 olay gönderildi
+  200.440 olay gönderildi
+  221.867 olay gönderildi
+  241.293 olay gönderildi
+  260.749 olay gönderildi
+  280.239 olay gönderildi
+  301.645 olay gönderildi
+  321.117 olay gönderildi
+  340.569 olay gönderildi
+  360.024 olay gönderildi
+  361.954 olay gönderildi
+  381.402 olay gönderildi
+  400.896 olay gönderildi
+  420.390 olay gönderildi
+  441.825 olay gönderildi
+  461.319 olay gönderildi
+  480.779 olay gönderildi
+  500.270 olay gönderildi
+  521.717 olay gönderildi
+  541.161 olay gönderildi
+  560.633 olay gönderildi
+  580.044 olay gönderildi
+  581.995 olay gönderildi
+✓ toplam 583.945 olay

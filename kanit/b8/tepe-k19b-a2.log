@@ -1,0 +1,428 @@
+
+:::: ERRORS
+	unknown resolver null
+
+	unknown resolver null
+
+	unknown resolver null
+
+	unknown resolver null
+
+
+12:58:48 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+12:59:18 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+12:59:22 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 2879 milliseconds
+HAZIR — veri bekleniyor
+12:59:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 2077 milliseconds
+12:59:37 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1487 milliseconds
+🔇 [tablo] yığın 3: sensor-001 SUSTU · HİÇ veri yok · şimdi−son nan s · son ölçümden nan s sonra
+🔇 [tablo] yığın 3: sensor-133 SUSTU · HİÇ veri yok · şimdi−son nan s · son ölçümden nan s sonra
+12:59:39 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1500 milliseconds
+12:59:52 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1293 milliseconds
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 63.33% for 12 writers
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 58.46% for 13 writers
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 54.29% for 14 writers
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 58.46% for 13 writers
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 63.33% for 12 writers
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+12:59:52 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+12:59:53 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1241 milliseconds
+🔈 [tablo] yığın 26: sensor-133 döndü · 27.5 s sessizdi
+13:00:26 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1007 milliseconds
+13:00:28 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1112 milliseconds
+13:00:29 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1345 milliseconds
+13:01:03 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1733 milliseconds
+13:01:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1193 milliseconds
+13:01:39 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1345 milliseconds
+13:01:41 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1128 milliseconds
+13:01:42 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1082 milliseconds
+13:01:43 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1087 milliseconds
+13:01:44 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1089 milliseconds
+13:02:12 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1001 milliseconds
+13:04:01 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1046 milliseconds
+🔇 [tablo] yığın 328: sensor-095 SUSTU · son ölçüm 13:04:59 · şimdi−son 3.2 s · son ölçümden 4.1 s sonra
+13:05:19 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1412 milliseconds
+13:05:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1124 milliseconds
+13:05:37 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1054 milliseconds
+13:05:39 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1120 milliseconds
+13:05:42 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1049 milliseconds
+13:05:56 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1063 milliseconds
+13:06:14 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1444 milliseconds
+13:06:16 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1040 milliseconds
+13:06:23 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1039 milliseconds
+13:06:50 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1453 milliseconds
+13:09:08 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1197 milliseconds
+13:09:43 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1033 milliseconds
+🔈 [tablo] yığın 626: sensor-095 döndü · 300.7 s sessizdi
+🔇 [tablo] yığın 628: sensor-190 SUSTU · son ölçüm 13:09:59 · şimdi−son 3.1 s · son ölçümden 4.1 s sonra
+13:10:17 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1069 milliseconds
+13:10:49 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1042 milliseconds
+13:11:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1031 milliseconds
+13:11:08 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1114 milliseconds
+13:11:59 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1157 milliseconds
+13:12:43 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1054 milliseconds
+13:13:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1050 milliseconds
+13:13:42 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1005 milliseconds
+13:14:50 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1153 milliseconds
+🔈 [tablo] yığın 926: sensor-190 döndü · 301.4 s sessizdi
+🔇 [tablo] yığın 929: sensor-057 SUSTU · son ölçüm 13:14:59 · şimdi−son 4.0 s · son ölçümden 4.4 s sonra
+13:17:40 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1112 milliseconds
+13:19:21 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1005 milliseconds
+🔈 [tablo] yığın 1226: sensor-057 döndü · 300.8 s sessizdi
+🔇 [tablo] yığın 1228: sensor-152 SUSTU · son ölçüm 13:19:59 · şimdi−son 3.2 s · son ölçümden 4.0 s sonra
+13:23:51 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000 milliseconds, but spent 1002 milliseconds
+🔈 [tablo] yığın 1526: sensor-152 döndü · 300.4 s sessizdi
+🔇 [tablo] yığın 1529: sensor-019 SUSTU · son ölçüm 13:24:59 · şimdi−son 3.9 s · son ölçümden 4.3 s sonra
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 7
+java.net.SocketException: Connection reset
+	at sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:328) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:355) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:808) ~[?:?]
+	at java.net.Socket$SocketInputStream.read(Socket.java:966) ~[?:?]
+	at java.net.Socket$SocketInputStream.read(Socket.java:961) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:749) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 13
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 8
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 1
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 2
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 11
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 5
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 9
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 10
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 15
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 12
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 4
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 6
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 3
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 0
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]
+13:28:19 ERROR DAGScheduler: Failed to update accumulator 0 (org.apache.spark.api.python.PythonAccumulatorV2) for task 14
+java.net.SocketException: Broken pipe
+	at sun.nio.ch.NioSocketImpl.implWrite(NioSocketImpl.java:425) ~[?:?]
+	at sun.nio.ch.NioSocketImpl.write(NioSocketImpl.java:445) ~[?:?]
+	at sun.nio.ch.NioSocketImpl$2.write(NioSocketImpl.java:831) ~[?:?]
+	at java.net.Socket$SocketOutputStream.write(Socket.java:1035) ~[?:?]
+	at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81) ~[?:?]
+	at java.io.BufferedOutputStream.flush(BufferedOutputStream.java:142) ~[?:?]
+	at java.io.DataOutputStream.flush(DataOutputStream.java:128) ~[?:?]
+	at org.apache.spark.api.python.PythonAccumulatorV2.merge(PythonRDD.scala:747) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1(DAGScheduler.scala:1694) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$updateAccumulators$1$adapted(DAGScheduler.scala:1685) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) [scala-library-2.12.18.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.updateAccumulators(DAGScheduler.scala:1685) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskCompletion(DAGScheduler.scala:1833) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3054) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2994) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2983) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) [spark-core_2.12-3.5.3.jar:3.5.3]

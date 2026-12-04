@@ -1,0 +1,22 @@
+11:35:54 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+11:36:09 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 14507 milliseconds
+HAZIR — veri bekleniyor
+11:36:22 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 10638 milliseconds
+11:36:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 12288 milliseconds
+11:36:46 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 12051 milliseconds
+11:36:56 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 10000 milliseconds
+11:37:09 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 12986 milliseconds
+11:37:19 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 9967 milliseconds
+11:37:31 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 11957 milliseconds
+11:37:41 WARN BlockManager: Putting block rdd_429_7 failed due to exception java.lang.IllegalStateException: Error committing version 9 into HDFSStateStore[id=(op=0,part=7),dir=s3a://islenmis/_checkpoint/_b8/tani/a1/state/0/7].
+11:37:41 WARN BlockManager: Putting block rdd_429_4 failed due to exception java.lang.IllegalStateException: Error committing version 9 into HDFSStateStore[id=(op=0,part=4),dir=s3a://islenmis/_checkpoint/_b8/tani/a1/state/0/4].
+11:37:41 WARN BlockManager: Putting block rdd_429_3 failed due to exception java.lang.IllegalStateException: Error committing version 9 into HDFSStateStore[id=(op=0,part=3),dir=s3a://islenmis/_checkpoint/_b8/tani/a1/state/0/3].
+11:37:41 WARN BlockManager: Putting block rdd_429_0 failed due to exception java.lang.IllegalStateException: Error committing version 9 into HDFSStateStore[id=(op=0,part=0),dir=s3a://islenmis/_checkpoint/_b8/tani/a1/state/0/0].
+11:37:41 WARN BlockManager: Block rdd_429_0 could not be removed as it was not found on disk or in memory
+11:37:41 WARN BlockManager: Block rdd_429_7 could not be removed as it was not found on disk or in memory
+11:37:41 WARN BlockManager: Block rdd_429_4 could not be removed as it was not found on disk or in memory
+11:37:41 WARN BlockManager: Block rdd_429_3 could not be removed as it was not found on disk or in memory
+11:37:41 WARN TaskSetManager: Lost task 0.0 in stage 100.0 (TID 1225) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 46 cancelled part of cancelled job group 2dbb7237-c92a-4149-94b2-02973b94153a)
+11:37:41 WARN TaskSetManager: Lost task 3.0 in stage 100.0 (TID 1228) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 46 cancelled part of cancelled job group 2dbb7237-c92a-4149-94b2-02973b94153a)
+11:37:41 WARN TaskSetManager: Lost task 7.0 in stage 100.0 (TID 1232) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 46 cancelled part of cancelled job group 2dbb7237-c92a-4149-94b2-02973b94153a)
+11:37:41 WARN TaskSetManager: Lost task 4.0 in stage 100.0 (TID 1229) (96d99540e0fb executor driver): TaskKilled (Stage cancelled: Job 46 cancelled part of cancelled job group 2dbb7237-c92a-4149-94b2-02973b94153a)

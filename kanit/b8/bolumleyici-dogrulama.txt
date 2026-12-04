@@ -1,0 +1,5 @@
+# B8 — bölümleyici doğrulaması · konu sensorler · 3 bölüm · 201 ayrı anahtar (Python üreticisinin yazdığı mesajlar)
+birden çok bölüme düşen anahtar: 0
+crc32 % 3 (librdkafka consistent_random) ile uyan: 201 / 201
+murmur2 % 3 (Java DefaultPartitioner) ile uyan  : 59 / 201
+iki formülün aynı bölümü verdiği anahtar: 59 / 201

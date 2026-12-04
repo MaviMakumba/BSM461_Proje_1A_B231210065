@@ -71,6 +71,10 @@ ap.add_argument("--checkpoint", default="s3a://islenmis/_checkpoint/iot/a1-oran"
 ap.add_argument("--ilerleme-kayit", default=None, help="iş bitince her yığının süreleri (Spark recentProgress) bu CSV'ye (K-11a)")
 ap.add_argument("--tekrar", default="parmak", choices=["parmak", "yok"],
                 help="K-12: birebir tekrar ayıklama — ham mesajın xxhash64 özeti + olay_zamani (watermark kadar hatırlanır) | yok")
+ap.add_argument("--uyari-tekrar", default=None, choices=["ayni", "yok"],
+                help="B8 / K-19 (Eren, 4 Ara): uyarı (alarm) sorgusunda tekrar ayıklama · yok = uyarı yolunda ayıklama yok (CANLI VARSAYILAN; "
+                     "tablo yolu ve sayım ayıklamaya devam eder) | ayni = --tekrar ile aynı (yeniden oynatma varsayılanı, K-13/K-14 ile karşılaştırılabilir). "
+                     "Ölçüm k19b ↔ k19e (3.695/s): 2 s'yi aşan uyarı yığını %41,2 → %8,4, en kötü tespit 5,74 → 4,30 s")
 ap.add_argument("--tablo-trigger", type=float, default=30.0, help="K-11a: kayıt yolu (tabloya yazan sorgular) kaç saniyede bir")
 ap.add_argument("--oynat-hiz", type=int, default=0,
                 help="K-13 deneyi: Kafka'daki kaydı yeniden oynat (0 = canlı). Yığın = bu hız × sorgunun trigger'ı kadar mesaj; veri bitince iş kapanır")
@@ -83,6 +87,7 @@ ap.add_argument("--append-koruma", default="txn", choices=["txn", "yok"],
                 help="B7: --sink append'te Delta txnAppId/txnVersion koruması (aynı yığın ikinci kez eklenmez) | yok = karşıt deney")
 ap.add_argument("--oldur-yazinca", default=None,
                 help="B7 deneyi: 'sorgu:yığın' — o yığının tablo yazması BİTİNCE (checkpoint işlenmeden) süreç kill -9 ile ölür; bir kez")
+ap.add_argument("--yeniden-s", type=float, default=5.0, help="B8 / K-17: düşen sorgu kaç s sonra aynı checkpoint'ten yeniden başlatılsın")
 ap.add_argument("--oldur-isaret", default=None, help="B7: --oldur-yazinca tetiklenince oluşturulan dosya (varsa kanca bir daha çalışmaz)")
 a = ap.parse_args()
 
@@ -176,9 +181,13 @@ isaretli = (olay.join(F.broadcast(esik_genis), ["bolge", "saat"])
             .where(F.col("sicaklik").isNotNull() | F.col("nem").isNotNull() | F.col("titresim").isNotNull())
             .withColumn("anomali", asti("sicaklik") | asti("nem") | asti("titresim"))
             .withWatermark("olay_zamani", a.watermark))
+isaretli_ham = isaretli               # K-19: ayıklanmamış hâl (yalnız --uyari-tekrar yok ise uyarı sorgusu kullanır)
 if a.tekrar == "parmak":             # K-12 (Eren, 30 Kas): birebir tekrar = aynı ham mesaj. Durum watermark kadar tutulur, sonra silinir.
     isaretli = isaretli.dropDuplicates(["parmak_izi", "olay_zamani"])
-oran = (isaretli
+
+
+def oran_tanimi(kaynak):
+    return (kaynak
         .groupBy(F.window("olay_zamani", a.pencere, a.kayma) if a.kayma else F.window("olay_zamani", a.pencere), "sensor_id", "bolge")
         .agg(F.count("*").alias("olcum_sayisi"), F.sum(F.col("anomali").cast("int")).alias("anomali_sayisi"),
              F.max("kafka_zamani").alias("son_kafka"))
@@ -188,6 +197,15 @@ oran = (isaretli
                 ((100 * F.col("anomali_sayisi") / F.col("olcum_sayisi") > a.oran_esik)
                  & (F.col("anomali_sayisi") >= a.min_sicrama)).alias("esik_asildi"),             # K-09c
                 "olcum_sayisi", "anomali_sayisi", "son_kafka"))
+
+
+if a.uyari_tekrar is None:           # K-19: canlıda "yok", yeniden oynatmada "ayni" (B6/B7 deneyleriyle karşılaştırılabilirlik)
+    a.uyari_tekrar = "ayni" if a.oynat_hiz else "yok"
+oran = oran_tanimi(isaretli)
+oran_uyari = oran_tanimi(isaretli_ham) if a.uyari_tekrar == "yok" else oran    # K-19
+if a.uyari_tekrar == "yok":          # güvenlik bedeli (otomatik inceleme, 4 Ara; K-19'da yazılı): birebir tekrar edilen anormal mesaj uyarı
+    # yolunda sıçrama sayısını şişirir. Kafka'ya yazabilen biri 15 FARKLI sahte mesajı da basabilir → asıl kontrol Kafka yazma yetkisi.
+    print("ℹ K-19: uyarı yolunda tekrar ayıklama yok (tablo yolu ayıklar) · eski davranış: --uyari-tekrar ayni", flush=True)
 isaretli_once = set()
 
 # ── K-11: Delta çıktısı ──────────────────────────────────────────────────────────────────────────────────────
@@ -352,35 +370,41 @@ def alarm_tablo_yigin(df, yigin_id):  # kayıt yolu: aynı 1 dk kayan pencere, s
     df.unpersist()
 
 
-sorgular = []
+from surekli import Sorgular  # noqa: E402  (B8 / K-17: düşen sorguyu aynı checkpoint'ten yeniden başlat)
+
 etiket = a.etiket or f"t{a.trigger}"
+sorgular = [] if a.oynat_hiz else Sorgular(a.yeniden_s)   # oynatma kendiliğinden biter → yeniden başlatma yok
 if a.oynat_hiz:                      # K-13 / B7 oynatma: Kafka'daki veri bitince kendiliğinden kapanır; yığın sınırları her koşuda aynı
     assert a.mod == "oran", "oynatma yalnız oran kipinde"
     assert a.oynat_sorgu == "alarm" or a.sink != "yok", "tabloya yazan oynatma: --sink merge|append"
     secilen = {"sayim": ["sayim"], "alarm": ["alarm"], "tablo": ["alarm_tablo", "sayim"],
                "hepsi": ["alarm", "alarm_tablo", "sayim"]}[a.oynat_sorgu]
-    tanim = {"alarm": (oran, oran_yigin), "alarm_tablo": (oran, alarm_tablo_yigin), "sayim": (sayim, sayim_yigin)}
+    tanim = {"alarm": (oran_uyari, oran_yigin), "alarm_tablo": (oran, alarm_tablo_yigin), "sayim": (sayim, sayim_yigin)}
     for ad in secilen:               # B7: kalıcı checkpoint verilirse (gecici değilse) öldürülüp aynı yerden yeniden başlatılabilir
         chk_o = (f"/tmp/chk-a1-oynat-{ad}-{etiket}-{int(time.time())}" if a.checkpoint == "gecici"
-                 else a.checkpoint + "-" + ad.replace("_", "-"))
+                 else a.checkpoint + "-" + ad.replace("_", "-") + ("-hamuyari" if ad == "alarm" and a.uyari_tekrar == "yok" else ""))
         df_, f = tanim[ad]
         sorgular.append(df_.writeStream.queryName(ad).outputMode("update").foreachBatch(f)
                         .option("checkpointLocation", chk_o).trigger(availableNow=True).start())
 elif a.mod == "oran":
-    chk = f"/tmp/chk-a1-oran-{etiket}-{int(time.time())}" if a.checkpoint == "gecici" else a.checkpoint
-    sorgular.append(oran.writeStream.queryName("alarm").outputMode("update").foreachBatch(oran_yigin)
+    # K-19: ayıklamasız uyarı sorgusunun planı (durum şeması) farklı → eski (ayıklamalı) checkpoint'le karışmasın, ayrı klasör
+    chk = (f"/tmp/chk-a1-oran-{etiket}-{int(time.time())}" if a.checkpoint == "gecici"
+           else a.checkpoint + ("-hamuyari" if a.uyari_tekrar == "yok" else ""))
+    sorgular.baslat(lambda: oran_uyari.writeStream.queryName("alarm").outputMode("update").foreachBatch(oran_yigin)
                     .option("checkpointLocation", chk)
                     .trigger(processingTime=f"{a.trigger} seconds").start())
     if a.sink != "yok":              # K-11a kayıt yolu: iki sorgu yalnız tabloya yazar, --tablo-trigger (30 s); ayrı checkpoint'ler
         for ad, df_, f in (("alarm_tablo", oran, alarm_tablo_yigin), ("sayim", sayim, sayim_yigin)):
             chk_s = (f"/tmp/chk-a1-{ad}-{etiket}-{int(time.time())}" if a.checkpoint == "gecici"
                      else a.checkpoint + "-" + ad.replace("_", "-"))
-            sorgular.append(df_.writeStream.queryName(ad).outputMode("update").foreachBatch(f)
+            sorgular.baslat(lambda ad=ad, df_=df_, f=f, chk_s=chk_s:
+                            df_.writeStream.queryName(ad).outputMode("update").foreachBatch(f)
                             .option("checkpointLocation", chk_s)
                             .trigger(processingTime=f"{a.tablo_trigger} seconds").start())
 if a.mod in ("anlik", "ikisi"):
-    sorgular.append(uzun.where("anomali").writeStream.foreachBatch(anlik_yigin)
-                    .option("checkpointLocation", f"/tmp/chk-a1-anlik-{etiket}-{int(time.time())}")
+    chk_a = f"/tmp/chk-a1-anlik-{etiket}-{int(time.time())}"
+    sorgular.baslat(lambda: uzun.where("anomali").writeStream.foreachBatch(anlik_yigin)
+                    .option("checkpointLocation", chk_a)
                     .trigger(processingTime=f"{a.trigger} seconds").start())
 if a.mod in ("pencere", "ikisi"):
     pencere = (uzun.withWatermark("olay_zamani", a.watermark)
@@ -391,8 +415,9 @@ if a.mod in ("pencere", "ikisi"):
                .select(F.col("window.start").alias("pencere_bas"), F.col("window.end").alias("pencere_bit"),
                        F.col("sensor_id").alias("anahtar"), F.col("en_buyuk_sapma").alias("deger"),
                        (F.col("anomali_sayisi") > 0).alias("esik_asildi"), "anomali_sayisi", "ilk_anomali_kafka"))
-    sorgular.append(pencere.writeStream.outputMode("append").foreachBatch(pencere_yigin)
-                    .option("checkpointLocation", f"/tmp/chk-a1-pencere-{etiket}-{int(time.time())}")
+    chk_p = f"/tmp/chk-a1-pencere-{etiket}-{int(time.time())}"
+    sorgular.baslat(lambda: pencere.writeStream.outputMode("append").foreachBatch(pencere_yigin)
+                    .option("checkpointLocation", chk_p)
                     .trigger(processingTime=f"{a.trigger} seconds").start())
 
 # Deney betiği için: bütün sorgular veri beklemeye geçince "hazır" dosyası
@@ -411,15 +436,15 @@ elif a.sure:
     while not (a.hazir_dosyasi and os.path.exists(os.path.join("/kit", a.hazir_dosyasi))):
         time.sleep(0.5)
     bitis = time.time() + a.sure     # --sure dolunca YA DA --dur-dosyasi oluşunca temiz kapanış (ölçümler ve son tablo yazılır)
-    while time.time() < bitis and not (a.dur_dosyasi and os.path.exists(os.path.join("/kit", a.dur_dosyasi))):
-        time.sleep(0.5)
+    sorgular.bekle(bitis, dur=lambda: bool(a.dur_dosyasi) and os.path.exists(os.path.join("/kit", a.dur_dosyasi)))
     for q in sorgular:
         q.stop()
 else:
-    try:
-        spark.streams.awaitAnyTermination()
+    try:                             # B8 / K-17: awaitAnyTermination yerine — düşen sorgu yeniden başlatılır
+        sorgular.bekle()
     except KeyboardInterrupt:
         pass
+tum_sorgular = sorgular if a.oynat_hiz else sorgular.hepsi()
 
 if a.ilerleme_kayit:                 # K-11a: her yığının süreleri (ms) — yazma biçimlerinin yığın süresine etkisi
     yol = os.path.join("/kit", a.ilerleme_kayit)
@@ -428,7 +453,7 @@ if a.ilerleme_kayit:                 # K-11a: her yığının süreleri (ms) —
         w = csv.writer(f)
         if yeni:
             w.writerow(["etiket", "sink", "sorgu", "yigin", "girdi_satir", "toplam_ms", "addBatch_ms", "yazma_s"])
-        for q in sorgular:
+        for q in tum_sorgular:
             for p in q.recentProgress:
                 if p["numInputRows"]:
                     d = p["durationMs"]
@@ -443,7 +468,7 @@ if a.durum_kayit:                    # K-13: watermark, durum belleği, watermar
         if yeni:
             w.writerow(["etiket", "watermark_ayar", "sorgu", "yigin", "girdi_satir", "toplam_ms", "watermark", "en_buyuk_olay",
                         "durum_satir", "durum_bellek_bayt", "atilan_tekrar_ayiklama", "atilan_pencere"])
-        for q in sorgular:
+        for q in tum_sorgular:
             for p in q.recentProgress:
                 if not p["numInputRows"]:
                     continue
