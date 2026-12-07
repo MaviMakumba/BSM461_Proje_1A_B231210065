@@ -23,7 +23,7 @@ bağlantısı ve **teslim commit kimliği** (`git tag teslim` → `git rev-parse
 | 11 | Bu sistem nerede kırılır? | Z11 | en az 2 sayfa | `z11-kirilma-tablosu.md` · `bolum-07.md` §7.2 · `bolum-08.md` §8.3 | **C'nin deneyi yok** |
 | 12 | Yapay zekâ kullanım beyanı | Z12 | ½ sayfa | `yz-gunlugu-A/B/C.md` · `bolum-10.md` §10.2 | beyan metni (günlüklerin özeti) yazılmalı |
 | 13 | Katkı beyanı | — | sınırsız | `ozet-ve-katki.md` §13 (taslak) | üç üyenin onayı, ad/numaralar |
-| Ek | Ortam kanıtı (`dogrula.sh --tam` çıktısı), uzun kod parçaları, ek ölçümler | — | — | `kanit/ortam.png` · `bolum-09.md` (kısıtlar) · `bolum-10.md` §10.1 (kanıt listesi) | — |
+| Ek | Ortam kanıtı (`dogrula.sh --tam` çıktısı), **veri sözlüğü** (yönerge Adım 3: "veri sözlüğü (Ek)"), uzun kod parçaları, ek ölçümler | — | — | `kanit/ortam.png` · `kanit/c_tani_olcek_kirli.txt` (şema) · `bolum-09.md` (kısıtlar) · `bolum-10.md` §10.1 (kanıt listesi) | **veri sözlüğü eki yok** (C): alan · tür · birim · örnek · kusur |
 
 **Dikkat:** `bolum-09.md`'deki kısıtların bir kısmı Z0'ın "kitin sadeleştirmeleri" tablosuyla (z0 §3.3) aynı; PDF'te bir kez yazılsın.
 Şu anki toplam metin yaklaşık 8.700 sözcük; 25 sayfa sınırı için tablolar ve kısaltmalarla birlikte PDF'te sayfa sayısı ölçülmeli.

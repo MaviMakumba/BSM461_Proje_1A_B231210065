@@ -16,7 +16,7 @@ Kafka 4.0 (3 bölüm, anahtar `sensor_id`) → Spark 3.5.3 Structured Streaming 
 - Toplu T1: sıcaklık, nem ve titreşim gün içinde bölgelere göre nasıl değişiyor?
 - Toplu T2: anomali ve veri kaybı oranı sensör modeli ve kurulum yılına göre nasıl farklılaşıyor?
 
-**En önemli üç bulgu** *(ekip seçsin; aday)*:
+**En önemli üç bulgu** *(A onayladı, 8 Ara; parantezdeki bölüm numaraları yönergenin 13 başlığına göredir, `RAPOR-DUZENI.md`)*:
 1. **Akış kartın sınırlarını tutuyor, nerede kırıldığı da ölçüldü.** A1 40/40 arıza atağında en çok 3,67 s'de uyardı (sınır 5 s);
    watermark 2,5 dk ile geç oranı %30'da bile kayıp %0; 3 × `kill -9` sonrası tabloda kayıp 0, çift 0 (etkide tam bir kez). Kafka 90 s
    kesildiğinde kitin üreticisi 53,5. s'de çöküp 100.000 mesaj kaybediyordu; geri basınç ve sorgu yeniden başlatmayla kayıp 0'a indi.
@@ -24,7 +24,8 @@ Kafka 4.0 (3 bölüm, anahtar `sensor_id`) → Spark 3.5.3 Structured Streaming 
 2. **Parquet yarım yazmayı sessizce yutuyor, Delta yutmuyor.** 3.000.000 satırlık yazma ortasında süreç öldürülünce Parquet tablosu
    hata vermeden 2.850.003 satır eksik okundu; Delta tablosu atomik olarak eski sürümde kaldı (bölüm 5, Z7).
 3. **Kirli verinin payı küçük ama ölçülü.** 3.000.000 kayıttan 6.050 birebir tekrar ve 6.038 karantina ayrıldı; temiz veri 2.987.912
-   kayıt (%99,597). Parquet'e geçiş diski %81,2 küçülttü; servis sorguları p99 0,47 ms (hedef 2.000 ms) (bölüm 4, 9, 10).
+   kayıt (%99,597). Ham JSONL'i Parquet + Zstd diskte %91,9 küçülttü (410,66 → 33,13 MiB; temiz Parquet katmanında %81,2);
+   servis sorguları p99 0,47 ms (hedef 2.000 ms) (bölüm 5, 9, 10).
 
 ## 13. Katkı beyanı
 
