@@ -14,4 +14,4 @@
 | Z5 (Spark Opt. & Plan & UI) | Tamamlandı | `is/z5_spark_opt.py`, `kanit/z5-spark-opt-olcum.txt`, `kanit/z5-explain-planlari.txt`, `kanit/z5-spark-ui-optimize.png`, `kanit/z5-spark-ui-baz-karsilastirma.png` |
 | Z7 (Delta Time Travel & SIGKILL) | Tamamlandı | `is/z7_delta_deney.py`, `kanit/z7-delta-deney.txt`, `kanit/olcum/A.csv` |
 | Z11 (S3 Kesinti & Toparlanma) | Tamamlandı | `is/z11_kirilma_deney.py`, `kanit/z11-kirilma-deney.txt`, `kanit/olcum/A.csv` |
-| Karar Defteri, Rapor Taslağı, YZ Günlüğü, Sunum | Tamamlandı | `notlar/A/A-karar-defteri.md`, `rapor/rol-a-bolum-5-7.md`, `rapor/yz-gunlugu-A.md`, `notlar/A/SUNUM-NOTLARI.md` |
+| Karar Defteri, Rapor Taslağı, YZ Günlüğü, Sunum | Tamamlandı | `notlar/A/A-karar-defteri.md`, `rapor/bolum-05.md`, `rapor/bolum-07.md`, `rapor/yz-gunlugu-A.md`, `notlar/A/SUNUM-NOTLARI.md` |
