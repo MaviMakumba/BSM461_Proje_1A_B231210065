@@ -647,7 +647,7 @@ Videodaki saniyeler hesap: günlükteki zaman damgası − kayıt başı (`kayit
 | 0–9 | Veri akıyor | Üretici bölmesinde `olay gönderildi` | "Saniyede 2.000 ölçüm Kafka'ya akıyor; A1 ve A2 sessiz, çünkü her şey normal." |
 | 4–6 | Arıza komutu | `bash is/gosterim/ariza_simdi.sh`; atak 9,4. sn'de başlar | "10 sensöre toplu veride ölçtüğüm arıza atağını basıyorum." |
 | 11,8 | A1 uyarır | **10 satır** `⚠ … normal dışı` tek yığında | "Atak başladıktan **2,43 saniye** sonra 10 sensörün 10'u uyarıldı; kart sınırı 5 saniye." |
-| 15,8 | A2 bir sensörü yakalar | `🔇 sensor-095 SUSTU · son ölçümden 3.6 s sonra` | "Bunu ben yapmadım: üretici bazı sensörleri her saat 5 dakika susturuyor. A2 bunu 3,6 saniyede yakaladı." |
+| 15,8 | A2 bir sensörü yakalar | `🔇 sensor-095 SUSTU · son ölçümden 3.6 s sonra` | "Bunu ben yapmadım: bu sensör gerçekten sustu. A2 3,6 saniyede yakaladı." |
 | 44,1 → 54,2 | Kafka kapanır | `docker compose stop kafka` → 54,2. sn'de A2'de **tek** `⛔ veri hattı sessiz` | "Kafka'yı kapattım. 200 ayrı alarm yerine tek satır: sensörler değil hat sustu." |
 | ~56 → 72,2 | Kafka açılır | `docker compose start kafka` → 72,2. sn'de `✅ veri hattı döndü · 29.1 s` | "Kafka dönünce sistem kendiliğinden toparlandı." |
 | ~78 | Üretici durur | `✓ teslim: … teslim hatası 0 · … (kayıp) 0` (kayıt 82,7. sn'de biter) | "Kesintide gönderilen ölçümler üreticinin kuyruğunda bekledi; kayıp sıfır." |
@@ -666,7 +666,9 @@ yerleşimi bozuk olduğu için yedekte.
   damgası `kanit/b9/cekim2/`'de; videodaki sayılar günlüklerle birebir aynı.
 - *"Kaydı neden bir betik aldı?"* → Elle provada Kafka'yı geç açınca boşluk 93 s oldu, kayıt uzadı. Betik, A2 `⛔` basar basmaz Kafka'yı
   açtı; komutlar canlı gösterimdekiyle aynı.
-- *"sensor-095 neden sustu?"* → Üretici şablonunun bilerek koyduğu kesinti (her saat 5 dk, `sus_mod=19`). A2'nin asıl işi tam bu.
+- *"sensor-095 neden sustu?"* → Veride gördüğümüz desen: B4'te akışta 3 gerçek susma ölçtüm, her biri ~5 dk ve yuvarlak 5 dk sınırında
+  başlıyor (sensor-019 19:25, -114 19:30, -076 19:40). sensor-095'in son ölçümü 21:04:59, yani o da tam 21:05 sınırında sustu.
+  Sağlıklı sensörde en uzun boşluk 2,04 s; A2 eşiği 3 s. A2'nin asıl işi tam bu.
 
 > Önceki durum notu (4 Ara): senaryo yazıldı, henüz prova edilmedi.
 
