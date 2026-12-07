@@ -1,0 +1,55 @@
+21:01:49 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+ℹ K-19: uyarı yolunda tekrar ayıklama yok (tablo yolu ayıklar) · eski davranış: --uyari-tekrar ayni
+↺ akis_iot_a1'den geri okundu: 20 uyarılmış (rapor penceresi, sensör) — yeniden basılmayacak
+21:02:08 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+21:02:08 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+21:02:08 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+21:02:12 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 4238 milliseconds
+HAZIR — veri bekleniyor
+21:02:32 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:02:34 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:03:03 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:03:05 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:03:33 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:03:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:04:03 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:04:05 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:04:33 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:04:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+⚠ yığın 81: sensor-053 normal dışı · pencere 21:04 · oran %23.864 (21/88) · Kafka'dan 0.71 s sonra
+⚠ yığın 81: sensor-051 normal dışı · pencere 21:04 · oran %21.505 (20/93) · Kafka'dan 0.71 s sonra
+⚠ yığın 81: sensor-055 normal dışı · pencere 21:04 · oran %22.472 (20/89) · Kafka'dan 0.71 s sonra
+⚠ yığın 81: sensor-052 normal dışı · pencere 21:04 · oran %33.333 (20/60) · Kafka'dan 0.71 s sonra
+⚠ yığın 81: sensor-054 normal dışı · pencere 21:04 · oran %24.096 (20/83) · Kafka'dan 0.71 s sonra
+⚠ yığın 81: sensor-050 normal dışı · pencere 21:04 · oran %24.096 (20/83) · Kafka'dan 0.71 s sonra
+⚠ yığın 81: sensor-059 normal dışı · pencere 21:04 · oran %19.048 (20/105) · Kafka'dan 0.71 s sonra
+⚠ yığın 81: sensor-057 normal dışı · pencere 21:04 · oran %22.222 (20/90) · Kafka'dan 0.71 s sonra
+⚠ yığın 81: sensor-058 normal dışı · pencere 21:04 · oran %24.39 (20/82) · Kafka'dan 0.71 s sonra
+⚠ yığın 81: sensor-056 normal dışı · pencere 21:04 · oran %23.256 (20/86) · Kafka'dan 0.71 s sonra
+21:05:04 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:05:06 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:05:59 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 29222 milliseconds
+21:06:01 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 2044 milliseconds
+21:06:02 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:02 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 30000 milliseconds, but spent 32397 milliseconds
+21:06:04 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 30000 milliseconds, but spent 34729 milliseconds
+21:06:07 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:09 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 3249 milliseconds
+21:06:10 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers

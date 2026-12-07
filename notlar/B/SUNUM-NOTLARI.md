@@ -633,7 +633,42 @@ için kayıtlı sayılar değişmedi. Bedeli, Kafka'ya yazabilen birinin aynı m
 > **Ekran kaydı (B9) adım adım:** `is/gosterim/KAYIT-REHBERI.md` (7 Ara). Dikkat: A1 aynı sensöre 10 dk'lık rapor penceresinde bir kez
 > uyarır; prova ile kayıt (ya da iki çekim) arasında saatin bir sonraki :x0 sınırını bekle.
 >
-> **Durum (4 Ara):** senaryo yazıldı, **henüz prova edilmedi.** Tepe yük deneylerinden sonra uçtan uca bir kez denenecek; ekranda görülen gerçek süreler buraya yazılacak.
+> **Durum (7 Ara): prova edildi + ekran kaydı alındı.** Elle prova 20:33 UTC; kayıt otomatik betikle iki çekim (20:58 ve 21:04 UTC),
+> resmî olan çekim 2: `kanit/b9/b9-gosterim-kaydi.mp4`, **82,7 s** (Drive'a yüklenecek). Sayılar `kanit/b9/b9-ozet.txt`'ten, **tek koşu**.
+
+### 11.0 Ekran kaydında ne var? (B9 — yedek kaleci)
+**Basit anlatım:** Canlı gösterim aksarsa bu 83 saniyelik videoyu açıp üstüne konuşacağım. Ekran dörde bölünmüş: sol üstte A1 (normal
+dışı sensör), sol altta A2 (susan sensör / veri hattı), sağ üstte üretici (saniyede 2.000 ölçüm), sağ altta komutların yazıldığı terminal.
+
+Videodaki saniyeler hesap: günlükteki zaman damgası − kayıt başı (`kayit-bas`).
+
+| Videoda (sn) | Ne oluyor | Ekranda | Söylediğim |
+|---|---|---|---|
+| 0–9 | Veri akıyor | Üretici bölmesinde `olay gönderildi` | "Saniyede 2.000 ölçüm Kafka'ya akıyor; A1 ve A2 sessiz, çünkü her şey normal." |
+| 4–6 | Arıza komutu | `bash is/gosterim/ariza_simdi.sh`; atak 9,4. sn'de başlar | "10 sensöre toplu veride ölçtüğüm arıza atağını basıyorum." |
+| 11,8 | A1 uyarır | **10 satır** `⚠ … normal dışı` tek yığında | "Atak başladıktan **2,43 saniye** sonra 10 sensörün 10'u uyarıldı; kart sınırı 5 saniye." |
+| 15,8 | A2 bir sensörü yakalar | `🔇 sensor-095 SUSTU · son ölçümden 3.6 s sonra` | "Bunu ben yapmadım: üretici bazı sensörleri her saat 5 dakika susturuyor. A2 bunu 3,6 saniyede yakaladı." |
+| 44,1 → 54,2 | Kafka kapanır | `docker compose stop kafka` → 54,2. sn'de A2'de **tek** `⛔ veri hattı sessiz` | "Kafka'yı kapattım. 200 ayrı alarm yerine tek satır: sensörler değil hat sustu." |
+| ~56 → 72,2 | Kafka açılır | `docker compose start kafka` → 72,2. sn'de `✅ veri hattı döndü · 29.1 s` | "Kafka dönünce sistem kendiliğinden toparlandı." |
+| ~78 | Üretici durur | `✓ teslim: … teslim hatası 0 · … (kayıp) 0` (kayıt 82,7. sn'de biter) | "Kesintide gönderilen ölçümler üreticinin kuyruğunda bekledi; kayıp sıfır." |
+
+**Teknik ayrıntı:** Kaydı `is/gosterim/kayit_baslat.sh` başlatır; aynı komutları (§11 tablosu) bir betik sırayla çalıştırır ve `ffmpeg`
+masaüstünü kaydeder. Ekranda Spark'ın `WARN`/`ERROR` ve Parquet bilgi satırları süzülür; tam günlükler `kanit/b9/cekim2/` altında.
+Üretici bölmesindeki `rdkafka … FAIL … Connection refused` satırları süzülmedi: Kafka kapalıyken üreticinin bunu gördüğünün kanıtı.
+
+**Ölçülen sayılar (çekim 2, tek koşu):** tespit 2,43 s (hesap: A1 uyarı anı − atak başı, `cekim2/gosterim-uyari.csv` ↔ `gosterim-ataklar.csv`);
+ekrandaki "Kafka'dan 0.71 s sonra" = son ölçümün Kafka'ya varışından uyarıya işlem süresi; hat sessiz eşiği 10 s (ekranda 10.4 s);
+veri boşluğu 29,1 s; teslim hatası 0, kayıp 0 (434.627 onaylı mesaj). Çekim 1 de aynı sonucu verdi (tespit 2,32 s, boşluk 28,1 s),
+yerleşimi bozuk olduğu için yedekte.
+
+**Hoca sorarsa:**
+- *"Bu video gerçek mi, montaj mı?"* → Tek parça, kesintisiz kayıt; yalnız başı ve sonu kırpıldı. Her satırın tam günlüğü ve zaman
+  damgası `kanit/b9/cekim2/`'de; videodaki sayılar günlüklerle birebir aynı.
+- *"Kaydı neden bir betik aldı?"* → Elle provada Kafka'yı geç açınca boşluk 93 s oldu, kayıt uzadı. Betik, A2 `⛔` basar basmaz Kafka'yı
+  açtı; komutlar canlı gösterimdekiyle aynı.
+- *"sensor-095 neden sustu?"* → Üretici şablonunun bilerek koyduğu kesinti (her saat 5 dk, `sus_mod=19`). A2'nin asıl işi tam bu.
+
+> Önceki durum notu (4 Ara): senaryo yazıldı, henüz prova edilmedi.
 
 **Basit anlatım:** İki dakikada iki şey göstereceğim:
 1. Bir arıza başlatıyorum; sistem 5 saniye dolmadan uyarıyor.

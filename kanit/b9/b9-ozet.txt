@@ -1,0 +1,34 @@
+=== cekim1
+kayıt süresi (duvar saati, kayit-bit − kayit-bas): 82.6 s
+video kanit/b9/cekim1/b9-cekim1.mp4: 82.6 s
+atak: etiket gosterim-2358 · sensörler 50-59 · gönderilen 3000 · süre 29.2 s · kayıt başından 9.5 s sonra başladı
+A1 uyarı: 10 satır · 10 ayrı sensör (sensor-050…sensor-059) · yığınlar ['81']
+A1 tespit süresi (hesap: t_bitti − atak_bas): en az 2.32 s · en çok 2.32 s · kart sınırı 5 s
+A1 ekranındaki 'Kafka'dan … s sonra' (işlem süresi, tespit süresi değil): 1.18 s
+A1 sorgu düşme / yeniden başlama satırı: 0 / 0
+A2: 20:59:12 ⛔ veri hattı sessiz: 10.1 s'dir hiç veri yok (Kafka ya da üretici) — sensör alarmı değil; olay saati ilerlemediği için sensör alarmları da duraklar
+A2: 20:59:30 ✅ veri hattı döndü · 28.1 s hiç veri gelmedi (biriken ölçümler bu yığında; sensör susması değil)
+A2 'SUSTU' satırı (HAZIR'dan sonra, ısınma dahil): 1
+   🔇 [tablo] yığın 1: sensor-133 SUSTU · son ölçüm 20:54:43 · şimdi−son 66.3 s · son ölçümden 67.4 s sonra
+A2 sorgu düşme / yeniden başlama satırı: 0 / 0
+üretici: ✓ toplam 428.125 olay
+üretici: ✓ teslim: Kafka onayladı 428.938 mesaj · teslim hatası 0  · kapanışta kuyrukta kalan (kayıp) 0 · kuyruk dolu bekleme 0 tur / 0.0 s
+üretici rdkafka bağlantı satırı (Kafka kapalıyken): 5
+
+=== cekim2
+kayıt süresi (duvar saati, kayit-bit − kayit-bas): 82.7 s
+video kanit/b9/b9-gosterim-kaydi.mp4: 82.7 s
+atak: etiket gosterim-0004 · sensörler 50-59 · gönderilen 3000 · süre 29.8 s · kayıt başından 9.4 s sonra başladı
+A1 uyarı: 10 satır · 10 ayrı sensör (sensor-050…sensor-059) · yığınlar ['81']
+A1 tespit süresi (hesap: t_bitti − atak_bas): en az 2.43 s · en çok 2.43 s · kart sınırı 5 s
+A1 ekranındaki 'Kafka'dan … s sonra' (işlem süresi, tespit süresi değil): 0.71 s
+A1 sorgu düşme / yeniden başlama satırı: 0 / 0
+A2: 21:05:41 ⛔ veri hattı sessiz: 10.4 s'dir hiç veri yok (Kafka ya da üretici) — sensör alarmı değil; olay saati ilerlemediği için sensör alarmları da duraklar
+A2: 21:05:59 ✅ veri hattı döndü · 29.1 s hiç veri gelmedi (biriken ölçümler bu yığında; sensör susması değil)
+A2 'SUSTU' satırı (HAZIR'dan sonra, ısınma dahil): 1
+   🔇 [tablo] yığın 167: sensor-095 SUSTU · son ölçüm 21:04:59 · şimdi−son 3.2 s · son ölçümden 3.6 s sonra
+A2 sorgu düşme / yeniden başlama satırı: 0 / 0
+üretici: ✓ toplam 433.768 olay
+üretici: ✓ teslim: Kafka onayladı 434.627 mesaj · teslim hatası 0  · kapanışta kuyrukta kalan (kayıp) 0 · kuyruk dolu bekleme 0 tur / 0.0 s
+üretici rdkafka bağlantı satırı (Kafka kapalıyken): 5
+

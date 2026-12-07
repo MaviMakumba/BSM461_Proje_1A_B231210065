@@ -1,6 +1,6 @@
 # B — İlerleme (Şablon 3 · IoT)
 
-> **Şu an:** B8 sürüyor — Kafka kesintisi bitti (K-17, K-18), tepe yük (K-19) koşuyor · B0–B7 bitti · Son güncelleme: 2026-12-04
+> **Şu an:** B9 — ekran kaydı bitti (7 Ara); README denemesi, Z0 okları ve rapor (B10) sırada · Son güncelleme: 2026-12-07
 > Kapsam (Ş3): **Z8** akış hattı (10) · README + docker-compose (Z12'nin parçası) · canlı gösterim ·
 > Z0 akış okları · Z11 ≥1 deney. (Z3 bu şablonda C'de.)
 > Kararlar → [`B-karar-defteri.md`](B-karar-defteri.md) · Ölçümler → `kanit/olcum/B.csv`
@@ -15,11 +15,18 @@
 | B5 | Gerçek çıktı | Delta sink `akis_iot_a1/_a2` + checkpoint + tekrar ayıklama | **2 Ara** (C bekliyor) | ✅ 30 Kas (K-11a/b/c/d, K-12; dog1: A1 20/20 ≤ 3,56 s, A2 5/5, 0 yanlış alarm) |
 | B6 | 🔴 Watermark deneyi | **önce K-10b** (A2 tavanı ≤ 5 s) · kart oranı ↔ `--gec-orani 0.3`; kaçırılan olay sayısı | 4 Ara | ✅ 3 Ara — K-10b (T 1 s / E 3 s → 4,2–4,4 s, 0 yanlış alarm) · K-13 (W 2,5 dk → geç oranı %30'da kayıp 0) |
 | B7 | Yeniden başlatma | kayıp / çift sayım sayıları → teslim garantisi | 5 Ara | ✅ 4 Ara — K-14 (3 × kill -9: MERGE kayıp 0 / çift 0; korumasız append +200 satır; A2 yanlış alarm 0; A1 uyarı geri okuma) |
-| B8 | Kırılma (Z11) | Kafka durdurma ve/veya tepe yük; ağ kopması ↔ susma | 6 Ara | 🔄 4 Ara — K-17 (90 s kesinti: önce ~100.000 kayıp + sorgular düştü → sonra kayıp 0) · K-18 (S3A 12 s → 0,95 s) · K-19 tepe yük koşuyor |
-| B9 | Gösterim + README | 60–90 sn ekran kaydı; sıfırdan çalışan README; Z0 okları | 7 Ara | ☐ |
+| B8 | Kırılma (Z11) | Kafka durdurma ve/veya tepe yük; ağ kopması ↔ susma | 6 Ara | ✅ 4 Ara — K-17 (90 s kesinti: önce ~100.000 kayıp + sorgular düştü → sonra kayıp 0) · K-18 (S3A 12 s → 0,95 s) · K-19 (~1,85× kartta A1 uyarısı 5 s'yi aştı → uyarı yolunda ayıklama yok → 20/20 ≤ 4,30 s) |
+| B9 | Gösterim + README | 60–90 sn ekran kaydı; sıfırdan çalışan README; Z0 okları | 7 Ara | 🔄 7 Ara — **ekran kaydı ✅** (82,7 s, otomatik; A1 10/10 tespit 2,43 s · tek "hat sessiz" · teslim hatası 0) · README sıfırdan denemesi ☐ · Z0 okları ☐ |
 | B10 | Rapor | bölüm 8 (+3, 11 katkısı), YZ günlüğü, soru bankası | **8 Ara** | ☐ |
 
-## ▶ Sonraki oturum buradan başlar (7 Ara, B9 sırada)
+## ▶ Sonraki oturum buradan başlar (7 Ara gece, B9 ekran kaydı bitti)
+- **Ekran kaydı alındı (7 Ara, 21:04 UTC, çekim 2):** `kanit/b9/b9-gosterim-kaydi.mp4` (82,7 s; git dışı → **Eren ekibin Drive'ına
+  yükleyecek**, bağlantı README'ye). Metin kanıtı `kanit/b9/cekim1/`, `cekim2/`, özet `kanit/b9/b9-ozet.txt` (`is/olcum/b9_ozet.py`).
+  Sonuçlar rehberde (`is/gosterim/KAYIT-REHBERI.md` üstü), sunum notları §11.0'da, B.csv'de (5 satır, tek koşu).
+- Kayıt otomatik: `bash is/gosterim/kayit_baslat.sh` (Windows Terminal'de 4 bölme + ffmpeg). **Tuzak:** bölmeler kendiliğinden kapanınca
+  Windows Terminal çöktü ve Claude Code oturumunu da götürdü (7 Ara 23:45 yerel) → bölmeler artık hiç kapanmaz, pencere elle kapatılır.
+- **Sıradaki (B9 kalanı + B10):** README'yi sıfırdan deneme · Z0'da B'nin okları ("Kaynak → Kuyruk → Akış işleme → Servis") ORTAK
+  toplantıda · rapor bölümleri 8 Ara 23.59 · PR #18 (rol-b) açık → Eren birleştirir.
 - **7 Ara:** A'nın PR #17'si (bolum-05/07) main'de (birleştiren alihalitornek); B'nin dosyalarına dokunmuyor, sayılar çelişmiyor. main → rol-b birleştirildi.
 - **Rapor:** `bolum-09.md`'ye B'nin 4 kısıtı (A1 1 GB heap, uyarı yolunda ayıklama yok, tek üretici 1.896/s, A1 kapsamı) ve
   `bolum-10.md` kanıt listesine `b1`, `b2`, `b8` eklendi (sayılar §8.3'ten). PR açılacak/açıldı → Eren birleştirir.
