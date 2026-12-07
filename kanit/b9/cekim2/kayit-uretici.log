@@ -1,0 +1,32 @@
+→ Kafka 'sensorler' · acks=all · idempotent=açık
+→ Kafka 'sensorler' konusuna saniyede ~2000 olay · geç oranı 0.15 (en fazla 2 dk) · Ctrl+C ile dur
+%4|1796677336.276|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+  1.959 olay gönderildi
+  21.526 olay gönderildi
+  41.069 olay gönderildi
+  60.608 olay gönderildi
+  80.157 olay gönderildi
+  101.699 olay gönderildi
+  121.280 olay gönderildi
+  140.832 olay gönderildi
+  160.357 olay gönderildi
+  181.893 olay gönderildi
+  201.462 olay gönderildi
+  221.047 olay gönderildi
+  240.601 olay gönderildi
+  260.158 olay gönderildi
+  281.682 olay gönderildi
+  301.216 olay gönderildi
+  320.778 olay gönderildi
+  340.254 olay gönderildi
+  361.633 olay gönderildi
+%6|1796677530.924|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 194650ms in state UP)
+%3|1796677531.306|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 1ms in state CONNECT)
+%3|1796677531.669|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+  381.117 olay gönderildi
+%3|1796677540.247|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 7872ms in state CONNECT)
+%3|1796677546.218|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.3:29092 failed: Connection refused (after 0ms in state CONNECT)
+  400.617 olay gönderildi
+  420.118 olay gönderildi
+✓ toplam 433.768 olay
+✓ teslim: Kafka onayladı 434.627 mesaj · teslim hatası 0  · kapanışta kuyrukta kalan (kayıp) 0 · kuyruk dolu bekleme 0 tur / 0.0 s
