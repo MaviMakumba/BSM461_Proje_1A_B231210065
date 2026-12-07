@@ -37,4 +37,4 @@ Kaynak: GitHub PR'ları ve commit geçmişi (`git log`), rol dosyaları (`gorev-
 | Ali Selman Erkan · B231210103 | A — toplu işleme ve depolama | Kurulum kanıtları; Z2 biçim/kodek ölçümleri (JSONL ↔ Parquet Snappy/Zstd/Gzip); Z4 küçük dosya birleştirme ve bölüm budama; Z5 Spark optimizasyonu, explain ve Spark UI; eşik tablosu `iot_esik` ve T1/T2 Delta tabloları; Z7 Delta zaman yolculuğu ve `SIGKILL` deneyi; Z11 S3 kesintisi deneyi; rapor bölüm 5/7 | #1, #6, #12, #17 |
 | Ali Halit Örnek · *(öğrenci no)* | C — veri kalitesi, servis, pano, rapor | Faz 0 (kit, `ortam.png`, `senaryo.txt`); Z1 ölçek hesabı; Z10 kirli veri temizleme ve karantina; Z3 sıcak nokta ölçümü; Z6 MongoDB servis deposu ve gecikme ölçümü; canlı pano (`pano_api.py`, `delta_scan`); rapor iskeleti (bölüm 1–10) | #3, #4, #10, #15 |
 
-Üç üye yukarıdaki dağılımı onaylar: Eren Kartal ☐ · Ali Selman Erkan ☑ · Ali Halit Örnek ☐
+Üç üye yukarıdaki dağılımı onaylar: Eren Kartal ☑ · Ali Selman Erkan ☑ · Ali Halit Örnek ☐
