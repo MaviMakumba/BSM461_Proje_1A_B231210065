@@ -88,6 +88,8 @@ ap.add_argument("--append-koruma", default="txn", choices=["txn", "yok"],
 ap.add_argument("--oldur-yazinca", default=None,
                 help="B7 deneyi: 'sorgu:yığın' — o yığının tablo yazması BİTİNCE (checkpoint işlenmeden) süreç kill -9 ile ölür; bir kez")
 ap.add_argument("--yeniden-s", type=float, default=5.0, help="B8 / K-17: düşen sorgu kaç s sonra aynı checkpoint'ten yeniden başlatılsın")
+ap.add_argument("--yazma-isareti", default="var", choices=["var", "yok"],
+                help="B7 '✎ yazma başladı/bitti' satırları (b7_k14_deneyi.sh bunlara bakar); canlı gösterimde 'yok' (B9)")
 ap.add_argument("--oldur-isaret", default=None, help="B7: --oldur-yazinca tetiklenince oluşturulan dosya (varsa kanca bir daha çalışmaz)")
 a = ap.parse_args()
 
@@ -259,7 +261,8 @@ def tam_satir(df):                   # append için: eksik sütunlar boş
 def a1_yaz(sorgu, kaynak, yigin_id, merge_sql):
     t0 = time.time()
     with yazma_kilidi:
-        print(f"✎ yazma başladı {sorgu} yığın {yigin_id} t={time.time():.3f}", flush=True)   # B7: öldürme anını seçmek için
+        if a.yazma_isareti == "var":
+            print(f"✎ yazma başladı {sorgu} yığın {yigin_id} t={time.time():.3f}", flush=True)   # B7: öldürme anını seçmek için
         if a.sink == "append":
             w = tam_satir(kaynak).write.format("delta").mode("append")
             if a.append_koruma == "txn":     # aynı yığın yeniden gelirse ikinci kez eklenmez (Delta idempotent yazma, B7)
@@ -269,7 +272,8 @@ def a1_yaz(sorgu, kaynak, yigin_id, merge_sql):
             gorunum = f"a1_{sorgu}_kaynak"
             kaynak.createOrReplaceTempView(gorunum)
             kaynak.sparkSession.sql(merge_sql.format(tablo=a.tablo, gorunum=gorunum))
-        print(f"✎ yazma bitti {sorgu} yığın {yigin_id} t={time.time():.3f}", flush=True)
+        if a.yazma_isareti == "var":
+            print(f"✎ yazma bitti {sorgu} yığın {yigin_id} t={time.time():.3f}", flush=True)
     yazma_suresi[(sorgu, yigin_id)] = round(time.time() - t0, 3)
     if a.oldur_yazinca == f"{sorgu}:{yigin_id}" and not os.path.exists(os.path.join("/kit", a.oldur_isaret)):
         # B7: en kötü an — tablo yazıldı, checkpoint'e "bu yığın bitti" henüz işlenmedi. Yeniden başlayınca aynı yığın tekrar gelir.
@@ -420,14 +424,14 @@ if a.mod in ("pencere", "ikisi"):
                     .option("checkpointLocation", chk_p)
                     .trigger(processingTime=f"{a.trigger} seconds").start())
 
-# Deney betiği için: bütün sorgular veri beklemeye geçince "hazır" dosyası
-if a.hazir_dosyasi:
-    def hazir_bekle():
-        while not all(q.status["message"].startswith("Waiting for") for q in sorgular):
-            time.sleep(0.5)
+# Bütün sorgular veri beklemeye geçince "HAZIR" (elle başlatınca da; B9) + deney betiği için "hazır" dosyası
+def hazir_bekle():
+    while not all(q.status["message"].startswith("Waiting for") for q in sorgular):
+        time.sleep(0.5)
+    if a.hazir_dosyasi:
         open(os.path.join("/kit", a.hazir_dosyasi), "w").close()
-        print("HAZIR — veri bekleniyor")
-    threading.Thread(target=hazir_bekle, daemon=True).start()
+    print("HAZIR — veri bekleniyor", flush=True)
+threading.Thread(target=hazir_bekle, daemon=True).start()
 
 if a.oynat_hiz:
     for q in sorgular:
