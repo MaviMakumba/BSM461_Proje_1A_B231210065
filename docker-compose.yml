@@ -66,7 +66,7 @@ services:
   # Kovaları bir kez oluşturur ve çıkar: ham · islenmis · tablolar
   s3-kur:
     build: ./araclar
-    image: bsm461-araclar:2
+    image: bsm461-araclar:3   # 4 Ara: Dockerfile delta eklentisini imaja gömüyor; etiket değişmezse eski :2 imajı kullanılır
     container_name: bsm461-s3-kur
     command: ["python", "/kit/araclar/kova_kur.py"]
     volumes:
@@ -103,7 +103,7 @@ services:
   # ── Python araçları: üretici, doğrulama, arama örneği ─────────────────────
   araclar:
     build: ./araclar
-    image: bsm461-araclar:2
+    image: bsm461-araclar:3   # 4 Ara: Dockerfile delta eklentisini imaja gömüyor; etiket değişmezse eski :2 imajı kullanılır
     container_name: bsm461-araclar
     command: ["sleep", "infinity"]
     ports:
