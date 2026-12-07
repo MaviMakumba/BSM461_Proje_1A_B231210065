@@ -69,14 +69,17 @@ Beklenen çıktı (sırasıyla):
 
 **Bölme 1'de (A1):**
 ```bash
-docker compose exec spark spark-submit is/akis/a1_anomali.py
+docker compose exec spark spark-submit is/akis/a1_anomali.py --yazma-isareti yok
 ```
+(`--yazma-isareti yok`: B7 deneyinin her 30 s'de basılan `✎ yazma …` satırları kayıtta görünmesin; uyarılar ve tablo yazımı değişmez.)
 **Bölme 2'de (A2):**
 ```bash
 docker compose exec spark spark-submit is/akis/a2_susan.py
 ```
-İkisinde de **`HAZIR — veri bekleniyor`** satırını bekle (provada ölçülecek; tahminen 30–60 s). A1'de ondan önce
+İkisinde de **`HAZIR — veri bekleniyor`** satırını bekle (süresi provada ölçülecek). A1'de ondan önce
 `ℹ K-19: uyarı yolunda tekrar ayıklama yok …` ve `↺ akis_iot_a1'den geri okundu …` satırları görünür; normaldir.
+Spark'ın `WARN` satırları da normaldir: `SparkUI could not bind on port 4040` (A1 4040'ı tuttuğu için A2 4041'i alır),
+`spark.sql.adaptive.enabled is not supported in streaming`, ilk yığında `Current batch is falling behind` (açılış yığını yavaştır).
 
 **Bölme 3'te (üretici) — ancak A1 VE A2 "HAZIR" dedikten sonra:**
 ```bash

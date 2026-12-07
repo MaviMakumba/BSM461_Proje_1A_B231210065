@@ -349,13 +349,13 @@ if a.mod in ("durum", "ikisi"):
 if TABLO_YAZ:
     threading.Thread(target=yazici, daemon=True).start()
 
-if a.hazir_dosyasi:
-    def hazir_bekle():
-        while not all(q.status["message"].startswith("Waiting for") for q in sorgular):
-            time.sleep(0.5)
+def hazir_bekle():                   # elle başlatınca da "HAZIR" basılır (B9); deney betiği için ayrıca "hazır" dosyası
+    while not all(q.status["message"].startswith("Waiting for") for q in sorgular):
+        time.sleep(0.5)
+    if a.hazir_dosyasi:
         open(os.path.join("/kit", a.hazir_dosyasi), "w").close()
-        print("HAZIR — veri bekleniyor")
-    threading.Thread(target=hazir_bekle, daemon=True).start()
+    print("HAZIR — veri bekleniyor", flush=True)
+threading.Thread(target=hazir_bekle, daemon=True).start()
 
 if a.sure:
     while not (a.hazir_dosyasi and os.path.exists(os.path.join("/kit", a.hazir_dosyasi))):

@@ -644,7 +644,7 @@ için kayıtlı sayılar değişmedi. Bedeli, Kafka'ya yazabilen birinin aynı m
 ```bash
 bash is/gosterim/hazirla.sh        # kit ayakta mı, K-18 ayarı yerinde mi; Kafka konusu + checkpoint + A2 hafızası sıfırlanır
 # Terminal 1 — A1:
-docker compose exec spark spark-submit is/akis/a1_anomali.py
+docker compose exec spark spark-submit is/akis/a1_anomali.py --yazma-isareti yok   # ✎ deney işaretleri ekranı kirletmesin
 # Terminal 2 — A2:
 docker compose exec spark spark-submit is/akis/a2_susan.py
 # Terminal 3 — veri (A1 ve A2 "hazır" yazdıktan sonra):
