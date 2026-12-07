@@ -1,0 +1,56 @@
+# README "Sıfırdan çalıştırma" denemesi (B, 8 Ara 2026, tek koşu)
+# Taze klon (rol-b 7567cd2) · boş volume'lar (docker compose -p bsm461sifir; mevcut bsm461 verisine dokunmamak için tek fark)
+# Komutlar README'deki sırayla, betik: adım başına süre (UTC) ve çıkış kodu
+[21:32:00] ▶ 00-clone
+[21:32:01] ◀ 00-clone rc=0 1 s
+7567cd2 [B] README: sifirdan calistirma bolumu (toplu hat + servis + akis sirasi, beklenen sonuclar, video baglantisi)
+[21:32:01] ▶ 01-up
+[21:32:14] ◀ 01-up rc=0 13 s
+[21:32:14] ▶ 02-up-servis
+[21:32:47] ◀ 02-up-servis rc=0 33 s
+[21:33:08] ▶ 03-dogrula
+[21:33:30] ◀ 03-dogrula rc=0 22 s
+[21:33:30] ▶ 04-toplu-veri
+[21:34:08] ◀ 04-toplu-veri rc=0 38 s
+[21:34:08] ▶ 05-z10
+[21:35:41] ◀ 05-z10 rc=0 93 s
+[21:35:41] ▶ 06-esik
+[21:36:12] ◀ 06-esik rc=0 32 s
+[21:36:13] ▶ 07-t1t2
+[21:36:41] ◀ 07-t1t2 rc=0 28 s
+[21:36:41] ▶ 08-z6
+[21:36:46] ◀ 08-z6 rc=0 5 s
+[21:36:46] ▶ 09-pano
+[21:36:47] ◀ 09-pano rc=0 1 s
+[21:36:52] ▶ 10-konu
+[21:36:53] ◀ 10-konu rc=0 1 s
+[21:38:23] ▶ 12-uretici
+[21:40:58] ◀ 12-uretici rc=0 155 s
+api/saglik 62 bayt
+api/ozet 3076 bayt
+api/anomaliler 11430 bayt
+api/susan 2511 bayt
+[21:41:40] BITTI
+
+## Sonuçlar (kanıtla karşılaştırma)
+✓ toplam 3.000.000 satır S3'e yazıldı (içinde 6.050 tekrar) · grup B231210065
+2. Silinen tam tekrar (duplicate)          : -6,050 (%0.202)
+3. Karantinaya alınan eksik/hatalı kayıt   : -6,038 (%0.201)
+4. Temiz + zenginleştirilmiş (s3://islenmis): 2,987,912 (%99.597)
+✓ s3a://tablolar/iot_esik yazildi | satir: 504 | sure: 19.46 sn
+✓ s3a://tablolar/iot_t1 yazildi | satir: 2352
+✓ s3a://tablolar/iot_t2 yazildi | satir: 39
+Veritabanı / Koleksiyonlar : bsm461 -> sensor_ozet (200), bolge_saat_ozet (168), akis_a1_anomali (2000)
+p99 gecikme           : 0.50 ms   (Senaryo hedefi: <= 2000 ms -> BAŞARILI ✅)
+✓ teslim: Kafka onayladı 293.534 mesaj · teslim hatası 0  · kapanışta kuyrukta kalan (kayıp) 0 · kuyruk dolu bekleme 0 tur / 0.0 s
+🔇 [tablo] yığın 99: sensor-076 SUSTU · son ölçüm 21:39:59 · şimdi−son 3.1 s · son ölçümden 4.2 s sonra
+21:41:09 ⛔ veri hattı sessiz: 10.4 s'dir hiç veri yok (Kafka ya da üretici) — sensör alarmı değil; olay saati ilerlemediği için sensör alarmları da duraklar
+
+## Bulunan hata ve düzeltme
+- İlk koşuda pano /api/anomaliler ve /api/susan 'canli_delta: false' döndü: DuckDB 'delta' eklentisi imajda yoktu.
+  Neden: araclar imajı 'bsm461-araclar:2' etiketiyle 24 Kas'ta derlenmişti; Dockerfile 4 Ara'da delta eklentisini ekledi ama etiket
+  değişmedi → kitin kurulu olduğu makinede 'docker compose up -d' eski imajı kullanır, yeniden derlemez.
+- Düzeltme: docker-compose.yml'de etiket ':3'. Aynı deneme yığınında yeniden derlendi; pano yeniden başlatıldı:
+  anomaliler canli_delta=True kayıt=50 · susan canli_delta=True kayıt=50 (sensor-076 esik_asildi=True, A2 loguyla aynı).
+- Açık (C): z10_temizle.py kanit/c_z10_temizleme_ozeti.txt'nin üzerine yazıyor ama 'Depolama Biçimi Karşılaştırması'
+  bölümünü (410,66 → 77,14 MB, %81,2) üretmiyor; o bölümü üreten betik depoda yok.
