@@ -19,7 +19,17 @@
 | B9 | Gösterim + README | 60–90 sn ekran kaydı; sıfırdan çalışan README; Z0 okları | 7 Ara | ☐ |
 | B10 | Rapor | bölüm 8 (+3, 11 katkısı), YZ günlüğü, soru bankası | **8 Ara** | ☐ |
 
-## ▶ Sonraki oturum buradan başlar (4 Ara gece, B8 bitti · B9/B10 sırada)
+## ▶ Sonraki oturum buradan başlar (7 Ara, B9 sırada)
+- **7 Ara:** A'nın PR #17'si (bolum-05/07) main'de (birleştiren alihalitornek); B'nin dosyalarına dokunmuyor, sayılar çelişmiyor. main → rol-b birleştirildi.
+- **Rapor:** `bolum-09.md`'ye B'nin 4 kısıtı (A1 1 GB heap, uyarı yolunda ayıklama yok, tek üretici 1.896/s, A1 kapsamı) ve
+  `bolum-10.md` kanıt listesine `b1`, `b2`, `b8` eklendi (sayılar §8.3'ten). PR açılacak/açıldı → Eren birleştirir.
+- **B9 ekran kaydı rehberi:** `is/gosterim/KAYIT-REHBERI.md` (adım adım; prova henüz yok). **Tuzak:** A1 aynı sensöre 10 dk'lık rapor
+  penceresinde bir kez uyarır → prova ile kayıt arasında bir sonraki :x0 sınırını bekle.
+- **Sıradaki:** (1) Docker'ı aç → gösterim provası (Claude arka planda koşturabilir, gerçek süreleri §11 ve rehbere yazar) →
+  (2) Eren rehberle kaydı alır → `kanit/b9/` metin çıktıları, video Drive'a → (3) §11 "prova edildi", B.csv tek koşu satırı.
+  Ekip duyurusu (K-18/K-19/üretici) gönderildi mi Eren'e sorulacak.
+
+## Önceki oturum (4 Ara gece, B8 bitti · B9/B10 sırada)
 - **B8 BİTTİ (4 Ara):** K-17 (Kafka kesintisi), K-18 (S3A), **K-19 (tepe yük)**, K-13 kart oranı (`k13b`). Hepsi defterde, sunumda (§10.1–10.3, §8), B.csv'de.
   - K-19: ~1,85× kartta A1 uyarısı 5 s'yi aştı (10/20, 5,74 s) → **KARAR (Eren): uyarı yolunda tekrar ayıklama yok** (canlı varsayılan;
     `--uyari-tekrar ayni` eskisi; yeniden oynatmada `ayni`) → 20/20 ≤ 4,30 s. ~2,8× kartta (`k19f`) A1'in 1 GB sürücü heap'i doldu, A1 kapandı

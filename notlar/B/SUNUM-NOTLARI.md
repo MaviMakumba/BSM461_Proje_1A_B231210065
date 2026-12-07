@@ -630,6 +630,9 @@ için kayıtlı sayılar değişmedi. Bedeli, Kafka'ya yazabilen birinin aynı m
 
 ## 11. Canlı gösterim senaryosu (5–7. dk)
 
+> **Ekran kaydı (B9) adım adım:** `is/gosterim/KAYIT-REHBERI.md` (7 Ara). Dikkat: A1 aynı sensöre 10 dk'lık rapor penceresinde bir kez
+> uyarır; prova ile kayıt (ya da iki çekim) arasında saatin bir sonraki :x0 sınırını bekle.
+>
 > **Durum (4 Ara):** senaryo yazıldı, **henüz prova edilmedi.** Tepe yük deneylerinden sonra uçtan uca bir kez denenecek; ekranda görülen gerçek süreler buraya yazılacak.
 
 **Basit anlatım:** İki dakikada iki şey göstereceğim:
