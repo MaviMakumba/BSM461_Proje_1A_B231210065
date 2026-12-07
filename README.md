@@ -300,6 +300,8 @@ docker compose exec araclar python araclar/uretici.py --grup B231210065 --sablon
 `z10_temizle.py` ve `z6_mongo_yukle_olcum.py` sonuçlarını `kanit/c_z10_temizleme_ozeti.txt` ve `kanit/c_z6_servis_gecikme.txt` üzerine
 yazar; aynı veriyle sayılar aynı çıkmalı (gecikme süreleri makineye göre değişir).
 
+**Denendi (8 Ara, B):** taze klon ve boş volume'larla bu adımlar sırayla çalıştı; sayılar kanıtla aynı çıktı (`kanit/b9/sifirdan-deneme.txt`).
+
 **Bellek:** Kitin sınırı 6,62 GiB. Spark işlerini **teker teker** çalıştırın; akışta A1 + A2 birlikte Spark kapsayıcısında en çok
 4,46 GiB kullanır. Kibana'yı ve Elasticsearch'ü açmayın (bu proje kullanmıyor).
 
@@ -318,6 +320,7 @@ Kiti olduğu gibi kullanıyoruz; aşağıdaki değişiklikler dışında. Her bi
 | `uretici.py --son-gun YYYY-AA-GG` seçeneği | Toplu verinin günleri "bugünden geriye" sayılıyordu → aynı `--grup` farklı günde farklı veri üretiyordu. Varsayılan davranış değişmedi | K-15 |
 | `spark-defaults.conf`: `spark.hadoop.fs.s3a.directory.marker.retention keep` | Spark her dosya yazışından sonra üst klasörlerin "dizin işaretlerini" siliyor; paralel yazmalarda SeaweedFS'te çakışıyor. Ölçüm: 8 paralel yazmada işlem başına 511 → 43 ms, A1 yığını (checkpoint S3'te) 12 s → 0,95 s | K-18 |
 | `uretici.py` akış kipi: kuyruk dolunca **bekler** (kitte çöküyordu), her mesajın **teslim raporu** (`✓ teslim:` satırı), yerel kuyruk **500.000** mesaj (`--kuyruk-mesaj`; kit 100.000), kapanışta 60 s bekler (`--flush-s`; kit 10). `--eski-davranis` kitin çöken hâlini yeniden üretir | Kafka 90 s kapalı kalınca kitin üreticisi 53,5. saniyede `BufferError: Queue full` ile çöktü ve kuyruktaki 100.000 mesaj kayboldu; düzeltmeden sonra aynı kesintide kayıp 0 | K-17 |
+| `araclar` imajı `bsm461-araclar:3` (kit `:2`) | Dockerfile DuckDB'nin `delta` eklentisini imaja gömüyor (pano canlı A1/A2'yi `delta_scan` ile okur). Etiket aynı kalırsa kiti önceden kurmuş makinede `docker compose up -d` eski imajı kullanır, pano canlı veriyi gösteremez (sıfırdan denemede bulundu, `kanit/b9/sifirdan-deneme.txt`) | 8 Ara (B) |
 | `konu_hazirla.py --zaman-tipi LogAppendTime` seçeneği | Deneyde gerçek varış anını ölçmek için (Kafka damgayı yazınca basar). Varsayılan değişmedi (CreateTime) | K-17 |
 
 **Projedeki tüm sayıların üretildiği toplu veri** (her makinede, her gün aynı veri — 24 Kas üretimiyle birebir aynı olduğu sha256 ile doğrulandı):
