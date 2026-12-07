@@ -23,7 +23,7 @@ ekibin Drive klasörüne yüklenecek. Metin kanıtı `kanit/b9/cekim2/` (bölmel
 | Sahne | Kayıtta görünen (çekim 2) | Ölçülen |
 |---|---|---|
 | Arıza atağı (kaydın 9,4. sn'sinde başlar, 29,8 s, 3.000 ölçüm) | A1'de **10/10 sensör** tek yığında `⚠ … normal dışı` | Tespit süresi **2,43 s** (hesap: uyarı anı − atak başı; kart sınırı 5 s). Ekrandaki "Kafka'dan 0.71 s sonra" işlem süresidir. |
-| Kendiliğinden | A2'de `🔇 sensor-095 SUSTU · son ölçümden 3.6 s sonra` | **Gerçek tespit, yanlış alarm değil:** üretici şablonu numarası 19'un katı olan sensörleri her saat 5 dk susturur (`grup.py` `sus_mod=19`; 95 = 5×19, sessiz dilim 21:05'te başlar, son ölçüm 21:04:59). |
+| Kendiliğinden | A2'de `🔇 sensor-095 SUSTU · son ölçümden 3.6 s sonra` | **Gerçek tespit, yanlış alarm değil:** son ölçümü 21:04:59, yani tam 21:05:00 sınırında sustu. B4'te akış verisinde ölçülen 3 gerçek susmayla aynı desen: her biri ~300 s, yuvarlak 5 dk sınırında başlıyor, geç veri boşluğu doldurmuyor (`kanit/b4/akis-bosluk-b4.txt`). Sağlıklı sensörde en uzun boşluk 2,04 s. |
 | `docker compose stop kafka` | A2'de **tek** `⛔ veri hattı sessiz: 10.4 s'dir hiç veri yok` | 200 ayrı "SUSTU" yok. |
 | `docker compose start kafka` | A2'de `✅ veri hattı döndü · 29.1 s hiç veri gelmedi` | Bu çekimde sorgu düşmedi (düşme/yeniden başlama satırı 0). |
 | Üretici durdurulur | `✓ teslim: Kafka onayladı 434.627 mesaj · teslim hatası 0 · … (kayıp) 0` | Kesinti boyunca 5 `rdkafka … FAIL` satırı (üretici Kafka'nın kapandığını görüyor, ölçümleri kuyrukta tutuyor). |
