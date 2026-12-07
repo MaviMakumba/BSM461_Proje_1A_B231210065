@@ -263,6 +263,49 @@ Kit **tek bilgisayarda** çalışmak için sadeleştirildi. Gerçek bir sistemde
 - Elasticsearch **tek düğüm, replika 0**: küme sarı ya da yeşil görünür, ama kopyası yoktur (H8, H3).
 - Güvenlik **kapalı**: şifre ve TLS yok. Asla internete açık bir makinede böyle çalıştırmayın.
 
+## Sıfırdan çalıştırma — Grup B231210065 · Şablon 3 IoT
+
+Bu bölüm bizim hattımızı boş bir makinede baştan sona ayağa kaldırır. Sıra önemli: **akış (A1) toplu hattın ürettiği eşik tablosunu
+(`iot_esik`) okur**, pano da toplu özetleri MongoDB'den okur. Komutlar depo klasöründe çalıştırılır.
+
+```bash
+# 0) Depo ve altyapı (ilk seferde imajlar ve Spark kütüphaneleri iner: 10–20 dk)
+git clone https://github.com/MaviMakumba/BSM461_Proje_1A_B231210065.git
+cd BSM461_Proje_1A_B231210065
+docker compose up -d                       # kafka, s3, spark, araclar
+docker compose --profile servis up -d      # + MongoDB (pano ve servis deposu için)
+docker compose exec araclar python araclar/dogrula.py
+
+# 1) Toplu veri: 3.000.000 ölçüm, 14 gün (aynı komut her makinede aynı veriyi üretir, K-15)
+docker compose exec araclar python araclar/uretici.py --grup B231210065 --sablon iot --toplu 3000000 --gun 14 --son-gun 2026-11-23
+
+# 2) Toplu hat (Spark): temizleme → eşik tablosu → T1/T2 analizleri
+docker compose exec spark spark-submit is/z10_temizle.py      # ham JSONL → s3a://islenmis/iot/temiz (Parquet) + karantina (Z10)
+docker compose exec spark spark-submit is/iot_esik.py         # → s3a://tablolar/iot_esik (Delta, 504 satır; A1 bunu okur)
+docker compose exec spark spark-submit is/iot_t1_t2.py        # → s3a://tablolar/iot_t1, iot_t2 (Delta)
+
+# 3) Servis deposu ve pano
+docker compose exec araclar python servis/z6_mongo_yukle_olcum.py   # özetler → MongoDB bsm461 (sensor_ozet, bolge_saat_ozet) + gecikme ölçümü
+docker compose exec -d araclar python servis/pano_api.py            # pano: http://localhost:8000
+
+# 4) Akış hattı (ayrı terminaller; ayrıntı aşağıda "Akış hattımız")
+docker compose exec araclar python is/akis/konu_hazirla.py --sil-checkpoint
+docker compose exec spark spark-submit is/akis/a1_anomali.py
+docker compose exec spark spark-submit is/akis/a2_susan.py
+docker compose exec araclar python araclar/uretici.py --grup B231210065 --sablon iot --hiz 2000
+```
+
+**Beklenen sonuç:** 1. adım `3.000.000` kayıt yazar. `z10_temizle.py` temiz `2.987.912` kayıt bildirir. `iot_esik` 504 satır,
+`iot_t1` 2.352 satır, `iot_t2` 39 satır olur. Akışta A1 ve A2 her yığında satır basar; pano A1/A2 kartlarını ~30–50 s içinde doldurur.
+`z10_temizle.py` ve `z6_mongo_yukle_olcum.py` sonuçlarını `kanit/c_z10_temizleme_ozeti.txt` ve `kanit/c_z6_servis_gecikme.txt` üzerine
+yazar; aynı veriyle sayılar aynı çıkmalı (gecikme süreleri makineye göre değişir).
+
+**Bellek:** Kitin sınırı 6,62 GiB. Spark işlerini **teker teker** çalıştırın; akışta A1 + A2 birlikte Spark kapsayıcısında en çok
+4,46 GiB kullanır. Kibana'yı ve Elasticsearch'ü açmayın (bu proje kullanmıyor).
+
+**Canlı gösterimin ekran kaydı** (Kafka kesintisi ve dönüşü, 82,7 s; `kanit/b9/`):
+[Google Drive](https://drive.google.com/file/d/1wQflebdRRQzBjDbK6AbE0fs190VJ-zuY/view?usp=drivesdk)
+
 ## Kitten farklarımız (Grup B231210065 · Şablon 3 IoT)
 
 Kiti olduğu gibi kullanıyoruz; aşağıdaki değişiklikler dışında. Her birinin gerekçesi karar defterinde.
