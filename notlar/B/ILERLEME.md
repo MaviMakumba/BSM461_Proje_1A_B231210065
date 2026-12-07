@@ -1,6 +1,6 @@
 # B — İlerleme (Şablon 3 · IoT)
 
-> **Şu an:** B9 — ekran kaydı bitti (7 Ara); README denemesi, Z0 okları ve rapor (B10) sırada · Son güncelleme: 2026-12-07
+> **Şu an:** B9 ✅ (ekran kaydı, README sıfırdan denendi, Z0/Z11/Özet/Katkı taslakları main'de) · sırada B10 sunum · Son güncelleme: 2026-12-08
 > Kapsam (Ş3): **Z8** akış hattı (10) · README + docker-compose (Z12'nin parçası) · canlı gösterim ·
 > Z0 akış okları · Z11 ≥1 deney. (Z3 bu şablonda C'de.)
 > Kararlar → [`B-karar-defteri.md`](B-karar-defteri.md) · Ölçümler → `kanit/olcum/B.csv`
@@ -16,10 +16,22 @@
 | B6 | 🔴 Watermark deneyi | **önce K-10b** (A2 tavanı ≤ 5 s) · kart oranı ↔ `--gec-orani 0.3`; kaçırılan olay sayısı | 4 Ara | ✅ 3 Ara — K-10b (T 1 s / E 3 s → 4,2–4,4 s, 0 yanlış alarm) · K-13 (W 2,5 dk → geç oranı %30'da kayıp 0) |
 | B7 | Yeniden başlatma | kayıp / çift sayım sayıları → teslim garantisi | 5 Ara | ✅ 4 Ara — K-14 (3 × kill -9: MERGE kayıp 0 / çift 0; korumasız append +200 satır; A2 yanlış alarm 0; A1 uyarı geri okuma) |
 | B8 | Kırılma (Z11) | Kafka durdurma ve/veya tepe yük; ağ kopması ↔ susma | 6 Ara | ✅ 4 Ara — K-17 (90 s kesinti: önce ~100.000 kayıp + sorgular düştü → sonra kayıp 0) · K-18 (S3A 12 s → 0,95 s) · K-19 (~1,85× kartta A1 uyarısı 5 s'yi aştı → uyarı yolunda ayıklama yok → 20/20 ≤ 4,30 s) |
-| B9 | Gösterim + README | 60–90 sn ekran kaydı; sıfırdan çalışan README; Z0 okları | 7 Ara | 🔄 7 Ara — **ekran kaydı ✅** (82,7 s, otomatik; A1 10/10 tespit 2,43 s · tek "hat sessiz" · teslim hatası 0) · README sıfırdan denemesi ☐ · Z0 okları ☐ |
+| B9 | Gösterim + README | 60–90 sn ekran kaydı; sıfırdan çalışan README; Z0 okları | 7 Ara | ✅ 8 Ara — ekran kaydı (82,7 s; Drive) · README sıfırdan denendi (`kanit/b9/sifirdan-deneme.txt`; imaj etiketi `:3` düzeltmesi) · Z0 garanti tablosu (`rapor/z0-mimari.md`) |
 | B10 | Rapor | bölüm 8 (+3, 11 katkısı), YZ günlüğü, soru bankası | **8 Ara** | ☐ |
 
-## ▶ Sonraki oturum buradan başlar (7 Ara gece, B9 ekran kaydı bitti)
+## ▶ Sonraki oturum buradan başlar (8 Ara gece, B9 bitti · sırada B10 sunum)
+- **Sıradaki iş: sunum — B'nin bölümü** (B'nin 3,5–5 dk'sı: akış hattı, watermark kararı, kırılma; 5–7 dk canlı gösterim ya da video).
+  Malzeme: `notlar/B/SUNUM-NOTLARI.md` (§11.0 video saniye tablosu, hoca soruları), gösterim rehberi artifact
+  https://claude.ai/artifact/HSERBAxThDdm25cUv2HpVv, video Drive (README'de bağlantı), Z0 şeması ilk slayt (C anlatır).
+- **8 Ara yapılanlar:** PR #19 (Z0, Z11 ortak tablo, Özet+Katkı, `rapor/RAPOR-DUZENI.md` = yönergenin 13 başlığı ↔ `bolum-*.md`,
+  `kanit/kirilma-deneyi.md`) ve PR #21 (README "Sıfırdan çalıştırma" + deneme kanıtı, `araclar` imajı `:3`) main'de. A onayladı
+  (Z0 ok 5–6, katkı ☑, özet notları uygulandı); Eren katkıyı onayladı ☑.
+- **Ekipte açık (B'nin değil, takip et):** C — KVKK notu, 2 grafik, Z11 deneyi (tablo satır 10), veri sözlüğü eki, Z0 ok 7–8 onayı,
+  katkı ☑ + öğrenci no, `z10_temizle.py`'ın %81,2 bölümünü üretmemesi, PDF'i `RAPOR-DUZENI.md` sırasıyla derleme, 10 Ara README denemesi.
+  Teslim: 11 Ara 23.59 — `git tag teslim` + commit kimliği kapağa, rapor PDF + sunum PDF SABIS'e.
+- **Tuzak:** Main'i çeken herkeste `docker compose up -d` araçlar imajını bir kez yeniden derler (internet, birkaç dk).
+
+## Önceki oturum (7 Ara gece, B9 ekran kaydı bitti)
 - **Ekran kaydı alındı (7 Ara, 21:04 UTC, çekim 2):** `kanit/b9/b9-gosterim-kaydi.mp4` (82,7 s; git dışı → **Eren ekibin Drive'ına
   yükleyecek**, bağlantı README'ye). Metin kanıtı `kanit/b9/cekim1/`, `cekim2/`, özet `kanit/b9/b9-ozet.txt` (`is/olcum/b9_ozet.py`).
   Sonuçlar rehberde (`is/gosterim/KAYIT-REHBERI.md` üstü), sunum notları §11.0'da, B.csv'de (5 satır, tek koşu).
