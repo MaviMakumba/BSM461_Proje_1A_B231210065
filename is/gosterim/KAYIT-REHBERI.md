@@ -30,11 +30,16 @@ süreler provadan sonra buraya yazılacak.
 2. **Docker Desktop'ı aç**, sol altta "Engine running" yazana kadar bekle.
 3. **Bildirimleri sustur:** `Win + N` → **Rahatsız etmeyin** açık. (Kayıtta bir WhatsApp/Discord bildirimi çıkarsa kaydı baştan almak gerekir.)
 4. **Ekranda kişisel bir şey kalmasın:** masaüstü simgeleri, açık e-posta, dosya yolu dışında ad soyad. Kayıt yalnız terminali göstermeli.
-5. **Windows Terminal'i aç → `F11` (tam ekran).** Dört bölme (pane) aç:
-   - `Alt + Shift + =` → ekranı dikey ikiye böler (sol | sağ).
-   - Sol bölmedeyken `Alt + Shift + -` → solu yatay ikiye böler; sağa geç (`Alt + →`), aynısını yap.
-   - Bölmeler arası geçiş: `Alt + ←/→/↑/↓`.
-   - Yazı boyutu: her bölmede `Ctrl + =` ile büyüt; **kayıtta yazılar rahat okunmalı** (en az ~14 pt). Satırlar çok uzun kırılıyorsa bir kademe küçült.
+5. **Windows Terminal'i aç → sekme okunun yanındaki `˅` → "Git Bash (BSM461)"** (7 Ara'da eklendi; doğrudan repo klasöründe açılır).
+   PowerShell sekmesinde bölme açma: bölmeler açılan sekmenin kopyasıdır, hepsi PowerShell olur. Sonra `F11` (tam ekran). Dört bölme
+   (Eren'in kısayolları, **Ctrl değil Alt**; `Ctrl+Shift+V` yapıştırmadır):
+   - `Alt + Shift + V` → ekranı dikey ikiye böler (sol | sağ).
+   - Sol bölmedeyken `Alt + Shift + H` → solu yatay ikiye böler; sağa geç (`Alt + →`), orada da `Alt + Shift + H`.
+   - Bölmeler arası geçiş: `Alt + ←/→/↑/↓` (ya da fareyle tıkla).
+   - Yazı boyutu: her bölmede `Ctrl + Shift + ↑` büyütür, `Ctrl + Shift + ↓` küçültür. **Kayıtta yazılar rahat okunmalı**; satırlar çok
+     kırılıyorsa bir kademe küçült.
+   - `Ctrl + C` sende "kopyala"ya bağlı: ekranda **seçili yazı varken** kopyalar, seçim yokken işi durdurur. Üreticiyi durdururken önce
+     boş bir yere tıklayıp seçimi kaldır.
 
    ```
    ┌───────────────────────────┬───────────────────────────┐
@@ -43,11 +48,12 @@ süreler provadan sonra buraya yazılacak.
    │ 3 — üretici (veri akışı)  │ 4 — komut (sahne)         │
    └───────────────────────────┴───────────────────────────┘
    ```
-6. **Her bölmede** (dördünde de) repo köküne geç:
+6. **Her bölmede** (dördünde de) çalıştır (profil zaten repo klasöründe açılır; `cd` emin olmak için):
    ```bash
    cd ~/Desktop/claude/buyukVeri/BSM461_Proje_1A_B231210065
    export MSYS_NO_PATHCONV=1
    ```
+   İstem satırında `MINGW64` ve `…/BSM461_Proje_1A_B231210065` görmelisin. `PS C:\…>` görüyorsan bölme PowerShell'dir: kapat (`exit`), Git Bash sekmesinden yeniden böl.
 
 ## C. Kayıttan ~10 dk önce: hattı ayağa kaldır (kayıt KAPALI)
 
