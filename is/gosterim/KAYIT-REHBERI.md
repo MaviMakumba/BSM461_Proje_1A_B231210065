@@ -10,6 +10,45 @@ aksarsa bu kaydı oynatıp üstüne konuşacağız. Sahne sırası, sunum notlar
 > **Benzetme:** Kayıt, maçın "yedek kalecisi". Canlı gösterim çalışırsa hiç oynamaz; çalışmazsa sahneye aynen o çıkar. Bu yüzden
 > kayıttaki her şey canlı gösterimdekiyle aynı sırada ve aynı komutlarla olmalı.
 
+**Prova (7 Ara, 20:33–20:38 UTC):** arıza → A1'de 10/10 sensör tek yığında (`yığın 1103`), "Kafka'dan 1.14 s sonra"; Kafka durdur/başlat →
+A2 sorgusu düştü, 5,1 s'de yeniden başladı, `✅ veri hattı döndü · 93.3 s`; üretici kapanmadı. Prova `--uyari-kayit`'sız koştu
+(tespit süresi ölçülmedi).
+
+## ✅ Kayıt alındı (7 Ara, 21:04:46–21:06:09 UTC) — otomatik betikle
+
+**Dosya:** `kanit/b9/b9-gosterim-kaydi.mp4` · **82,7 s** · 1920×1080 · 15 kare/s · sessiz. Git'e girmez (`.gitignore`: `kanit/b9/**/*.mp4`);
+ekibin Drive klasörüne yüklenecek. Metin kanıtı `kanit/b9/cekim2/` (bölmelerin tam günlükleri, uyarı anları), özet
+`kanit/b9/b9-ozet.txt` (`python -X utf8 is/olcum/b9_ozet.py` üretir; aşağıdaki her sayı oradan).
+
+| Sahne | Kayıtta görünen (çekim 2) | Ölçülen |
+|---|---|---|
+| Arıza atağı (kaydın 9,4. sn'sinde başlar, 29,8 s, 3.000 ölçüm) | A1'de **10/10 sensör** tek yığında `⚠ … normal dışı` | Tespit süresi **2,43 s** (hesap: uyarı anı − atak başı; kart sınırı 5 s). Ekrandaki "Kafka'dan 0.71 s sonra" işlem süresidir. |
+| Kendiliğinden | A2'de `🔇 sensor-095 SUSTU · son ölçümden 3.6 s sonra` | **Gerçek tespit, yanlış alarm değil:** üretici şablonu numarası 19'un katı olan sensörleri her saat 5 dk susturur (`grup.py` `sus_mod=19`; 95 = 5×19, sessiz dilim 21:05'te başlar, son ölçüm 21:04:59). |
+| `docker compose stop kafka` | A2'de **tek** `⛔ veri hattı sessiz: 10.4 s'dir hiç veri yok` | 200 ayrı "SUSTU" yok. |
+| `docker compose start kafka` | A2'de `✅ veri hattı döndü · 29.1 s hiç veri gelmedi` | Bu çekimde sorgu düşmedi (düşme/yeniden başlama satırı 0). |
+| Üretici durdurulur | `✓ teslim: Kafka onayladı 434.627 mesaj · teslim hatası 0 · … (kayıp) 0` | Kesinti boyunca 5 `rdkafka … FAIL` satırı (üretici Kafka'nın kapandığını görüyor, ölçümleri kuyrukta tutuyor). |
+
+**Çekim 1 (20:58:19–20:59:41 UTC, yedek):** sahneler aynı (tespit 2,32 s, `sessiz 10.1 s`, `döndü 28.1 s`, teslim hatası 0), ama bölme yerleşimi
+bozuk çıktı (A2 sağ altta dar şerit) ve A1'de Parquet'in `Scaling row group sizes…` satırları göründü → ikisi düzeltilip çekim 2 alındı.
+Video `kanit/b9/cekim1/b9-cekim1.mp4`, günlükler `kanit/b9/cekim1/`.
+
+### Otomatik kayıt nasıl çalışıyor? (`is/gosterim/kayit_baslat.sh` + `otomatik_kayit.sh`)
+Eren "kendin yapabiliyorsan yap" dedi (7 Ara); elle kayıtta ekran–komut zamanlaması tutmuyordu. Aynı komutları bir betik sırayla çalıştırır:
+1. `bash is/gosterim/kayit_baslat.sh` → tam ekran yeni bir Windows Terminal penceresi, 4 bölme (A1 sol üst · A2 sol alt · üretici sağ üst ·
+   komut sağ alt), profil "BSM461 Kayıt" (Git Bash, `closeOnExit: never`).
+2. Komut bölmesi `hazirla.sh` çalıştırır → A1 ve A2 başlar → ikisi `HAZIR` deyince üretici başlar → 150 s ısınma → 10 dk kuralı denetimi.
+3. Bölmeler temizlenir, `ffmpeg` masaüstünü kaydetmeye başlar (gdigrab). Komutlar ekranda harf harf yazılarak çalıştırılır:
+   `ariza_simdi.sh` → atak biter → `docker compose stop kafka` → A2 `⛔` basınca `docker compose start kafka` → A2 `✅` basınca üretici
+   durdurulur → teslim satırı → kayıt durur (ffmpeg'e `q`), video kayıt başı–sonu aralığına kesilir.
+4. A1/A2 kapatılır. **Bölmeler açık kalır; pencereyi kayıttan sonra elle kapat.**
+
+> ⚠ **Windows Terminal tuzağı (7 Ara):** dört bölme aynı anda kendiliğinden kapanınca (`closeOnExit: always`) Windows Terminal çöktü
+> (`Windows.UI.Xaml.dll`, `0xc000027b`). Bütün Terminal pencereleri tek süreçte çalıştığı için o sırada açık Claude Code oturumu da kapandı.
+> Bu yüzden bölmeler hiç kendiliğinden kapanmaz. Tek `wt` çağrısında `focus-pane` de yarışa giriyordu (çekim 1'in bozuk yerleşimi):
+> dördüncü bölme artık ikinci bir `wt -w bsm461-kayit move-focus left` çağrısıyla açılıyor.
+
+Aşağıdaki elle kayıt adımları, sunumda canlı gösterimi elle yapmak için geçerli kalıyor.
+
 Durum işaretleri: **(prova edildi)** ya da **(provada denenecek)**. Henüz denenmemiş adımlarda beklenen çıktı koddan okundu; gerçek
 süreler provadan sonra buraya yazılacak.
 
@@ -69,9 +108,11 @@ Beklenen çıktı (sırasıyla):
 
 **Bölme 1'de (A1):**
 ```bash
-docker compose exec spark spark-submit is/akis/a1_anomali.py --yazma-isareti yok
+docker compose exec spark spark-submit is/akis/a1_anomali.py --yazma-isareti yok --uyari-kayit kanit/b9/gosterim-uyari.csv
 ```
-(`--yazma-isareti yok`: B7 deneyinin her 30 s'de basılan `✎ yazma …` satırları kayıtta görünmesin; uyarılar ve tablo yazımı değişmez.)
+(`--yazma-isareti yok`: B7 deneyinin her 30 s'de basılan `✎ yazma …` satırları kayıtta görünmesin; uyarılar ve tablo yazımı değişmez.
+`--uyari-kayit`: her uyarının basıldığı an CSV'ye yazılır → tespit süresi = uyarı anı − atak başlangıcı (`gosterim-ataklar.csv`). Ekrandaki
+"Kafka'dan … s sonra" bu değildir: o, sensörün Kafka'ya ulaşan son ölçümünden uyarıya kadar geçen işlem süresidir.)
 **Bölme 2'de (A2):**
 ```bash
 docker compose exec spark spark-submit is/akis/a2_susan.py
@@ -110,7 +151,7 @@ ayrılır). Arıza her seferinde aynı 10 sensöre (`sensor-050…059`) basılı
 | ~0:36 | — | Bölme 4: `✓ atak 1: … anormal ölçüm · 30,… s` → istem (`$`) geri geldi. | Bu satır gelmeden sonraki komutu yazma. |
 | ~0:38 | `docker compose stop kafka` ↵ | Bölme 4: `Container … kafka Stopped`. Bölme 3'te `olay gönderildi` satırları durur (üretici ölçümleri kendi kuyruğunda bekletir). | |
 | ~0:50 | — | **Bölme 2 (A2): tek satır** `HH:MM:SS ⛔ veri hattı sessiz: … s'dir hiç veri yok …` | **200 ayrı "SUSTU" satırı YOK** |
-| ~0:58 | `docker compose start kafka` ↵ (kesinti ≈ 20 s; k17e ile aynı) | Bölme 4: `Container … kafka Started`. Kafka ~25 s'de tam açılır. A1/A2'de `⛔ sorgu düştü` / `↻ sorgu yeniden başladı` görülebilir (normal; K-17). | |
+| ~0:50 | `⛔` satırını **görür görmez** `docker compose start kafka` ↵ (provada beklenince boşluk 93 s oldu; kayıt uzar) | Bölme 4: `Container … kafka Started`. Kafka ~25 s'de tam açılır. A1/A2'de `⛔ sorgu düştü` / `↻ sorgu yeniden başladı` görülebilir (normal; K-17). | |
 | ~1:15–1:25 | — | **Bölme 2 (A2):** `HH:MM:SS ✅ veri hattı döndü · … s hiç veri gelmedi`. Bölme 3'te `olay gönderildi` yeniden akar. | |
 | ~1:25 | (süre kaldıysa) bölme 3'e tıkla → `Ctrl + C` | Bölme 3: `✓ teslim: Kafka onayladı N mesaj · teslim hatası 0 · … (kayıp) 0` | **teslim hatası 0** |
 | ~1:30 | Kayıt çubuğunda **Durdur** | | |
