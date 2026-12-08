@@ -1,0 +1,55 @@
+=== Z10 iki grafiğin verisi (is/c_grafik_uret.py; kaynak A'nın Delta tabloları) ===
+iot_t1 satır: 2352 (tarih × saat × bölge) · iot_t2 satır: 39 (model × kurulum_yili)
+
+T1 — 14 günün ölçüm ağırlıklı saatlik ortalaması (°C):
+  Akdeniz      en düşük  25.47 (saat 00) · en yüksek  33.50 (saat 13) · gün içi fark  8.02 · nem ort  43.5 · titreşim ort 0.211
+  Güneydoğu    en düşük  25.10 (saat 00) · en yüksek  33.07 (saat 12) · gün içi fark  7.97 · nem ort  47.8 · titreşim ort 0.210
+  Ege          en düşük  18.92 (saat 00) · en yüksek  26.91 (saat 13) · gün içi fark  7.99 · nem ort  49.0 · titreşim ort 0.211
+  Marmara      en düşük  18.45 (saat 00) · en yüksek  26.40 (saat 12) · gün içi fark  7.95 · nem ort  48.5 · titreşim ort 0.210
+  İç Anadolu   en düşük  12.15 (saat 00) · en yüksek  20.13 (saat 13) · gün içi fark  7.98 · nem ort  57.8 · titreşim ort 0.211
+  Karadeniz    en düşük  11.11 (saat 00) · en yüksek  19.08 (saat 12) · gün içi fark  7.97 · nem ort  59.8 · titreşim ort 0.209
+  Doğu Anadolu en düşük   7.03 (saat 00) · en yüksek  15.00 (saat 12) · gün içi fark  7.96 · nem ort  64.9 · titreşim ort 0.210
+
+T2 — model × kurulum yılı (anomali_orani %, veri_kaybi_orani %, sensör sayısı):
+  KM-5    2018  anomali  0.264  kayıp   1.306  sensör 2
+  KM-5    2019  anomali  0.289  kayıp   1.344  sensör 7
+  KM-5    2020  anomali  0.295  kayıp   0.226  sensör 4
+  KM-5    2021  anomali  0.308  kayıp   6.468  sensör 9
+  KM-5    2022  anomali  0.285  kayıp   0.377  sensör 3
+  KM-5    2023  anomali  0.298  kayıp   0.261  sensör 6
+  KM-5    2024  anomali  0.300  kayıp   0.271  sensör 7
+  KM-5    2025  anomali  0.298  kayıp   0.210  sensör 9
+  SN-10   2018  anomali  0.279  kayıp   0.000  sensör 7
+  SN-10   2019  anomali  0.263  kayıp   0.000  sensör 2
+  SN-10   2020  anomali  0.298  kayıp   2.698  sensör 4
+  SN-10   2021  anomali  0.280  kayıp   0.109  sensör 5
+  SN-10   2022  anomali  0.299  kayıp   0.444  sensör 7
+  SN-10   2023  anomali  0.310  kayıp   6.590  sensör 6
+  SN-10   2024  anomali  0.304  kayıp   0.790  sensör 10
+  SN-10   2025  anomali  0.323  kayıp  27.345  sensör 1
+  SN-12   2018  anomali  0.331  kayıp   0.227  sensör 3
+  SN-12   2019  anomali  0.297  kayıp   0.266  sensör 2
+  SN-12   2020  anomali  0.287  kayıp   2.325  sensör 4
+  SN-12   2021  anomali  0.256  kayıp   0.399  sensör 4
+  SN-12   2022  anomali  0.326  kayıp   0.078  sensör 9
+  SN-12   2023  anomali  0.324  kayıp  17.654  sensör 5
+  SN-12   2024  anomali  0.284  kayıp   7.463  sensör 8
+  SN-12   2025  anomali  0.282  kayıp   0.000  sensör 2
+  TX-100  2018  anomali  0.283  kayıp   1.381  sensör 6
+  TX-100  2019  anomali  0.306  kayıp   3.912  sensör 8
+  TX-100  2020  anomali  0.297  kayıp  14.858  sensör 4
+  TX-100  2021  anomali  0.287  kayıp   0.322  sensör 7
+  TX-100  2022  anomali  0.315  kayıp   0.452  sensör 6
+  TX-100  2023  anomali  0.292  kayıp   2.454  sensör 8
+  TX-100  2024  anomali  0.293  kayıp   1.512  sensör 5
+  TX-100  2025  anomali  0.278  kayıp   0.308  sensör 5
+  TX-200  2018  anomali  0.262  kayıp   0.309  sensör 1
+  TX-200  2019  anomali  0.680  kayıp  10.030  sensör 6
+  TX-200  2020  anomali  1.623  kayıp   0.079  sensör 6
+  TX-200  2022  anomali  1.686  kayıp   0.208  sensör 3
+  TX-200  2023  anomali  1.314  kayıp   9.416  sensör 4
+  TX-200  2024  anomali  0.274  kayıp   0.218  sensör 1
+  TX-200  2025  anomali  0.815  kayıp   0.348  sensör 4
+
+Model geneli anomali oranı (Σ anomali / Σ ölçüm, %): TX-200 1.125 · SN-12 0.301 · KM-5 0.296 · SN-10 0.295 · TX-100 0.294
+TX-200 dışı grupların anomali oranı aralığı: 0.256 – 0.331
