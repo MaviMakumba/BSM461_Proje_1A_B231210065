@@ -181,6 +181,16 @@ def tablolari_numarala(bolum_no, md: str, varsayilan: str = "Tablo") -> str:
                 cikti[j] = re.sub(r"Tablo [A-Za-z]*\.?[\d.]+", etiket, cikti[j], count=1)
             else:
                 temiz = re.sub(r"\s*\((K-|Z|B|Tablo)[^)]*\)\s*$", "", baslik) or varsayilan
+                # tablodan önceki paragraf kalın bir cümleyle başlıyorsa ("**Anahtar = `sensor_id`.**") başlık odur:
+                # aynı alt bölümdeki iki tablo aynı başlığı almaz
+                k = j
+                while k >= 0 and cikti[k].strip() and not cikti[k].startswith(("#", "|")):
+                    k -= 1
+                ilk = cikti[k + 1] if 0 <= k + 1 <= j else ""
+                kalin = re.match(r"^(?:\d+\.\s+)?\*\*([^*]{3,200}?)\*\*", ilk)
+                if kalin:
+                    k_metin = re.sub(r"\s*\([^)]*\)", "", kalin.group(1)).strip().rstrip(".:").strip()
+                    temiz = k_metin if len(k_metin) >= 12 else f"{temiz}: {k_metin}"
                 cikti += ["", f"*{etiket} — {temiz}*", ""]
         cikti.append(s)
     return "\n".join(cikti)

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>BSM461_Proje_1A_B231210065_sunum</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .s { width: 1280px; height: 720px; padding: 34px 52px 0 52px; position: relative; overflow: hidden; page-break-after: always; background: #fff; }
+  .ust { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid #0284c7; padding-bottom: 8px; margin-bottom: 18px; }
+  h1 { font-size: 34px; margin: 0; line-height: 1.15; }
+  .zaman { font-size: 17px; color: #475569; white-space: nowrap; margin-left: 20px; }
+  .anlatan { display: inline-block; font-size: 16px; font-weight: 600; padding: 3px 12px; border-radius: 999px; background: #e0f2fe; color: #075985; }
+  .alt { position: absolute; left: 52px; right: 52px; bottom: 14px; display: flex; justify-content: space-between; font-size: 14px; color: #64748b; }
+  p, li { font-size: 22px; line-height: 1.35; margin: 0 0 8px; }
+  ul { margin: 0; padding-left: 26px; }
+  .kucuk { font-size: 18px; color: #334155; }
+  .kanit { font-size: 15px; color: #64748b; font-family: Consolas, monospace; }
+  table { border-collapse: collapse; width: 100%; font-size: 20px; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; }
+  td.say { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .iyi { background: #dcfce7; font-weight: 700; }
+  .kotu { background: #fee2e2; }
+  .iki { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .kutu { border: 2px solid #cbd5e1; border-radius: 10px; padding: 14px 18px; }
+  .kutu h3 { margin: 0 0 8px; font-size: 22px; }
+  .vurgu { font-size: 40px; font-weight: 800; color: #0369a1; line-height: 1.1; }
+  .vurgu small { font-size: 20px; font-weight: 600; color: #334155; }
+  code { font-family: Consolas, monospace; font-size: 0.9em; background: #f1f5f9; padding: 0 4px; border-radius: 4px; }
+  img.tam { display: block; width: 100%; }
+  .kapak-serit { font-size: 17px; color: #334155; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Omurga şeması (yönerge: ilk slayt) -->
+<section class="s">
+  <div class="kapak-serit">BSM 461 Dönem Projesi · Grup <b>B231210065</b> · Şube 1A · Şablon 3 IoT · Eren Kartal (B) · Ali Selman Erkan (A) · Ali Halit Örnek (C)</div>
+  <div class="ust"><h1>Doldurulmuş omurga şeması — her kutuda ne var?</h1><span class="zaman">0–2 dk · <span class="anlatan">C · Ali Halit</span></span></div>
+  <img src="../rapor/sekil-omurga.svg" style="display:block; height:540px; margin: 0 auto;">
+  <div class="alt"><span>Senaryo kartı: 2.000 ölçüm/s (tepe ×2) · uyarı ≤ 5 s · %15 geç ≤ 2 dk · kayıp ≤ %0,1 · 30 gün · servis p99 ≤ 2.000 ms</span><span>1</span></div>
+</section>
+
+<!-- 2 · Karar 1 (A) -->
+<section class="s">
+  <div class="ust"><h1>Karar 1 — Tablolar Delta Lake, ham veri Parquet + Zstd</h1><span class="zaman">2–3,5 dk · <span class="anlatan">A · Ali Selman</span></span></div>
+  <div class="iki">
+    <div>
+      <div class="kutu">
+        <h3>Yazma ortasında süreç öldürülürse (SIGKILL, 3.000.000 satır)</h3>
+        <table>
+          <tr><th></th><th>Sonuç</th></tr>
+          <tr><td>Düz Parquet</td><td class="kotu">eski veri silinmiş, 149.997 satır kaldı → <b>2.850.003 satır hata vermeden eksik</b> okundu</td></tr>
+          <tr><td>Delta Lake</td><td class="iyi">commit girmedi → tablo eski sürümde, 3.000.000 satır sağlam</td></tr>
+        </table>
+        <p class="kucuk" style="margin-top:10px">Neden: S3'te atomik <code>rename</code> yok; Delta'nın işlem günlüğü (<code>_delta_log</code>) bunu telafi ediyor. Yanlış <code>DELETE</code> sonrası <code>RESTORE</code> ile 214.285 satır 6,22 s'de geri geldi.</p>
+      </div>
+    </div>
+    <div>
+      <div class="kutu">
+        <h3>Biçim ve kodek (14 gün, 3.000.000 kayıt)</h3>
+        <table>
+          <tr><th>Biçim</th><th>Boyut</th><th>Okuma</th><th>Yazma</th></tr>
+          <tr><td>JSONL (ham)</td><td class="say">410,66 MiB</td><td class="say">1,608 s</td><td class="say">—</td></tr>
+          <tr><td>Parquet Snappy</td><td class="say">44,20 MiB</td><td class="say">0,637 s</td><td class="say">8,40 s*</td></tr>
+          <tr class="iyi"><td>Parquet Zstd</td><td class="say">33,13 MiB</td><td class="say">0,457 s</td><td class="say">4,55 s</td></tr>
+          <tr><td>Parquet Gzip</td><td class="say">32,31 MiB</td><td class="say">0,436 s</td><td class="say">5,40 s</td></tr>
+        </table>
+        <p class="kucuk" style="margin-top:10px">Zstd: diskte %91,9 küçük, okuma 3,5× hızlı. Gzip 0,82 MiB daha küçük, ama Zstd yazmada %15,7 hızlı. *Snappy tek yazım.</p>
+      </div>
+      <p class="kucuk" style="margin-top:12px">Toplu işte de ölçümlü karar: küçük tabloyu yayınlama (broadcast) + 16 bölüm → <b>9,10 s → 3,37 s</b> (2,70×, 3 tekrar ortalaması).</p>
+    </div>
+  </div>
+  <div class="alt"><span class="kanit">kanit/z7-delta-deney.txt · z2-k15-olcum.txt · z5-spark-opt-olcum.txt · rapor bölüm 5, 7</span><span>2</span></div>
+</section>
+
+<!-- 3 · Karar 2 (B) -->
+<section class="s">
+  <div class="ust"><h1>Karar 2 — Watermark 2,5 dk + uyarı için ayrı hızlı yol</h1><span class="zaman">3,5–5 dk · <span class="anlatan">B · Eren</span></span></div>
+  <div class="iki" style="grid-template-columns: 1.15fr 1fr;">
+    <div>
+      <p><b>Çelişki:</b> kaybetmemek için geç ölçümü 2 dk beklemeliyiz, uyarı ise 5 s'de çıkmalı.</p>
+      <p><b>Çözüm:</b> uyarı pencerenin kapanmasını beklemez — her 2 s'lik yığında güncellenen sayımdan çıkar; kesin sayı watermark geçince tabloya 30 s'de bir yazılır.</p>
+      <table style="margin-top:8px">
+        <tr><th>Watermark</th><th>Kaçan ölçüm<br>geç oranı %30</th><th>Kaçan ölçüm<br>geç oranı %15 (kart)</th><th>Durum belleği<br>(geç %30)</th></tr>
+        <tr><td>90 s</td><td class="say kotu">%9,72</td><td class="say kotu">%4,64</td><td class="say">32 MB</td></tr>
+        <tr><td>2 dk</td><td class="say kotu">%0,265</td><td class="say">%0,003</td><td class="say">51 MB</td></tr>
+        <tr class="iyi"><td>2,5 dk</td><td class="say">0</td><td class="say">0</td><td class="say">60 MB</td></tr>
+        <tr><td>3 dk</td><td class="say">0</td><td class="say">—</td><td class="say">71 MB</td></tr>
+      </table>
+      <p class="kucuk" style="margin-top:6px">Uyarı yolu kaybı, aynı Kafka kaydı her W ile yeniden oynatılarak ölçüldü (Spark sayacı). 2 dk sınırda pay bırakmıyor.</p>
+    </div>
+    <div>
+      <div class="kutu" style="margin-bottom:14px">
+        <div class="vurgu">40/40 <small>arıza atağı yakalandı</small></div>
+        <p class="kucuk">en geç <b>3,67 s</b> (sınır 5 s), yanlış alarm 0 · tabloya yazarken 20/20 ≤ 3,56 s</p>
+      </div>
+      <div class="kutu" style="margin-bottom:14px">
+        <h3>Tetik aralığı (trigger)</h3>
+        <p class="kucuk">1 s → en kötü 1,77 s · <b>2 s → 2,43 s</b> · 5 s → 5,65 s (kartı aşar) · kitin varsayılanı 10 s</p>
+      </div>
+      <div class="kutu">
+        <h3>3 × kill -9 sonrası</h3>
+        <p class="kucuk">Delta tablosunda kayıp 0, çift 0 → <b>etkide tam bir kez</b> (MERGE + checkpoint). Konsol uyarısı en az bir kez.</p>
+      </div>
+    </div>
+  </div>
+  <div class="alt"><span class="kanit">kanit/b6/k13-sonuc-k13a.txt, k13b.txt · b3/enjeksiyon-sonuc-enj2.txt · b7/k14-sonuc-k14a.txt · rapor bölüm 8</span><span>3</span></div>
+</section>
+
+<!-- 4 · Canlı gösterim (B) -->
+<section class="s">
+  <div class="ust"><h1>Sistem çalışırken: arıza → uyarı, Kafka kesintisi → toparlanma</h1><span class="zaman">5–7 dk · <span class="anlatan">B · Eren</span></span></div>
+  <div class="iki" style="grid-template-columns: 1fr 1.1fr;">
+    <div>
+      <p><b>Canlı:</b> 4 terminal — A1 (normal dışı), A2 (susan sensör), üretici (2.000 ölçüm/s), komutlar.</p>
+      <p><b>Aksarsa yedek:</b> 83 s'lik kesintisiz ekran kaydı (aynı komutlar):</p>
+      <p class="kucuk" style="word-break: break-all;"><a href="https://drive.google.com/file/d/1wQflebdRRQzBjDbK6AbE0fs190VJ-zuY/view">drive.google.com/file/d/1wQflebdRRQzBjDbK6AbE0fs190VJ-zuY</a></p>
+      <p class="kucuk">Tam günlükler ve zaman damgaları: <code>kanit/b9/cekim2/</code></p>
+      <div class="kutu" style="margin-top:18px"><h3>Göstermek istediğimiz iki şey</h3><p class="kucuk">1. Arıza başlar, uyarı 5 s dolmadan gelir.</p><p class="kucuk">2. Kafka kapanır: 200 sensör için ayrı “sustu” yerine tek “veri hattı sessiz” uyarısı. Kafka dönünce sistem kendiliğinden toparlanır, ölçüm kaybı olmaz.</p></div>
+    </div>
+    <div>
+      <table>
+        <tr><th>Kayıtta</th><th>Ne oluyor</th></tr>
+        <tr><td class="say">4–9 s</td><td>10 sensöre arıza atağı basılır (<code>ariza_simdi.sh</code>)</td></tr>
+        <tr class="iyi"><td class="say">11,8 s</td><td>A1: 10 sensörün 10'u uyarıldı, atak başından <b>2,43 s</b> sonra</td></tr>
+        <tr><td class="say">15,8 s</td><td>A2: gerçekten susan <code>sensor-095</code>, son ölçümden 3,6 s sonra</td></tr>
+        <tr><td class="say">44 → 54 s</td><td><code>stop kafka</code> → 200 alarm değil, tek <b>“veri hattı sessiz”</b></td></tr>
+        <tr><td class="say">72 s</td><td><code>start kafka</code> → “veri hattı döndü”, kendiliğinden</td></tr>
+        <tr class="iyi"><td class="say">~78 s</td><td>üretici: teslim hatası 0, <b>kayıp 0</b> (434.627 mesaj)</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="alt"><span class="kanit">kanit/b9/cekim2/gosterim-uyari.csv ↔ gosterim-ataklar.csv · notlar/B/SUNUM-NOTLARI.md §11.0</span><span>4</span></div>
+</section>
+
+<!-- 5 · Nerede kırılır (A) -->
+<section class="s">
+  <div class="ust"><h1>Bu sistem nerede kırılır? — denediğimiz kırılmalar</h1><span class="zaman">7–9 dk · <span class="anlatan">A · Ali Selman</span></span></div>
+  <table>
+    <tr><th style="width:17%">Tetikleyen</th><th style="width:38%">Ne gördük (ölçüldü)</th><th style="width:30%">Ne yaptık / ne yaparız</th><th>Kim</th></tr>
+    <tr><td><code>stop kafka</code>, 90 s</td><td class="kotu">Üretici 53,5. s'de kuyruğu dolup çöktü: <b>100.000 mesaj kayıp</b>. Spark sorguları ~68 s'de düştü, geri kalkmadı</td><td class="iyi">geri basınç + 500.000 kuyruk + sorgu yeniden başlatma → <b>kayıp 0</b>, 5,1 s'de dönüş</td><td>B</td></tr>
+    <tr><td>tepe yük ×1,85</td><td class="kotu">A1 uyarısı 5,74 s; 20 atağın 10'u 5 s'yi aştı</td><td class="iyi">uyarı yolunda tekrar ayıklama yok → 20/20 ≤ 4,30 s</td><td>B</td></tr>
+    <tr><td><code>stop s3</code></td><td>okuma 22,5 s, yazma 14,9 s sonra <code>UnknownHostException</code>; yarım kayıt yok</td><td>start sonrası 11,1 s'de sağlıklı, eski sürüm eksiksiz · üretimde ≥ 3 kopya</td><td>A</td></tr>
+    <tr><td><code>stop mongo</code></td><td>sayfa açılıyor (0,018 s) ama API 25 s'de yanıt vermiyor</td><td>start sonrası 4,2 s'de kendiliğinden döndü · üretimde replica set</td><td>C</td></tr>
+  </table>
+  <div class="iki" style="margin-top:16px">
+    <div class="kutu" style="border-color:#fca5a5"><h3>Düzeltilmemiş 1: A1 belleği</h3><p class="kucuk">Kartın 2,79 katında (5.575 ölçüm/s) 14,7 dk sonra <code>OutOfMemoryError</code>. Öneri (ölçülmedi): 2 GB sürücü ya da RocksDB durum deposu.</p></div>
+    <div class="kutu" style="border-color:#fca5a5"><h3>Düzeltilmemiş 2: tek düğüm</h3><p class="kucuk">Kitte Kafka, S3, Mongo tek kopya. Düğüm kaybı kitte denenemez → üretimde Kafka 3 düğüm, <code>min.insync.replicas=2</code>.</p></div>
+  </div>
+  <div class="alt"><span class="kanit">rapor bölüm 11 (Tablo 11.1) · kanit/b8/ · z11-kirilma-deney.txt · c_z11_mongo_deney.txt</span><span>5</span></div>
+</section>
+
+<!-- 6 · Bulgu (C) -->
+<section class="s">
+  <div class="ust"><h1>Bulgu: anomali modele, veri kaybı tek gruplara bağlı</h1><span class="zaman">9–10 dk · <span class="anlatan">C · Ali Halit</span></span></div>
+  <img class="tam" src="../kanit/c_t2_grafik.png" style="height:400px; width:auto; margin: 0 auto;">
+  <ul style="margin-top:10px"><li><b>Anomali:</b> TX-200 modelinde %1,125 (2022 kurulumlu %1,69, 2020 kurulumlu %1,62); TX-200 dışındaki her grupta %0,26–0,33.</li><li><b>Veri kaybı:</b> modele bağlı değil, tek tek gruplarda: SN-10 2025 %27,3 (tek sensör), SN-12 2023 %17,7, TX-100 2020 %14,9.</li></ul>
+  <div class="alt"><span class="kanit">A'nın iot_t2 Delta tablosu (39 satır) · kanit/c_t1_t2_grafik_veri.txt · rapor Şekil 10.2</span><span>6</span></div>
+</section>
+
+<!-- 7 · Sorular -->
+<section class="s">
+  <div class="ust"><h1>Sorular</h1><span class="zaman">10–12 dk · <span class="anlatan">herkes</span></span></div>
+  <div class="iki">
+    <div>
+      <table>
+        <tr><th>Üye</th><th>Rol</th></tr>
+        <tr><td>Eren Kartal · B231210065</td><td>B — Kafka, Spark akış (A1/A2), watermark, teslim garantisi, Kafka/tepe yük kırılmaları</td></tr>
+        <tr><td>Ali Selman Erkan · B231210103</td><td>A — biçim/kodek, bölümleme, Spark optimizasyonu, Delta, S3 kırılması</td></tr>
+        <tr><td>Ali Halit Örnek · B231210385</td><td>C — veri kalitesi, MongoDB, pano, Mongo kırılması</td></tr>
+      </table>
+    </div>
+    <div>
+      <p><b>Depo:</b> <span class="kucuk">github.com/MaviMakumba/BSM461_Proje_1A_B231210065</span></p>
+      <p><b>Kanıtlar:</b> <code>kanit/</code> · kararlar: <code>notlar/B/B-karar-defteri.md</code></p>
+      <p><b>Yedek slaytlar:</b></p>
+      <ul>
+        <li>Y1 Garanti tablosu (kopya, sıra, bölünme)</li>
+        <li>Y2 Ölçek: 10× ve 100×</li>
+        <li>Y3 Servis deposu seçimi ve KVKK</li>
+        <li>Y4 Kafka konu tasarımı (bölüm, anahtar, acks)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alt"><span>Raporda ölçülmeyen her ifade “(hesap)”, “(belgeden)”, “(öneri; ölçülmedi)” diye etiketli.</span><span>7</span></div>
+</section>
+
+<!-- Y1 · Garanti tablosu -->
+<section class="s">
+  <div class="ust"><h1>Y1 — Garanti tablosu: kaç kopya, sıra var mı, bölünürse ne olur?</h1><span class="zaman">yedek</span></div>
+  <table style="font-size:18px">
+    <tr><th>Ok</th><th>Kopya (kit → üretim)</th><th>Sıra</th><th>Bölünür ya da kesilirse</th><th>Teslim</th></tr>
+    <tr><td>1 Kaynak → Toplama</td><td>üretici belleği → kalıcı tampon</td><td>gönderim sırası</td><td>kuyrukta bekler, dolunca geri basınç</td><td>—</td></tr>
+    <tr><td>2 Toplama → Kafka</td><td>1 → 3, <code>min.insync=2</code></td><td>yalnız bölüm içinde, sensör başına</td><td>90 s kesinti: kayıp 0 · ISR &lt; 2 ise yazma reddedilir (CP)</td><td>en az bir kez</td></tr>
+    <tr><td>3 Kafka → Spark</td><td>checkpoint S3'te 1</td><td>offset sırası; olay zamanı sırası yok → watermark</td><td>~68 s'de sorgu düşer, 5,1 s'de yeniden başlar</td><td>en az bir kez</td></tr>
+    <tr><td>4 Spark → Delta</td><td>1 → ≥ 3</td><td>sürümler atomik</td><td>S3 yavaşlarsa yığın 12 s (ayarla 0,95 s)</td><td><b>tablo: tam bir kez</b></td></tr>
+    <tr><td>5–6 Ham → Toplu</td><td>1 → ≥ 3</td><td>gerekmez</td><td>S3 yokken hata, yarım kayıt yok</td><td>Delta overwrite atomik</td></tr>
+    <tr><td>7 Toplu → Mongo</td><td>1 → replica set, majority</td><td>gerekmez</td><td>yükleme sırasında okuyan eksik görebilir (koddan)</td><td>üzerine yazma</td></tr>
+    <tr><td>8 Servis → Pano</td><td>—</td><td>en yeni pencere</td><td>pano 30–50 s geride · Mongo yoksa veri yok</td><td>okuma</td></tr>
+  </table>
+  <p class="kucuk" style="margin-top:12px">Tutarlılık seçimi <b>PC/EC</b>: bölünmede de normalde de tutarlılık; uyarı süresini ayrı hızlı yol karşılıyor. (rapor Tablo 3.1, 6.4)</p>
+  <div class="alt"><span class="kanit">rapor Tablo 3.1, 6.4 · ayrıntı ve dayanak (ölçüldü / koddan / belgeden) orada</span><span>Y1</span></div>
+</section>
+
+<!-- Y2 · Ölçek -->
+<section class="s">
+  <div class="ust"><h1>Y2 — Ölçek: tek makine mi, dağıtık mı? 10× ve 100× olsaydı</h1><span class="zaman">yedek</span></div>
+  <div class="iki" style="grid-template-columns: 1.1fr 1fr;">
+    <div>
+      <table>
+        <tr><th></th><th>Kart</th><th>10×</th><th>100×</th></tr>
+        <tr><td>Hız (ort./tepe, olay/s)</td><td class="say">2 B / 4 B</td><td class="say">20 B / 40 B</td><td class="say">200 B / 400 B</td></tr>
+        <tr><td>Günlük ham</td><td class="say">23,1 GiB</td><td class="say">231 GiB</td><td class="say">2,26 TiB</td></tr>
+        <tr><td>30 gün ham</td><td class="say">693 GiB</td><td class="say">6,77 TiB</td><td class="say">67,7 TiB</td></tr>
+        <tr><td>30 gün Parquet+Zstd</td><td class="say">55,9 GiB</td><td class="say">559 GiB</td><td class="say">5,46 TiB</td></tr>
+      </table>
+      <p class="kucuk" style="margin-top:8px">Hesap: ölçülen 143,53 bayt/olay ve %91,93 sıkıştırma ile. B = bin.</p>
+    </div>
+    <div>
+      <p><b>Kart ölçeğinde hacim tek makineye sığar</b>; dağıtığa geçme sebebi dayanıklılık (her şey tek kopya).</p>
+      <p><b>Ölçtüğümüz tıkanma sırası:</b></p>
+      <ul>
+        <li class="kucuk">tek Python üreticisi 1.896/s'de doyuyor</li>
+        <li class="kucuk">×1,85'te A1 yığını 1,01 → 1,73 s, uyarı 5,74 s'ye çıkıyor</li>
+        <li class="kucuk">×2,79'da A1 sürücü belleği doluyor</li>
+      </ul>
+      <p class="kucuk" style="margin-top:8px">10×: Spark küme + RocksDB durum, Kafka 3 düğüm · 100×: her katman dağıtık, ham JSONL kısa tutulup Parquet'e çevrilir. (öneri)</p>
+    </div>
+  </div>
+  <div class="alt"><span class="kanit">rapor bölüm 4 · kanit/c_tani_olcek_kirli.txt · b8/tepe-ozet.txt</span><span>Y2</span></div>
+</section>
+
+<!-- Y3 · Servis + KVKK -->
+<section class="s">
+  <div class="ust"><h1>Y3 — Servis deposu seçimi ve KVKK notu</h1><span class="zaman">yedek</span></div>
+  <div class="iki">
+    <div class="kutu">
+      <h3>MongoDB, erişim desenine göre</h3>
+      <ul>
+        <li class="kucuk">Sorgular: anahtarla nokta okuma + bölgeye göre filtre ve anomaliye göre sıralama; pano 10 s'de bir sorar</li>
+        <li class="kucuk">1.000 sorguda p50 0,28 ms · <b>p99 0,47 ms</b> (sınır 2.000 ms)</li>
+        <li class="kucuk">Gömme model: sensör özeti bölge/model/yılı içinde taşır, sorgu join yapmaz</li>
+        <li class="kucuk">Shard anahtarı <code>bolge</code> olmaz (7 değer, sıcak nokta); <code>{bolge, sensor_id}</code></li>
+        <li class="kucuk">Alternatif: Parquet'i DuckDB ile her istekte taramak (bugün 0,22 s, veriyle büyür)</li>
+      </ul>
+    </div>
+    <div class="kutu">
+      <h3>KVKK</h3>
+      <ul>
+        <li class="kucuk">Doğrudan kimlik yok: ad, T.C. no, IP, MAC tutulmuyor</li>
+        <li class="kucuk">Dolaylı risk: <code>sensor_id</code> + <code>olay_zamani</code>, sensör bir kişiye bağlanırsa kişinin orada olup olmadığını gösterir</li>
+        <li class="kucuk">Seçim: sensör ↔ kişi eşlemesini <b>hiç saklamıyoruz</b>; konum 7 bölge düzeyinde</li>
+        <li class="kucuk">Üretimde: takma ad (HMAC), 30 gün sonra ham silme, erişim kısıtı (öneri)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alt"><span class="kanit">rapor bölüm 9, 10.2 · kanit/c_z6_servis_gecikme.txt</span><span>Y3</span></div>
+</section>
+
+<!-- Y4 · Kafka konu tasarımı -->
+<section class="s">
+  <div class="ust"><h1>Y4 — Kafka konu tasarımı: 3 bölüm, anahtar sensor_id, acks=all</h1><span class="zaman">yedek</span></div>
+  <div class="iki">
+    <div>
+      <table>
+        <tr><th>Bölüm</th><th>1</th><th>3</th><th>6</th><th>12</th></tr>
+        <tr><td>20.000 olay işleme (ms)</td><td class="say">617</td><td class="say iyi">507</td><td class="say">516</td><td class="say">508</td></tr>
+        <tr><td>denge (en dolu ÷ ort.)</td><td class="say">–</td><td class="say iyi">1,064</td><td class="say">1,399</td><td class="say">1,450</td></tr>
+      </table>
+      <p class="kucuk" style="margin-top:8px">3'ten sonra hız kazancı yok, denge bozuluyor (200 anahtar az).</p>
+      <table style="margin-top:8px">
+        <tr><th>Anahtar</th><th>Denge</th><th>Sıra</th></tr>
+        <tr><td><code>sensor_id</code></td><td class="say iyi">1,064</td><td>sensör başına var</td></tr>
+        <tr><td>anahtarsız</td><td class="say">1,007</td><td>yok</td></tr>
+        <tr><td><code>bolge</code></td><td class="say kotu">1,700</td><td>bölge başına</td></tr>
+      </table>
+    </div>
+    <div>
+      <p><b>acks=all + idempotent:</b> kitte hız farkı %1,6'dan az (replika 1 olduğu için all = 1).</p>
+      <p><b>Faydası ölçüldü:</b> Kafka 20 s durdurulunca <code>acks=0</code> 1 ölçüm kaybetti (tek koşu), <code>acks=all</code> üç koşuda 0.</p>
+      <p><b>Sınır:</b> acks üreticinin yerel kuyruğundakini korumaz → 90 s kesintide eski üretici 100.000 mesaj kaybetti (slayt 5).</p>
+      <p class="kucuk">Tekrarlar (~%0,2) ağdan değil uygulamadan; Spark'ta ham mesajın xxhash64 özeti + olay saatiyle ayıklanıyor.</p>
+    </div>
+  </div>
+  <div class="alt"><span class="kanit">rapor bölüm 6.2–6.3 · kanit/b2/ · b8/kesinti-k17*.txt</span><span>Y4</span></div>
+</section>
+
+</body>
+</html>
