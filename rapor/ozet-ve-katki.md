@@ -1,4 +1,4 @@
-# Özet ve Katkı beyanı (taslak)
+﻿# Özet ve Katkı beyanı (taslak)
 
 > **Durum (7 Ara, taslak, B yazdı):** Yönergede rapor sırası **2. başlık "Özet"** ve **13. başlık "Katkı beyanı"**. ORTAK §10.4: özet en
 > son, birlikte yazılır; katkı beyanını üç üye onaylar. Aşağıdaki sayılar ilgili bölümlerden birebir alındı (kaynak parantez içinde);
@@ -35,6 +35,7 @@ Kaynak: GitHub PR'ları ve commit geçmişi (`git log`), rol dosyaları (`gorev-
 |---|---|---|---|
 | Eren Kartal · B231210065 | B — akış hattı | Kafka konu tasarımı (3 bölüm, `sensor_id`; Z3), üretici ayarları (`acks=all`, idempotent); A1 normal dışı sensör ve A2 susan sensör akış işleri; Delta çıktısı (MERGE) ve tekrar ayıklama; watermark deneyi (K-13); teslim garantisi deneyi (3 × kill -9, K-14); Z11 kırılma deneyleri (Kafka kesintisi, S3A, tepe yük); ortak veri sürümü (`--son-gun`, K-15); README (sıfırdan çalıştırma bölümü ve denemesi) ve docker-compose; canlı gösterim ve ekran kaydı; rapor bölüm 6/8 (akış), Z0 ve Z11 taslakları | #2, #5, #7, #8, #9, #11, #13, #14, #16, #18, #19, #21 |
 | Ali Selman Erkan · B231210103 | A — toplu işleme ve depolama | Kurulum kanıtları; Z2 biçim/kodek ölçümleri (JSONL ↔ Parquet Snappy/Zstd/Gzip); Z4 küçük dosya birleştirme ve bölüm budama; Z5 Spark optimizasyonu, explain ve Spark UI; eşik tablosu `iot_esik` ve T1/T2 Delta tabloları; Z7 Delta zaman yolculuğu ve `SIGKILL` deneyi; Z11 S3 kesintisi deneyi; rapor bölüm 5/7 | #1, #6, #12, #17 |
-| Ali Halit Örnek · *(öğrenci no)* | C — veri kalitesi, servis, pano, rapor | Faz 0 (kit, `ortam.png`, `senaryo.txt`); Z1 ölçek hesabı; Z10 kirli veri temizleme ve karantina; Z3 sıcak nokta ölçümü; Z6 MongoDB servis deposu ve gecikme ölçümü; canlı pano (`pano_api.py`, `delta_scan`); rapor iskeleti (bölüm 1–10) | #3, #4, #10, #15 |
+| Ali Halit Örnek · B231210385 | C — veri kalitesi, servis, pano, rapor | Faz 0 (kit, `ortam.png`, `senaryo.txt`); Z1 ölçek hesabı; Z10 kirli veri temizleme ve karantina; Z3 sıcak nokta ölçümü; Z6 MongoDB servis deposu ve gecikme ölçümü; canlı pano (`pano_api.py`, `delta_scan`); Z11 MongoDB kesinti deneyi; T1/T2 grafikleri; KVKK ve veri sözlüğü eki; rapor iskeleti ve final birleştirme (bölüm 1–10) | #3, #4, #10, #15 |
 
-Üç üye yukarıdaki dağılımı onaylar: Eren Kartal ☑ · Ali Selman Erkan ☑ · Ali Halit Örnek ☐
+Üç üye yukarıdaki dağılımı onaylar: Eren Kartal ☑ · Ali Selman Erkan ☑ · Ali Halit Örnek ☑
+

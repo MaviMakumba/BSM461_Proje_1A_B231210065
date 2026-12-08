@@ -7,3 +7,16 @@
 
 ## 10.2 Ek: Yapay Zekâ Kullanım Günlükleri
 - `rapor/yz-gunlugu-A.md` · `rapor/yz-gunlugu-B.md` · `rapor/yz-gunlugu-C.md`
+
+## 10.3 Veri Sözlüğü Eki (`s3://ham/iot` ve `sensorler.csv`)
+| Tablo / Kaynak | Alan Adı | Veri Türü | Birim | Örnek Değer | Bilinen Kusur / Temizleme Kuralı (`Z10`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Ham Telemetri (`jsonl`) | `olay_zamani` | `VARCHAR` (ISO-8601) | UTC Zaman | `2026-11-11T00:32:36.447Z` | Geçersiz/boş zaman damgaları karantinaya alınır |
+| Ham Telemetri (`jsonl`) | `sensor_id` | `VARCHAR` | Kimlik | `sensor-097` | `1.215` boş (`null`) kayıt karantinaya alındı |
+| Ham Telemetri (`jsonl`) | `bolge` | `VARCHAR` | Coğrafi Bölge | `Güneydoğu` | `1.225` boş (`null`) kayıt karantinaya alındı |
+| Ham Telemetri (`jsonl`) | `sicaklik` | `DOUBLE` | `°C` | `25.28` | `1.184` boş veya `[-50, 100]` dışı değer karantinaya alınır |
+| Ham Telemetri (`jsonl`) | `nem` | `DOUBLE` | `%` | `44.6` | `1.231` boş veya `[0, 100]` dışı değer karantinaya alınır |
+| Ham Telemetri (`jsonl`) | `titresim` | `DOUBLE` | `mm/s` (g) | `0.139` | `1.199` boş veya `< 0` değer karantinaya alınır |
+| Ham Telemetri (`jsonl`) | `tarih` | `DATE` | Gün | `2026-11-11` | Bölümleme anahtarı (`partitionBy("tarih")`) |
+| Boyut (`sensorler.csv`) | `model` | `VARCHAR` | Donanım Kodu | `TX-200` | `sensor_id` üzerinden Broadcast Join ile eklenir |
+| Boyut (`sensorler.csv`) | `kurulum_yili` | `BIGINT` | Yıl | `2022` | `sensor_id` üzerinden Broadcast Join ile eklenir |

@@ -18,3 +18,5 @@ K-15 kanonik ham verisi (`2026-11-10..2026-11-23`, `3.000.000` satır) üzerinde
 - En az olay: **`10.673`**, ortanca: **`15.382`**, en çok: **`15.777`** (`sensor-163`).
 - Çarpıklık oranı (`en çok / ortanca`) yalnızca **`1,03×`** çıkmıştır.
 - Spark 3.5 (`AQE kapalı`, `16` shuffle bölümü) üzerinde tuzlamasız toplama **`1,97 sn`**, `N=10` iki aşamalı tuzlamalı toplama ise **`2,24 sn`** (`+0,26 sn` ek shuffle maliyeti) sürmüştür. Belirgin bir anahtar çarpıklığı olmadığı için üretim hattında tuzlama uygulanmamıştır.
+
+

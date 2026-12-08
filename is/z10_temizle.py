@@ -1,7 +1,12 @@
 ﻿# -*- coding: utf-8 -*-
 """Üye C · Z10 Veri Temizleme, Karantina ve Zenginleştirme Hattı (Bronz -> Gümüş)"""
+import sys
 import time
+import duckdb
 from pyspark.sql import SparkSession, functions as F
+
+sys.path.insert(0, "/kit/araclar")
+from ortak import S3_ADRES, S3_ANAHTAR, S3_GIZLI, s3
 
 spark = (
     SparkSession.builder
@@ -57,6 +62,34 @@ karantina.write.mode("overwrite").parquet("s3a://islenmis/iot/karantina")
 
 sure = time.perf_counter() - t0
 
+# 5. Depolama Biçimi Karşılaştırması (JSONL vs Temiz Parquet)
+istemci = s3()
+ham_nesneler = [
+    o for o in istemci.list_objects_v2(Bucket="ham", Prefix="iot/").get("Contents", [])
+    if o["Key"].endswith(".jsonl")
+]
+temiz_nesneler = [
+    o for o in istemci.list_objects_v2(Bucket="islenmis", Prefix="iot/temiz/").get("Contents", [])
+    if o["Key"].endswith(".parquet")
+]
+ham_mb = sum(o["Size"] for o in ham_nesneler) / (1024 * 1024)
+temiz_mb = sum(o["Size"] for o in temiz_nesneler) / (1024 * 1024)
+kazanc_yuzde = (1.0 - (temiz_mb / ham_mb)) * 100.0 if ham_mb > 0 else 0.0
+
+con = duckdb.connect()
+con.execute("LOAD httpfs;")
+con.execute(
+    f"SET s3_endpoint='{S3_ADRES.split('//')[1]}'; SET s3_access_key_id='{S3_ANAHTAR}'; "
+    f"SET s3_secret_access_key='{S3_GIZLI}'; SET s3_url_style='path'; SET s3_use_ssl=false;"
+)
+t_jsonl = time.perf_counter()
+con.execute("SELECT COUNT(*) FROM read_json_auto('s3://ham/iot/*/*.jsonl')").fetchone()
+jsonl_okuma = time.perf_counter() - t_jsonl
+
+t_parq = time.perf_counter()
+con.execute("SELECT COUNT(*) FROM read_parquet('s3://islenmis/iot/temiz/*/*.parquet')").fetchone()
+parq_okuma = time.perf_counter() - t_parq
+
 satirlar = [
     "=== Z10 VERİ TEMİZLEME VE ZENGİNLEŞTİRME ÖZETİ (SPARK 3.5) ===",
     f"1. Ham giriş kaydı (s3://ham/iot)          : {toplam_ham:,}",
@@ -65,6 +98,11 @@ satirlar = [
     f"4. Temiz + zenginleştirilmiş (s3://islenmis): {temiz_sayisi:,} (%{temiz_sayisi/toplam_ham*100:.3f})",
     f"   └─ İçindeki uç değer (anomali) işaretli : {anomali_sayisi:,} (%{anomali_sayisi/temiz_sayisi*100:.3f})",
     f"Toplam çalışma süresi (okuma+temiz+yazma)  : {sure:.2f} s",
+    "",
+    "--- Depolama Biçimi Karşılaştırması (JSONL vs Parquet) ---",
+    f"Ham JSONL boyutu ({len(ham_nesneler)} dosya)    : {ham_mb:.2f} MB (DuckDB okuma: {jsonl_okuma:.2f} s)",
+    f"Temiz Parquet boyutu (14 gün)  : {temiz_mb:.2f} MB ({temiz_sayisi:,} satır, DuckDB okuma: {parq_okuma:.2f} s)",
+    f"Disk sıkıştırma kazancı        : %{kazanc_yuzde:.1f} daha az yer",
 ]
 
 cikti = "\n".join(satirlar)
@@ -73,4 +111,3 @@ with open("/kit/kanit/c_z10_temizleme_ozeti.txt", "w", encoding="utf-8") as f:
     f.write(cikti + "\n")
 
 spark.stop()
-
