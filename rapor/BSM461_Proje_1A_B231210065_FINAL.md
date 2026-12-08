@@ -168,7 +168,7 @@ hiç okunmuyor (projection). `tarih` bölüm sütunu klasör adından gelir; tek
 **Bölüm sayısı = 3.** 20.000 olaylık yığın (tepe × 5 s) farklı bölüm sayılarıyla işlendi:
 
 
-*Tablo 6.1 — Konu tasarımı: bölüm sayısı, anahtar, sıralama*
+*Tablo 6.1 — Bölüm sayısı = 3*
 
 | Bölüm | 1 | **3** | 6 | 12 |
 |---|---|---|---|---|
@@ -183,7 +183,7 @@ hiç okunmuyor (projection). `tarih` bölüm sütunu klasör adından gelir; tek
 **Anahtar = `sensor_id`.** Aynı anahtar aynı bölüme düşer ve o bölümde yazılma sırasıyla durur. 3 bölümde denge:
 
 
-*Tablo 6.2 — Konu tasarımı: bölüm sayısı, anahtar, sıralama*
+*Tablo 6.2 — Anahtar = `sensor_id`*
 
 | Anahtar | Denge (en dolu ÷ ortalama) |
 |---|---|
@@ -366,7 +366,7 @@ Kural, ölçümle üç adımda bulundu:
 **Trigger = 2 s (K-08):** En kötü uyarı gecikmesi şöyle ölçüldü:
 
 
-*Tablo 8.3 — A1 — "son 10 dakikada normal dışı sensör"*
+*Tablo 8.3 — Trigger = 2 s*
 
 | Trigger | En kötü gecikme |
 |---|---|
@@ -392,7 +392,7 @@ A2 **gelmeyen** veriyi arar. Spark gelmeyen anahtar için satır üretmez. Bu y�
 **Yöntem yarışı (`kanit/b4/a2-sonuc-yaris1.txt`; 30 dk, 3,5 M mesaj, iki yöntem aynı işte aynı veride):**
 
 
-*Tablo 8.4 — A2 — susan sensör*
+*Tablo 8.4 — Yöntem yarışı*
 
 | | **Tablo + sensör listesi (seçilen)** | Spark durumlu zaman aşımı (`applyInPandasWithState`) |
 |---|---|---|
@@ -430,7 +430,7 @@ Yarım saniyelik yoklama bir saniye daha kazandırıyor, ama aynı makinedeki A1
 **Hızlı yol / kayıt yolu (K-11a, `kanit/b5/k11a-sonuc.txt`).** İlk tasarım her 2 saniyelik yığında Delta tablosuna da yazıyordu:
 
 
-*Tablo 8.6 — Yazma biçimi ve tekrar ayıklama*
+*Tablo 8.6 — Hızlı yol / kayıt yolu*
 
 | | Yazmasız | Append her yığında | MERGE her yığında |
 |---|---|---|---|
@@ -449,7 +449,7 @@ Bedeli: pano en çok ~50 s geriden gelir. Uyarı gecikmez.
 **Tekrar ayıklama (K-12, `kanit/b5/k12-sonuc-k11a-merge.txt`; 1.172.170 mesaj).** Mesajda olay kimliği yok. Üç anahtar karşılaştırıldı:
 
 
-*Tablo 8.7 — Yazma biçimi ve tekrar ayıklama*
+*Tablo 8.7 — Tekrar ayıklama*
 
 | Anahtar | Atılan | Sonuç |
 |---|---|---|
@@ -486,7 +486,7 @@ canlıdaki gibiydi ve herkes birebir aynı veriyi gördü; fark yalnız W'den ge
 120,0 s (medyan 75 s).
 
 
-*Tablo 8.8 — Pencere + watermark*
+*Tablo 8.8 — Geç oranı 0,3*
 
 | W | Uyarı yolu kayıp | Tablo yolu kayıp | Durum belleği (uyarı / tablo) |
 |---|---|---|---|
@@ -500,7 +500,7 @@ canlıdaki gibiydi ve herkes birebir aynı veriyi gördü; fark yalnız W'den ge
 **Kart oranı 0,15 (`kanit/b6/k13-sonuc-k13b.txt`).** 1.757.369 ölçümün %14,97'si geç; gecikme 30,0 … 120,0 s (medyan 75 s).
 
 
-*Tablo 8.9 — Pencere + watermark*
+*Tablo 8.9 — Kart oranı 0,15*
 
 | W | Uyarı yolu kayıp | Tablo yolu kayıp | Durum belleği (uyarı / tablo) |
 |---|---|---|---|
@@ -511,7 +511,7 @@ canlıdaki gibiydi ve herkes birebir aynı veriyi gördü; fark yalnız W'den ge
 **İki oranın karşılaştırması (kaçırılan ölçüm):**
 
 
-*Tablo 8.10 — Pencere + watermark*
+*Tablo 8.10 — İki oranın karşılaştırması*
 
 | W | Geç oranı 0,3 | Geç oranı 0,15 (kart) |
 |---|---|---|
@@ -563,7 +563,7 @@ Spark + Kafka **en az bir kez** verir. Bir yığın işlendikten sonra, checkpoi
 **Garanti:**
 
 
-*Tablo 8.12 — Teslim garantisi ve yeniden başlatma*
+*Tablo 8.12 — Teslim garantisi ve yeniden başlatma: Garanti*
 
 | Çıktı | Garanti | Neden / ölçüm |
 |---|---|---|
@@ -603,7 +603,7 @@ Son kullanıcı sorgularının doğrudan S3 üzerindeki ham/Parquet dosyaların�
 **Hangi sorgu, ne sıklıkla?** Panonun sorduğu sorular `servis/pano_api.py`'deki uç noktalardır (koddan):
 
 
-*Tablo 9.1 — Erişim deseni, veri modeli ve seçim gerekçesi*
+*Tablo 9.1 — Hangi sorgu, ne sıklıkla?*
 
 | Uç nokta | Sorgu | İndeks | Sıklık |
 | :--- | :--- | :--- | :--- |
@@ -666,7 +666,7 @@ K-15 kanonik ham verisi (2026-11-10..2026-11-23, 3.000.000 satır) üzerinde Spa
 
 **Ne yapıyoruz / ne yaparız:**
 
-*Tablo 10.2 — KVKK notu*
+*Tablo 10.2 — Ne yapıyoruz / ne yaparız*
 
 | Alan | Kitte (bugün) | Üretimde |
 | :--- | :--- | :--- |
