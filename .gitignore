@@ -21,3 +21,9 @@ kanit/b8/.hz-*
 kanit/b9/.kayit/
 kanit/b9/**/*.mp4
 rapor/*.html
+
+# Ekibe özel hazırlık (depoya girmez): sunum notları, ilerleme notları, sunum taslakları
+notlar/*/SUNUM-NOTLARI.md
+notlar/*/ILERLEME.md
+sunum/
+*_sunum.pdf

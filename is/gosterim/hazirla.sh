@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # B9 — Canlı gösterimden ÖNCE (sunumdan ~10 dk önce) bir kez çalıştır: kit ayakta mı, konu temiz mi, K-18 ayarı yerinde mi?
-# Kullanım: bash is/gosterim/hazirla.sh   → ardından üç terminalde A1, A2 ve üretici (komutlar SUNUM-NOTLARI §11'de).
+# Kullanım: bash is/gosterim/hazirla.sh   → ardından üç terminalde A1, A2 ve üretici (komutlar README.md ve is/gosterim/KAYIT-REHBERI.md'de).
 set -u
 cd "$(dirname "$0")/../.."
 export MSYS_NO_PATHCONV=1
