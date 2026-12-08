@@ -1,10 +1,10 @@
-﻿# Bu sistem nerede kırılır? (Z11 — ortak tablo)
+# Bu sistem nerede kırılır? (Z11 — ortak tablo)
 
 > **Durum (7 Ara, taslak):** B derledi; ORTAK §10.3'e göre C derler ve tablo birlikte gözden geçirilir. A'nın satırları bölüm 7'den,
 > B'ninkiler bölüm 8.3'ten birebir alındı. **C'nin deneyi eklendi (satır 10)** (yönerge: her rol ≥ 1 deney). Yönergedeki rapor sırasında
 > bu bölüm **11. başlık**. Kanıt dizini: `kanit/kirilma-deneyi.md`.
 
-Yönergenin tablosu (Bölüm 4, Z11): kırılma noktası · tetikleyen ne · belirtisi (neye bakınca görürsünüz) · ne yaparsınız. Son sütun
+Yönergenin Z11 tablosu: kırılma noktası · tetikleyen ne · belirtisi (neye bakınca görürsünüz) · ne yaparsınız. Son sütun
 denenip denenmediğini ve kanıtı gösterir.
 
 **Tablo 11.1 — Kırılma noktaları**
@@ -20,7 +20,7 @@ denenip denenmediğini ve kanıtı gösterir.
 | 7 | A1 uyarı süresi (tepe yük) | ~1,85 × kart (iki üretici, 3.697 olay/s) | en çok 5,74 s; 20 atağın 10'u 5 s'yi aştı | uyarı yolunda tekrar ayıklama yok (K-19) → 3.695 olay/s'de 20/20 ≤ 4,30 s | ✓ B · `kanit/b8/tepe-ozet.txt` |
 | 8 | A1 sürücü belleği | ~2,79 × kart (5.575 olay/s) | 14,7 dk sonra `OutOfMemoryError`, A1 kapandı, 2. atak 0/10; A2 5/5 | (öneri, ölçülmedi) 2 GB sürücü ya da RocksDB durum deposu | ✓ B · `kanit/b8/tepe-k19f-a1.log` |
 | 9 | Tek Kafka düğümü (genel) | düğüm ölür | 3 ve 4 numaralı belirtiler; üretimde konu ve okuma konumları da gider (RF 1) | 3 düğüm, RF 3, `min.insync.replicas=2` | kısmen (3, 4 denendi; düğüm kaybı kitte denenemez) |
-| 10 | Servis deposu (tek MongoDB) | Pano açıkken `docker compose stop mongo` | Statik HTML kabuğu (`GET /`) `0,018 sn` içinde `HTTP 200` dönerken, `/api/ozet` ve `/api/anomaliler` uçları PyMongo varsayılan `30 sn` sunucu seçim zaman aşımına düşer (pano kartları `-` kalır); `start mongo` sonrası `4,2 sn` içinde otomatik toparlanır | 3 üyeli MongoDB replica set + API katmanında `serverSelectionTimeoutMS=2000` ve son başarılı yanıt önbelleği | ✓ C · `kanit/c_z11_mongo_deney.txt` |
+| 10 | Servis deposu (tek MongoDB) | Pano açıkken `docker compose stop mongo` | sayfa (`GET /`) 0,018 s'de HTTP 200 dönüyor, ama `/api/ozet` ve `/api/anomaliler` istemcinin 25 s beklemesinde yanıt vermedi (PyMongo'nun sunucu seçim zaman aşımı varsayılan 30 s, belgeden; pano veri alamıyor). `start mongo` sonrası 4,2 s içinde 200 sensör yeniden okundu, API kendiliğinden toparlandı | 3 üyeli MongoDB replica set + API katmanında `serverSelectionTimeoutMS=2000` ve son başarılı yanıt önbelleği | ✓ C · `kanit/c_z11_mongo_deney.txt` |
 
 **Okuma notu:** 3–5 aynı tetikleyicinin (Kafka kesintisi) üç ayrı katmandaki sonucudur. Kesinti süresi büyüdükçe kırılma sırası
 53,5 s (üretici) → 67,7 / 68,7 s (Spark sorguları) idi; düzeltmelerden sonra 90 s kesintide kayıp 0.

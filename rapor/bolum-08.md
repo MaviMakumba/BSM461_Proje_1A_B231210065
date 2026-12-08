@@ -1,4 +1,4 @@
-﻿# Bölüm 8 — Akış Dayanıklılığı, Geç Veri ve Kırılma Senaryoları (Rol B · Z8 + Z11)
+# Bölüm 8 — Akış Dayanıklılığı, Geç Veri ve Kırılma Senaryoları (Rol B · Z8 + Z11)
 
 > Hazırlayan: Eren (Rol B) · Şablon 3 IoT · geç veri, teslim garantisi ve kırılma deneyleri. Kararların tamamı, alternatifleri ve gerekçeleri `notlar/B/B-karar-defteri.md`'de
 > (K-xx numaraları); bu bölümdeki her sayı `kanit/olcum/B.csv`'de satır olarak ve parantez içinde verilen kanıt dosyasında. Ölçülmeyen değerler
@@ -178,7 +178,7 @@ Hız, Kafka'daki mesaj sayısından ölçüldü. Tek Python üreticisi ölçümd
 | A1 uyarı süresi | ~1,85 × kart | uyarı 5,74 s | uyarı yolunda ayıklama yok | `tepe-ozet.txt` |
 | A1 sürücü belleği | ~2,79 × kart | `OutOfMemoryError`, A1 kapanır | (öneri) 2 GB / RocksDB | `tepe-k19f-a1.log` |
 
-## 8.4 Bölüm 6 ve 8'in özeti
+## 8.4 Akış hattının özeti: kart şartları ve sonuçlar
 
 | Kart şartı | Sonuç | Kanıt |
 |---|---|---|
