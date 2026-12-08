@@ -1,4 +1,4 @@
-﻿# Bölüm 6 — Gerçek Zamanlı Akış İşleme Bulguları (Rol B · Z8)
+# Bölüm 6 — Gerçek Zamanlı Akış İşleme Bulguları (Rol B · Z8)
 
 > Hazırlayan: Eren (Rol B) · Şablon 3 IoT · Z8 akış hattı: kart, Kafka konusu, iki akış sorusu, yazma biçimi. Kararların tamamı, alternatifleri ve gerekçeleri `notlar/B/B-karar-defteri.md`'de
 > (K-xx numaraları); bu bölümdeki her sayı `kanit/olcum/B.csv`'de satır olarak ve parantez içinde verilen kanıt dosyasında. Ölçülmeyen değerler
@@ -207,3 +207,15 @@ Seçilen anahtar: ham mesajın 8 baytlık özeti (`xxhash64`) + olay saati (`dro
 - **B8 sonrası değişiklik (K-19, §8.3):** tepe yükte A1'in uyarı yolu 5 s'yi aştığı için **uyarı yolunda ayıklama kaldırıldı**; tablo ve sayım
   ayıklamaya devam ediyor. Bu yüzden kayıtlı sayılar değişmedi. Konsoldaki sıçrama sayısı tekrar oranı kadar şişik olabilir (tek ölçüm: 3.459 ↔ 3.454, %0,14);
   uyarı kararı değişmez.
+
+## 6.7 Tutarlılık seçimi: ağ bölünmesinde C mi A mı? (PACELC)
+Sistemin seçimi **PC/EC**: bölünmede (P) tutarlılık (C), normal çalışmada (E) gecikme yerine tutarlılık (C). Gerekçe kartta: kayıp sınırı %0,1 ve sayımların doğru olması, birkaç saniyelik ek gecikmeden önemli; uyarı süresini ayrı hızlı yol karşılıyor (§6.1).
+
+| Bileşen | Bölünmede (P) | Normalde (E) | Dayanak |
+| :--- | :--- | :--- | :--- |
+| Kafka (`acks=all`, üretimde `min.insync.replicas=2`) | eşzamanlı kopya < 2 kalırsa yazma reddedilir → **C**; üretici bekletir (geri basınç) | her mesajda kopyalar beklenir → **C** (kitte replika 1, hız farkı < %1,6) | belgeden (ISR) · ölçüldü (B2, K-17) |
+| Delta Lake üzerinde S3 | S3'e ulaşılamazsa yazma hata verir, yarım sürüm oluşmaz → **C** | commit atomik; okuyan yalnız onaylı sürümü görür → **C** | ölçüldü (A, Z7, Z11) |
+| MongoDB (üretimde 3 üyeli replica set, `writeConcern: majority`) | çoğunluk yoksa yazma beklenir/reddedilir → **C** | çoğunluk onayı beklenir → **C** | belgeden; kitte tek `mongod` |
+| Pano (okuma) | Mongo yoksa veri göstermez (bölüm 11, satır 10) | Delta 30 s'de bir yazıldığı için ~30–50 s geriden okur → bilerek **güncellik payı** | ölçüldü (C, Z11) · koddan |
+
+Pano bu kuralın tek gevşek yeri: görüntü birkaç on saniye eski olabilir, ama eski olduğu bilinir; yanlış sayı göstermez.
