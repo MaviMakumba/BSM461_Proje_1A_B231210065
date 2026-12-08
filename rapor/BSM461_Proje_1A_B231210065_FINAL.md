@@ -237,7 +237,7 @@ Sonuç: aynı konuya iki farklı istemciyle yazılırsa anahtar başına sıra g
 - `acks=all` ile üç koşuda kayıp 0.
 
 **Sınır:** `acks` yalnız Kafka'ya gönderilmiş mesajı korur, üreticinin yerel kuyruğundakini korumaz. Kafka 90 s kapalı kalınca kitin üreticisi
-kuyruk dolduğu için çöktü ve 100.000 mesaj kayboldu (§11.2, K-17).
+kuyruk dolduğu için çöktü ve 100.000 mesaj kayboldu (§11.3, K-17).
 
 **Idempotent üretici tekrarı neden önlemiyor?** Verideki tekrarlar (~%0,2) ağ kaynaklı değil, uygulama düzeyinde: aynı olay iki ayrı `send` ile
 gönderiliyor. Kafka bunları iki ayrı mesaj görür; ayıklama Spark'ta yapılır (§8.4).
@@ -462,7 +462,7 @@ Seçilen anahtar: ham mesajın 8 baytlık özeti (`xxhash64`) + olay saati (`dro
 - Tekrar çiftlerinin hepsi aynı bölümde, ardışık ofsette ve en çok 1 ms arayla. Bu yüzden durumu watermark süresi kadar tutmak yetiyor.
 - A1 sonucuna etkisi küçük: ayıklanmasa sıçrama 3.459, ayıklanınca 3.454 (oran farkı 0,0002 puan). Ama ölçüm sayıları ayıklanmazsa %0,2 şişik kalır.
 - A2'de ayıklama yok: A2 sensör başına en büyük olay saatini tutar, tekrar bunu değiştirmez.
-- **B8 sonrası değişiklik (K-19, §11.2):** tepe yükte A1'in uyarı yolu 5 s'yi aştığı için **uyarı yolunda ayıklama kaldırıldı**; tablo ve sayım
+- **B8 sonrası değişiklik (K-19, §11.3):** tepe yükte A1'in uyarı yolu 5 s'yi aştığı için **uyarı yolunda ayıklama kaldırıldı**; tablo ve sayım
   ayıklamaya devam ediyor. Bu yüzden kayıtlı sayılar değişmedi. Konsoldaki sıçrama sayısı tekrar oranı kadar şişik olabilir (tek ölçüm: 3.459 ↔ 3.454, %0,14);
   uyarı kararı değişmez.
 
@@ -583,7 +583,7 @@ Kalan sınır: çökme uyarıdan sonraki ~30 s içinde (ilk tablo yazmasından �
 Ölçülmeyen sınır: kesinti içinde başlayıp yine kesinti içinde biten bir susma görülmez.
 
 B8'de sorgular Kafka kesintisinde de düştü. Artık aynı checkpoint'ten kendiliğinden yeniden başlıyorlar ve 90 s kesintide kayıp yine 0
-(§11.2, K-17).
+(§11.3, K-17).
 
 # 9. Servis Deposu ve Pano (Z6, Z9)
 
@@ -654,7 +654,7 @@ K-15 kanonik ham verisi (2026-11-10..2026-11-23, 3.000.000 satır) üzerinde Spa
 | **Temiz + zenginleştirilmiş** | **2.987.912** | **%99,597** | `s3://islenmis/iot/temiz` (Parquet) |
 | └─ Sabit eşikli uç değer işaretli | 9.235 | %0,309 | Sıcaklık `> 50 °C` veya titreşim `> 2,5` (`TX-200` arızalı grup) |
 
-- **Depolama Kazanımı:** 410,66 MB ham JSONL verisi temiz Parquet biçiminde **77,14 MB** boyutuna inerek **%81,2 disk tasarrufu** ve DuckDB tam taramasında **4,8× okuma hızlanması** (`1,05 sn → 0,22 sn`) sağlamıştır.
+- **Katman karşılaştırması:** Ham JSONL (3.000.000 satır, 410,66 MiB) ve temiz/zenginleştirilmiş Parquet (2.987.912 satır, 77,14 MiB) arasında **%81,2 boyut azalması** gözlendi. DuckDB `COUNT(*)` süreleri sırasıyla 1,05 sn ve 0,22 sn (4,8×). Sorgu ve katman farkları bu orana dahildir. Eşit satırlı kodek deneyi Z2'de verilmiştir. Yeniden ölçüm betiği `analiz/z10_depolama_olcum.py`.
 - **Ne yaptık?** Birebir tekrarları **attık** (aynı olayın ikinci kopyası bilgi taşımaz). Eksik alanlı ve fiziksel sınır dışı kayıtları **silmedik, ayırdık**: `s3://islenmis/iot/karantina` altında duruyorlar, kural değişirse geri alınabilirler. Hiçbir değeri tahminle **düzeltmedik**; uç değerleri de atmadık, `anomali_bayragi` ile işaretledik (arıza bilgisi taşıyorlar).
 
 ## 10.2 KVKK notu (Z10)
@@ -718,9 +718,15 @@ denenip denenmediğini ve kanıtı gösterir.
 
 **"Hiçbir yerde kırılmaz" demiyoruz:** düzeltilmemiş iki kırılma var: 8 (A1 belleği, kartın ~2,8 katında) ve 9 (tek düğüm: kitte çözülemez).
 
-## 11.2 Sistem nerede kırılır? (Z11 — Rol B'nin üç deneyi)
+## 11.2 SeaweedFS S3 Kesintisi ve Toparlanma Deneyi (Z11)
+`s3a://islenmis/z11_deney/delta_kirilma` tablosu üzerinde (`v0`: 214.285 satır) `docker compose stop s3` ile nesne deposu durduruldu (`kanit/z11-kirilma-deney.txt`):
 
-### 11.2.1 Kafka kesintisi (K-17; `is/olcum/b8_kesinti_deneyi.sh`, `kanit/b8/kesinti-k17*.txt`)
+- Konteyner durdurulduğunda Docker iç DNS kaydı (`s3`) da kalktığından, fail-fast S3A ayarlarıyla yapılan Delta okuma (22,460 sn) ve yazma (14,868 sn) denemeleri bir zaman aşımı yerine doğrudan DNS ad çözümleme hatasıyla (`Py4JJavaError` / `java.net.UnknownHostException: s3`) sonlandı; yarım veya bozuk kayıt oluşmadı.
+- `docker compose start s3` sonrası servis 11,06 sn'de `healthy` oldu. Kesinti öncesi `v0` yeniden okundu (214.285 satır, hazırlık etiketi korundu) ve yeni `v1` yazıldı (214.285 satır, 4,048 sn). Ortak Delta tabloları okunabildi ve beklenen satır sayılarını verdi (`iot_esik=504`, `iot_t1=2.352`, `iot_t2=39`). `DESCRIBE HISTORY` bu koşuda dört sürüm gösterdi. Temiz bir deney tablosunda beklenen sayı ikidir. Kalıcı volume ve Delta işlem günlüğüyle bu koşuda okuma ve yazma toparlandı. Tek SeaweedFS kapsayıcısı erişilebilirlik açısından tek hata noktasıdır (SPOF).
+
+## 11.3 Sistem nerede kırılır? (Z11 — Rol B'nin üç deneyi)
+
+### 11.3.1 Kafka kesintisi (K-17; `is/olcum/b8_kesinti_deneyi.sh`, `kanit/b8/kesinti-k17*.txt`)
 Üretici 2.000/s yazarken ve A1, A2 çalışırken Kafka `docker compose stop` ile durduruldu, 20 s ya da 90 s sonra yeniden başlatıldı.
 Konu `LogAppendTime` ile kuruldu, böylece Kafka'nın damgası gerçek varış anını verdi. Kayıp = üreticinin ürettiği − Kafka'daki ayrı ölçüm.
 
@@ -752,7 +758,7 @@ Konu `LogAppendTime` ile kuruldu, böylece Kafka'nın damgası gerçek varış a
   - Varsayılan 300 s'den uzun kesintide mesajlar zaman aşımına uğrar, ama artık sayılıp yazılıyor (belgeden).
   - Tek düğüm Kafka'da çözüm 3 düğüm ve `min.insync.replicas=2` (öneri; ölçülmedi).
 
-### 11.2.2 S3 yavaşlığı (K-18; `kanit/b8/s3a-tani.txt`)
+### 11.3.2 S3 yavaşlığı (K-18; `kanit/b8/s3a-tani.txt`)
 B8'in ilk koşusunda A1'in 2 s'lik yığınları 12 s sürmeye başladı. Tanı şöyle:
 
 
@@ -768,7 +774,7 @@ B8'in ilk koşusunda A1'in 2 s'lik yığınları 12 s sürmeye başladı. Tanı 
 Spark'ın S3 bağlayıcısı her dosya yazışından sonra üst klasörlerin "dizin işareti" nesnelerini silmeye çalışıyor. 8 paralel yazmada bu silmeler
 SeaweedFS'te birbirini bekletiyor: işlem başına 511 ms, ayarla 43 ms. Ayar `spark-defaults.conf`'ta ve herkesin Spark işini etkiliyor.
 
-### 11.2.3 Tepe yük (K-19; `is/olcum/b8_tepe_deneyi.sh`, `kanit/b8/tepe-ozet.txt`)
+### 11.3.3 Tepe yük (K-19; `is/olcum/b8_tepe_deneyi.sh`, `kanit/b8/tepe-ozet.txt`)
 Gerçek ayarlarla A1 ve A2 çalışırken 1, 2 ve 3 üretici (her biri `--hiz 2000`) ile ~20–28 dk koşuldu. Her koşuda 2 atak × 10 sensör enjekte edildi.
 Hız, Kafka'daki mesaj sayısından ölçüldü. Tek Python üreticisi ölçümde 1.896/s verdi; bu yüzden tepe yük (4.000/s) tam tutturulamadı.
 
@@ -799,9 +805,9 @@ Hız, Kafka'daki mesaj sayısından ölçüldü. Tek Python üreticisi ölçümd
 
 # 12. Yapay Zekâ Kullanım Beyanı (Z12)
 
-Ekip, ortam sorunlarının teşhisi, ölçüm/deney betiklerinin iskeleti, kod ve tutarlılık incelemesi ve rapor düzenlemesinde üretken yapay zekâ araçları (**Claude Code** ve **Gemini**) kullandı. Her üyenin tarih–araç–adım dökümü `rapor/yz-gunlugu-A.md`, `yz-gunlugu-B.md`, `yz-gunlugu-C.md` dosyalarındadır.
+Ekip, ortam sorunlarının teşhisi, ölçüm/deney betiklerinin iskeleti, kod ve tutarlılık incelemesi ve rapor düzenlemesinde üretken yapay zekâ araçları (**Claude Code**, **Gemini** ve **OpenAI Codex**) kullandı. Her üyenin tarih–araç–adım dökümü `rapor/yz-gunlugu-A.md`, `yz-gunlugu-B.md`, `yz-gunlugu-C.md` dosyalarındadır.
 
-- **Rol A (Ali Selman Erkan):** `Z2` biçim/kodek, `Z4` birleştirme, `Z5` Spark optimizasyonu ve `Z7/Z11` Delta dayanıklılık deneylerinin betik taslakları ile bölüm 5 ve 7'nin düzenlenmesinde YZ desteği kullandı; deneylerin hepsini yerel kümede çalıştırıp Spark UI görüntüleri ve `kanit/olcum/A.csv` ölçümleriyle doğruladı.
+- **Rol A (Ali Selman Erkan):** `Z2` biçim/kodek, `Z4` birleştirme, `Z5` Spark optimizasyonu ve `Z7/Z11` Delta dayanıklılık deneylerinin betik taslakları ile bölüm 5 ve 7'nin düzenlenmesinde YZ desteği kullandı; deneylerin hepsini yerel kümede çalıştırıp Spark UI görüntüleri ve `kanit/olcum/A.csv` ölçümleriyle doğruladı. Codex, yönerge incelemesi, tekrar çalıştırma, Z11 betiği ve teslim kapağı kontrolüne destek verdi.
 - **Rol B (Eren Kartal):** Kafka konu/üretici ayarları (K-04…K-07), A1/A2 akış işleri (K-08…K-14), Z11 kesinti ve tepe yük deneyleri (K-17…K-19), ekran kaydı otomasyonu ve final raporun son düzeltmeleri ile sunum dosyasında Claude Code kullandı. Eşik ve ayar seçimlerini ölçüm sonuçlarına göre kendisi yaptı; YZ çıktılarında bulunan hesap ve etiket hatalarını kanıt dosyalarından düzeltti.
 - **Rol C (Ali Halit Örnek):** `docker-compose.yml` S3 sağlık denetimi düzeltmesi, `Z1` ölçek hesabı, `Z10` temizleme/karantina hattı, `Z3` sıcak nokta ölçümü, `Z6` MongoDB servis deposu, `pano_api.py` canlı Delta arayüzü ve rapor birleştirmesinde Gemini kullandı; sayısal çıktıları `kanit/c_*.txt` dosyalarıyla doğruladı.
 
@@ -809,7 +815,7 @@ Kod, kararlar ve bulgular ekip üyelerince çalıştırılarak doğrulandı; sor
 
 # 13. Katkı Beyanı
 
-Kaynak: GitHub PR'ları ve commit geçmişi (`git log`), rol dosyaları (`gorev-dagilimi/ROL_*.md`), YZ günlükleri (`rapor/yz-gunlugu-*.md`).
+Kaynak: GitHub PR'ları ve commit geçmişi (`git log`), ekip karar defterleri (`notlar/A/`, `notlar/B/`, `notlar/C/`), YZ günlükleri (`rapor/yz-gunlugu-*.md`).
 
 
 *Tablo 13.1 — Katkı Beyanı*

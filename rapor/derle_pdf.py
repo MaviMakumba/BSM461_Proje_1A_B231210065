@@ -11,12 +11,13 @@ Ne yapar (8 Ara, B; C'nin ilk sürümünün düzeltilmiş hâli):
 - her tabloya "Tablo N.k — …" numarası ve başlığı verir (yönerge: her şekil ve tablonun numarası ve başlığı olsun);
 - listelerin önüne boş satır koyar (yoksa markdown listeyi paragrafa yapıştırıyor);
 - Şekil 3.1'i ASCII yerine rapor/sekil-omurga.svg olarak basar;
-- gövde yazısını 11 punto tutar ve derleme sonunda PDF'teki en küçük gövde punto değerini denetler.
+- gövde yazısını 11 punto tutar ve derleme sonunda ana raporun 25 sayfa sınırını denetler.
 """
-import os
+import argparse
 import re
 import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import markdown
 from pypdf import PdfReader
@@ -31,13 +32,20 @@ def oku(ad: str) -> str:
     return (RAPOR / ad).read_text(encoding="utf-8-sig").strip()
 
 
-def git_bilgi() -> str:
+def git_bilgi(teslim: bool) -> str:
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", *args], cwd=KOK, text=True, stderr=subprocess.PIPE).strip()
+
+    head = git("rev-parse", "--verify", "HEAD^{commit}")
+    if not teslim:
+        return f"<code>{head[:7]}</code> (taslak)"
     try:
-        h = subprocess.check_output(["git", "rev-parse", "teslim"], cwd=KOK, stderr=subprocess.DEVNULL).decode().strip()
-        return f"<code>{h}</code> (<code>teslim</code> etiketi)"
-    except Exception:
-        h = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=KOK).decode().strip()
-        return f"<code>{h}</code> (taslak — teslimde <code>git tag teslim</code> ile değişecek)"
+        commit = git("rev-parse", "--verify", "refs/tags/teslim^{commit}")
+    except subprocess.CalledProcessError as exc:
+        raise ValueError("Yerel teslim etiketi bulunamadı veya bir commit göstermiyor.") from exc
+    if head != commit or git("status", "--porcelain", "--untracked-files=no"):
+        raise ValueError("Teslim PDF’si için etiketli commit’i temiz bir checkout’ta açın.")
+    return f"<code>{commit}</code> (<code>teslim</code> etiketi)"
 
 
 def bolumler(metin: str, onekler: list[str], haric: tuple[str, ...] = ()) -> str:
@@ -97,9 +105,9 @@ def parcalar_kur() -> list[tuple[int, str, list[tuple[str, str]]]]:
                  + re.sub(r"^\d+\. \*\*İki Farklı Anomali Tanımı:\*\*\s*", "", iki_tanim)
                  + " Şekil 10.2 akıştaki tanımı (K-09a) kullanır; Tablo 10.1'deki 9.235 uç değer sabit eşiklidir.")
 
-    yz = """Ekip, ortam sorunlarının teşhisi, ölçüm/deney betiklerinin iskeleti, kod ve tutarlılık incelemesi ve rapor düzenlemesinde üretken yapay zekâ araçları (**Claude Code** ve **Gemini**) kullandı. Her üyenin tarih–araç–adım dökümü `rapor/yz-gunlugu-A.md`, `yz-gunlugu-B.md`, `yz-gunlugu-C.md` dosyalarındadır.
+    yz = """Ekip, ortam sorunlarının teşhisi, ölçüm/deney betiklerinin iskeleti, kod ve tutarlılık incelemesi ve rapor düzenlemesinde üretken yapay zekâ araçları (**Claude Code**, **Gemini** ve **OpenAI Codex**) kullandı. Her üyenin tarih–araç–adım dökümü `rapor/yz-gunlugu-A.md`, `yz-gunlugu-B.md`, `yz-gunlugu-C.md` dosyalarındadır.
 
-- **Rol A (Ali Selman Erkan):** `Z2` biçim/kodek, `Z4` birleştirme, `Z5` Spark optimizasyonu ve `Z7/Z11` Delta dayanıklılık deneylerinin betik taslakları ile bölüm 5 ve 7'nin düzenlenmesinde YZ desteği kullandı; deneylerin hepsini yerel kümede çalıştırıp Spark UI görüntüleri ve `kanit/olcum/A.csv` ölçümleriyle doğruladı.
+- **Rol A (Ali Selman Erkan):** `Z2` biçim/kodek, `Z4` birleştirme, `Z5` Spark optimizasyonu ve `Z7/Z11` Delta dayanıklılık deneylerinin betik taslakları ile bölüm 5 ve 7'nin düzenlenmesinde YZ desteği kullandı; deneylerin hepsini yerel kümede çalıştırıp Spark UI görüntüleri ve `kanit/olcum/A.csv` ölçümleriyle doğruladı. Codex, yönerge incelemesi, tekrar çalıştırma, Z11 betiği ve teslim kapağı kontrolüne destek verdi.
 - **Rol B (Eren Kartal):** Kafka konu/üretici ayarları (K-04…K-07), A1/A2 akış işleri (K-08…K-14), Z11 kesinti ve tepe yük deneyleri (K-17…K-19), ekran kaydı otomasyonu ve final raporun son düzeltmeleri ile sunum dosyasında Claude Code kullandı. Eşik ve ayar seçimlerini ölçüm sonuçlarına göre kendisi yaptı; YZ çıktılarında bulunan hesap ve etiket hatalarını kanıt dosyalarından düzeltti.
 - **Rol C (Ali Halit Örnek):** `docker-compose.yml` S3 sağlık denetimi düzeltmesi, `Z1` ölçek hesabı, `Z10` temizleme/karantina hattı, `Z3` sıcak nokta ölçümü, `Z6` MongoDB servis deposu, `pano_api.py` canlı Delta arayüzü ve rapor birleştirmesinde Gemini kullandı; sayısal çıktıları `kanit/c_*.txt` dosyalarıyla doğruladı.
 
@@ -124,6 +132,7 @@ Kod, kararlar ve bulgular ekip üyelerince çalıştırılarak doğrulandı; sor
          [("b03", bolumler(b[3], ["3.1", "3.3", "3.4"])), ("not", iki_tanim)]),
         (11, "Bu Sistem Nerede Kırılır? (Z11)",
          [("z11", "## 0.1 Kırılma tablosu\n\n" + "\n".join(s for s in z11.splitlines() if not s.startswith("# ")).strip()),
+          ("b07", bolumler(b[7], ["7.2"])),
           ("b08", bolumler(b[8], ["8.3"], haric=("8.3.4",)))]),
         (12, "Yapay Zekâ Kullanım Beyanı (Z12)", [("yz", yz)]),
         (13, "Katkı Beyanı", [("katki", katki)]),
@@ -230,7 +239,7 @@ def ekler_kur() -> str:
     return "# Ekler (sayfa sınırı dışı)\n\n" + md
 
 
-def kapak() -> str:
+def kapak(commit_bilgisi: str) -> str:
     # Senaryo kartı: kart satırları ("Ad   değer") tabloya, kartın kendi uyarı paragrafı altına (metin birebir aynı)
     ham = (KANIT / "senaryo.txt").read_text(encoding="utf-8-sig").replace("\r", "").strip().splitlines()
     satir, alt = [], []
@@ -253,7 +262,7 @@ def kapak() -> str:
     Ali Selman Erkan (B231210103) — Rol A: toplu işleme ve depolama<br>
     Ali Halit Örnek (B231210385) — Rol C: veri kalitesi, servis, pano</td></tr>
   <tr><th>Depo</th><td>https://github.com/MaviMakumba/BSM461_Proje_1A_B231210065</td></tr>
-  <tr><th>Teslim commit kimliği</th><td>{git_bilgi()}</td></tr>
+  <tr><th>Teslim commit kimliği</th><td>{commit_bilgisi}</td></tr>
 </table>
 <h3>Senaryo kartı (<code>kanit/senaryo.txt</code>)</h3>
 <div class="senaryo-kutu">{senaryo}</div>
@@ -292,30 +301,57 @@ p > em:only-child { display: block; text-align: center; color: #334155; margin-b
 """
 
 
-def derle():
+def derle(teslim: bool, cikti_dizini: Path):
+    commit_bilgisi = git_bilgi(teslim)
     md = markdown_kur()
     ekler = ekler_kur()
-    (RAPOR / f"{AD}_FINAL.md").write_text(md + "\n\n" + ekler + "\n", encoding="utf-8")
     ext = ["tables", "fenced_code", "sane_lists"]
-    govde = (kapak() + markdown.markdown(md, extensions=ext) +
+    govde = (kapak(commit_bilgisi) + markdown.markdown(md, extensions=ext) +
              '<div class="sayfa-sonu"></div>' + markdown.markdown(ekler, extensions=ext))
-    html_yol = RAPOR / f"{AD}.html"
-    pdf_yol = RAPOR / f"{AD}.pdf"
-    html_yol.write_text(f'<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>{AD}</title>'
-                        f"<style>{CSS}</style></head><body>{govde}</body></html>", encoding="utf-8")
+    govde = govde.replace("<h1>13. Katkı Beyanı</h1>", '<h1 style="break-before: page">13. Katkı Beyanı</h1>', 1)
+    edge = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+    if not edge.is_file():
+        edge = Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe")
+    if not edge.is_file():
+        raise FileNotFoundError("Microsoft Edge bulunamadı.")
 
-    edge = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-    if not os.path.exists(edge):
-        edge = r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"
-    subprocess.run([edge, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-                    f"--print-to-pdf={pdf_yol}", html_yol.as_uri()], check=True, capture_output=True)
+    cikti_dizini.mkdir(parents=True, exist_ok=True)
+    pdf_yol = cikti_dizini / f"{AD}.pdf"
+    with TemporaryDirectory(dir=cikti_dizini, ignore_cleanup_errors=True) as gecici:
+        gecici_dizin = Path(gecici)
+        html_yol = gecici_dizin / f"{AD}.html"
+        gecici_pdf = gecici_dizin / pdf_yol.name
+        html_yol.write_text(f'<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>{AD}</title>'
+                            f'<base href="{RAPOR.as_uri()}/"><style>{CSS}</style></head><body>{govde}</body></html>',
+                            encoding="utf-8")
+        subprocess.run([str(edge), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+                        f"--user-data-dir={gecici_dizin / 'edge'}", f"--print-to-pdf={gecici_pdf}",
+                        html_yol.as_uri()], check=True, capture_output=True, timeout=90)
 
-    sayfalar = PdfReader(str(pdf_yol)).pages
-    ek = next((i for i, s in enumerate(sayfalar, 1) if "Ekler (sayfa sınırı dışı)" in (s.extract_text() or "")), None)
-    ana = (ek - 1) if ek else len(sayfalar)
+        with gecici_pdf.open("rb") as dosya:
+            sayfalar = PdfReader(dosya).pages
+            toplam = len(sayfalar)
+            ek = next((i for i, sayfa in enumerate(sayfalar, 1)
+                       if "Ekler (sayfa sınırı dışı)" in (sayfa.extract_text() or "")), None)
+        if ek is None or not 1 <= ek - 1 <= 25:
+            raise ValueError("Eklerin başlangıcı bulunamadı veya ana rapor 25 sayfa sınırını aşıyor.")
+        ana = ek - 1
+        gecici_pdf.replace(pdf_yol)
+        html_yol.replace(cikti_dizini / html_yol.name)
+    (cikti_dizini / f"{AD}_FINAL.md").write_text(md + "\n\n" + ekler + "\n", encoding="utf-8")
     print(f"PDF: {pdf_yol}")
-    print(f"Ana rapor (kapak + 13 başlık): {ana} sayfa (sınır 25) · ekler {ek}. sayfadan · toplam {len(sayfalar)}")
+    print(f"Ana rapor (kapak + 13 başlık): {ana} sayfa (sınır 25) · ekler {ek}. sayfadan · toplam {toplam}")
 
 
 if __name__ == "__main__":
-    derle()
+    parser = argparse.ArgumentParser(description="BSM 461 dönem projesi raporunu derler.")
+    parser.add_argument("--teslim", action="store_true", help="Kapağı yerel teslim etiketinin commit kimliğiyle derler.")
+    parser.add_argument("--cikti-dizini", type=Path, default=Path("rapor"), help="PDF ve taslak dosyalarının hedef dizini.")
+    args = parser.parse_args()
+    cikti_dizini = args.cikti_dizini.resolve()
+    if args.teslim and cikti_dizini.is_relative_to(KOK):
+        parser.error("Teslim PDF’si için repo dışında bir --cikti-dizini verin.")
+    try:
+        derle(args.teslim, cikti_dizini)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        parser.exit(1, f"Rapor derlenemedi. {exc}\n")

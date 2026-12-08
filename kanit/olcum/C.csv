@@ -1,0 +1,26 @@
+tarih,kisi,bilesen,olcum,deger,birim,tekrar,veri_boyutu,makine,not
+,C,Z3,gecerli_sensor_anahtari,200,anahtar,1,3000000 olay,,kanit/c_z3_sicak_nokta.txt
+,C,Z3,en_dolu_sensor_ortanca_orani,1.03,oran,1,200 sensör,,kanit/c_z3_sicak_nokta.txt (en dolu / medyan)
+,C,Z3,tuzlamasiz_groupby_join,1.97,sn,1,3000000 olay,,kanit/c_z3_sicak_nokta.txt (AQE kapalı)
+,C,Z3,tuzlamali_groupby_join,2.24,sn,1,3000000 olay,,kanit/c_z3_sicak_nokta.txt (AQE kapalı N=10)
+,C,Z6,mongodb_yukleme_ve_indeksleme,1.83,sn,1,3 koleksiyon,,kanit/c_z6_servis_gecikme.txt
+,C,Z6,mongodb_p50,0.28,ms,1,1000 sorgu,,kanit/c_z6_servis_gecikme.txt
+,C,Z6,mongodb_p95,0.41,ms,1,1000 sorgu,,kanit/c_z6_servis_gecikme.txt
+,C,Z6,mongodb_p99,0.47,ms,1,1000 sorgu,,kanit/c_z6_servis_gecikme.txt
+,C,Z6,mongodb_maksimum,1.84,ms,1,1000 sorgu,,kanit/c_z6_servis_gecikme.txt
+,C,Z10,ham_satir,3000000,satır,1,K-15,,kanit/c_z10_temizleme_ozeti.txt
+,C,Z10,tam_tekrar,6050,satır,1,K-15,,kanit/c_z10_temizleme_ozeti.txt
+,C,Z10,karantina,6038,satır,1,K-15,,kanit/c_z10_temizleme_ozeti.txt
+,C,Z10,temiz_satir,2987912,satır,1,K-15,,kanit/c_z10_temizleme_ozeti.txt
+,C,Z10,temiz_uc_deger_isaretli,9235,satır,1,K-15,,kanit/c_z10_temizleme_ozeti.txt
+,C,Z10,temizleme_ve_zenginlestirme,36.97,sn,1,K-15,,kanit/c_z10_temizleme_ozeti.txt
+,C,Z10,ham_jsonl_boyut,410.66,MiB,1,3000000 satır,,kanit/c_z10_temizleme_ozeti.txt
+,C,Z10,temiz_parquet_boyut,77.14,MiB,1,2987912 satır,,kanit/c_z10_temizleme_ozeti.txt
+,C,Z10,ham_jsonl_duckdb_sayim,1.05,sn,1,3000000 satır,,kanit/c_z10_temizleme_ozeti.txt
+,C,Z10,temiz_parquet_duckdb_sayim,0.22,sn,1,2987912 satır,,kanit/c_z10_temizleme_ozeti.txt
+,C,Z10,katman_boyut_azalmasi,81.2,%,1,K-15,,kanit/c_z10_temizleme_ozeti.txt
+,C,Z11,mongodb_durdurma,0.41,sn,1,1 MongoDB düğümü,,kanit/c_z11_mongo_deney.txt
+,C,Z11,pano_anasayfa_kesinti,0.018,sn,1,1 istek,,kanit/c_z11_mongo_deney.txt (HTTP 200)
+,C,Z11,pano_ozet_zaman_asimi,25.014,sn,1,1 istek,,kanit/c_z11_mongo_deney.txt (istemci zaman aşımı)
+,C,Z11,pano_anomaliler_zaman_asimi,25.01,sn,1,1 istek,,kanit/c_z11_mongo_deney.txt (istemci zaman aşımı)
+,C,Z11,mongodb_toparlanma,4.2,sn,1,200 sensör,,kanit/c_z11_mongo_deney.txt

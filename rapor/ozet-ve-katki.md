@@ -29,7 +29,7 @@ Kafka 4.0 (3 bölüm, anahtar `sensor_id`) → Spark 3.5.3 Structured Streaming 
 
 ## 13. Katkı beyanı
 
-Kaynak: GitHub PR'ları ve commit geçmişi (`git log`), rol dosyaları (`gorev-dagilimi/ROL_*.md`), YZ günlükleri (`rapor/yz-gunlugu-*.md`).
+Kaynak: GitHub PR'ları ve commit geçmişi (`git log`), ekip karar defterleri (`notlar/A/`, `notlar/B/`, `notlar/C/`), YZ günlükleri (`rapor/yz-gunlugu-*.md`).
 
 | Üye | Rol | Yaptığı işler | PR'lar |
 |---|---|---|---|
