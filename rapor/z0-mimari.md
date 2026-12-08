@@ -1,7 +1,7 @@
-# Mimari: doldurulmuş omurga şeması ve garanti tablosu (Z0)
+﻿# Mimari: doldurulmuş omurga şeması ve garanti tablosu (Z0)
 
 > **Durum (7 Ara, taslak):** B yazdı. Akış okları (2–4) B'nin ölçümleriyle dolu. Toplu ve servis okları (5–8) depodaki kanıtlardan ve
-> koddan dolduruldu; **A (5–6) onayladı; C (7–8) onaylasın ya da düzeltsin** (yönerge: "üç üye de üzerinde anlaşmış" olmalı). Yönergedeki
+> koddan dolduruldu; **A (5–6) ve C (7–8) onayladı (8 Ara)** (yönerge: "üç üye de üzerinde anlaşmış" olmalı). Yönergedeki
 > rapor sırasında bu bölüm **3. başlık** ("Mimari: doldurulmuş omurga şeması + garanti tablosu"). Sunumun ilk slaytı da bu şema.
 >
 > Etiketler: **ölçüldü** (kanıt dosyası yanında) · **belgeden** (ürünün belgesi) · **koddan** (depodaki kod okundu, çalıştırılmadı) ·
@@ -48,8 +48,8 @@ Yönergenin üç sorusu her ok için: **kaç kopya, sıra garantisi var mı, ağ
 | ④ Akış işleme → Servis (Delta + konsol) | S3'te **1** (SeaweedFS çoğaltma ayarı yok, varsayılan `000`) → `defaultReplication` ≥ 3 ya da bulut S3 | Delta sürümleri atomik ve sırayla işlenir; okuyan yarım yazma görmez | S3 yavaşlarsa A1 yığını 12 s (ölçüldü, K-18; çözüm `marker.retention=keep` → 0,95 s). S3 tümden kesilirse akış tarafında **ölçülmedi**; beklenen: yazma hata verir, sorgu yeniden başlar, checkpoint ilerlemediği için yığın yeniden işlenir (MERGE idempotent) | **Tablo: etkide tam bir kez** (3 × kill -9: kayıp 0, çift 0) · **konsol: en az bir kez** | ölçüldü (K-14, K-18) · belgeden (SeaweedFS varsayılanı) |
 | ⑤ Kaynak → Ham depolama | **1** (SeaweedFS) → ≥ 3 | Dosya içinde üretim sırası; dosyalar arasında yok. Analizler olay saatine göre çalışır | S3 yokken yazma hata verir (A'nın deneyi okuma 22,46 s / yazma 14,87 s sonra DNS hatası, `kanit/z11-kirilma-deney.txt`); üretici yeniden çalıştırılır (aynı `--grup` + `--son-gun` → aynı veri, K-15) | — | ölçüldü (A, Z11) |
 | ⑥ Ham → Toplu işleme | **1** → ≥ 3 | Sıra gerekmez (toplu) | Yazma ortasında süreç ölürse: **Parquet** yarım kalır (2.850.003 satır kayıp, hata vermeden eksik okunur), **Delta** atomik kalır (v0 sağlam, 3.000.000 satır) (ölçüldü, Z7) · S3 dönünce 11,06 s'de `healthy`, yeni sürüm yazıldı (Z11) | Delta `overwrite` atomik → yeniden çalıştırmada tam bir kez | ölçüldü (`kanit/z7-delta-deney.txt`, `z11-kirilma-deney.txt`) |
-| ⑦ Toplu işleme → MongoDB *(C onaylasın)* | **1** (tek `mongod`, replica set yok) → 3 üyeli replica set, `writeConcern: majority` | Sıra gerekmez; her yükleme koleksiyonu baştan yazar | **ölçülmedi.** Kod koleksiyonu silip yeniden yazıyor (`delete_many` + `insert_many`) → yükleme sırasında okuyan boş/eksik görebilir (koddan). Öneri: geçici koleksiyona yaz + `renameCollection` | yeniden çalıştırınca aynı sonuç (üzerine yazma) | koddan (`servis/pano_api.py`, `z6_mongo_yukle_olcum.py`) |
-| ⑧ Servis → Sunum *(C onaylasın)* | — (okuma) | Pano en yeni pencereyi gösterir (`ORDER BY pencere_bit DESC`) | Delta 30 s'de bir yazıldığı için pano 30–50 s geride (C, bölüm 9). Mongo ya da S3 yoksa **ölçülmedi** | okuma | C'nin bölüm 4 ve 9'u |
+| ⑦ Toplu işleme → MongoDB *(C onayladı)* | **1** (tek `mongod`, replica set yok) → 3 üyeli replica set, `writeConcern: majority` | Sıra gerekmez; her yükleme koleksiyonu baştan yazar | **ölçülmedi.** Kod koleksiyonu silip yeniden yazıyor (`delete_many` + `insert_many`) → yükleme sırasında okuyan boş/eksik görebilir (koddan). Öneri: geçici koleksiyona yaz + `renameCollection` | yeniden çalıştırınca aynı sonuç (üzerine yazma) | koddan (`servis/pano_api.py`, `z6_mongo_yukle_olcum.py`) |
+| ⑧ Servis → Sunum *(C onayladı)* | — (okuma) | Pano en yeni pencereyi gösterir (`ORDER BY pencere_bit DESC`) | Delta 30 s'de bir yazıldığı için pano 30–50 s geride (C, bölüm 9). Mongo yoksa: HTML kabuğu HTTP 200 döner, API uçları PyMongo 30 sn seçim zaman aşımına düşer; Mongo yeniden başlayınca 4,2 sn içinde toparlanır (`kanit/c_z11_mongo_deney.txt`) | okuma | C'nin bölüm 4 ve 9'u |
 
 ## 3.3 Kitin tek bilgisayar sadeleştirmeleri ve üretimde olması gereken (Tablo 3.3)
 
@@ -68,3 +68,4 @@ Yönergenin üç sorusu her ok için: **kaç kopya, sıra garantisi var mı, ağ
   hiçbir yerde yok, onu watermark (2,5 dk) karşılıyor.
 - *"Kafka koparsa?"* → Ölçtük: 90 s kesintide kayıp 0; sorgular 5,1 s'de kendini yeniden başlattı (K-17). Üretimde ISR < 2 olursa yazma reddedilir.
 - *"Uçtan uca tam bir kez mi?"* → Tabloya etkide tam bir kez (MERGE + checkpoint; 3 × kill -9 ile ölçüldü), konsol uyarısı en az bir kez.
+

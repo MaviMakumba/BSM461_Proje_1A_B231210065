@@ -1,0 +1,7 @@
+﻿=== Z11 SERVİS DEPOSU (MONGODB) KESİNTİ VE TOPARLANMA DENEYİ (ÜYE C) ===
+1. Kesinti öncesi (/api/saglik) : durum=saglikli, sensor_sayisi=200
+2. MongoDB durduruldu           : docker compose stop mongo (0.41 s)
+3. Kesinti anında GET / -> HTTP 200 (0.018 s)
+3. Kesinti anında GET /api/ozet -> HATA (25.014 s): The operation has timed out.
+3. Kesinti anında GET /api/anomaliler -> HATA (25.01 s): The operation has timed out.
+4. MongoDB yeniden başlatıldı   : docker compose start mongo -> 200 sensör okunabilir durumda (4.2 s)
