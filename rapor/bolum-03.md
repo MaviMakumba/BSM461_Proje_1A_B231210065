@@ -11,7 +11,7 @@ K-15 kanonik ham verisi (`2026-11-10..2026-11-23`, `3.000.000` satır) üzerinde
 | **Temiz + zenginleştirilmiş** | **`2.987.912`** | **`%99,597`** | `s3://islenmis/iot/temiz` (Parquet) |
 | └─ Sabit eşikli uç değer işaretli | `9.235` | `%0,309` | Sıcaklık `> 50 °C` veya titreşim `> 2,5` (`TX-200` arızalı grup) |
 
-- **Depolama Kazanımı:** `410,66 MB` ham JSONL verisi temiz Parquet biçiminde **`77,14 MB`** boyutuna inerek **`%81,2` disk tasarrufu** ve DuckDB tam taramasında **`4,8×` okuma hızlanması** (`1,05 sn → 0,22 sn`) sağlamıştır.
+- **Katman karşılaştırması:** Ham JSONL (`3.000.000` satır, `410,66 MiB`) ve temiz/zenginleştirilmiş Parquet (`2.987.912` satır, `77,14 MiB`) arasında **`%81,2` boyut azalması** gözlendi. DuckDB `COUNT(*)` süreleri sırasıyla `1,05 sn` ve `0,22 sn` (`4,8×`). Sorgu ve katman farkları bu orana dahildir. Eşit satırlı kodek deneyi Z2'de verilmiştir. Yeniden ölçüm betiği `analiz/z10_depolama_olcum.py`.
 - **Ne yaptık?** Birebir tekrarları **attık** (aynı olayın ikinci kopyası bilgi taşımaz). Eksik alanlı ve fiziksel sınır dışı kayıtları **silmedik, ayırdık**: `s3://islenmis/iot/karantina` altında duruyorlar, kural değişirse geri alınabilirler. Hiçbir değeri tahminle **düzeltmedik**; uç değerleri de atmadık, `anomali_bayragi` ile işaretledik (arıza bilgisi taşıyorlar).
 
 ## 3.2 Sıcak Nokta (Data Skew) ve Tuzlama Analizi (Z3)

@@ -10,3 +10,4 @@ Biçim: `tarih · araç · adım/bileşen · ne için · çıktının ne kadarı
 | 2026-12-02 | YZ Asistanı | Z5 Optimizasyon | `local[8]`/`4g` heap ile `baz_sortmerge_200`, `varsayilan_spark`, `optimize_rol_a` ölçümleri ve `explain` planları | Ölçümler, planlar ve `111205`/`111226` Spark UI görselleri kanıta eklendi |
 | 2026-12-02 / 03 | YZ Asistanı | Z7 / Z11 / Doküman | Delta Time Travel & `SIGKILL` kesilen yazma, SeaweedFS S3 kesinti/toparlanma deneyi ve Rol A dokümanları | Deney kodları, kanıtlar ve not/rapor taslakları oluşturuldu |
 | 2026-12-07 | YZ Asistanı | Rapor İskeleti | Bölüm 5 ve 7 taslağının `rapor/bolum-05.md` ve `rapor/bolum-07.md` dosyalarına aktarılması ve başlık hizalaması | Birebir aktarıldı ve doğrulandı |
+| 2026-12-08 | OpenAI Codex | Z11, kanıt ve teslim kontrolü | Yönerge ile depo karşılaştırması, Z11 tekrar betiği, README ve kapak derleyicisi | İnceleme ve düzeltmeler ayrı patch olarak hazırlandı |

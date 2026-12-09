@@ -1,25 +1,26 @@
 # -*- coding: utf-8 -*-
 """Rol A — Z11: Depolama Katmanı (SeaweedFS S3) Kesintisi ve Toparlanma Kırılma Deneyi."""
 import argparse
-import csv
 import json
+import math
 import pathlib
 import sys
 import time
+from py4j.protocol import Py4JJavaError
 from pyspark.sql import SparkSession, functions as F
 
-TARIH_ETIKET = "2026-12-02"
-MAKINE = "AMD Ryzen 7 8845HS / 32 GiB RAM"
-VERI_BOYUTU = "214285 olay (2026-11-15 K-15)"
 KOMPAKT_YOL = "s3a://islenmis/z4_deney/kompakt"
 KIRILMA_YOL = "s3a://islenmis/z11_deney/delta_kirilma"
 DURUM_DOSYA = pathlib.Path("/tmp/z11_kirilma_durum.json")
 
 
-def durum_yukle() -> dict:
-    if DURUM_DOSYA.exists():
-        return json.loads(DURUM_DOSYA.read_text(encoding="utf-8"))
-    return {}
+def durum_yukle(*, kesinti_gerekli: bool = False) -> dict:
+    if not DURUM_DOSYA.exists():
+        raise RuntimeError("Once hazirlik fazini calistirin.")
+    durum = json.loads(DURUM_DOSYA.read_text(encoding="utf-8"))
+    if kesinti_gerekli and not {"kesinti_okuma_sn", "kesinti_yazma_sn"} <= durum.keys():
+        raise RuntimeError("Toparlanmadan once kesinti fazi basariyla bitmeli.")
+    return durum
 
 
 def durum_kaydet(veri: dict) -> None:
@@ -47,43 +48,16 @@ def spark_kur(fail_fast: bool = False) -> SparkSession:
     return spark
 
 
-def hata_ozetle(exc: Exception) -> tuple[str, str]:
-    metin = str(exc)
-    satirlar = [s.strip() for s in metin.splitlines() if s.strip()]
-    sebep = ""
-    for s in satirlar:
-        if "Caused by:" in s or "UnknownHostException" in s or "ConnectException" in s or "SdkClientException" in s or "IOException" in s:
-            sebep = s
-    if not sebep and satirlar:
-        sebep = satirlar[0]
-    return type(exc).__name__, sebep[:220]
-
-
-def a_csv_guncelle(yeni_satirlar: list[list[str]]) -> int:
-    csv_yol = pathlib.Path("kanit/olcum/A.csv")
-    csv_yol.parent.mkdir(parents=True, exist_ok=True)
-    baslik = ["tarih", "kisi", "bilesen", "olcum", "deger", "birim", "tekrar", "veri_boyutu", "makine", "not"]
-
-    korunan: list[list[str]] = []
-    if csv_yol.exists():
-        with csv_yol.open("r", encoding="utf-8", newline="") as f:
-            okuyucu = list(csv.reader(f))
-        if okuyucu:
-            baslik = okuyucu[0]
-            for satir in okuyucu[1:]:
-                if not satir:
-                    continue
-                if len(satir) >= 4 and satir[2] == "Z11" and satir[3].startswith("k15_z11_"):
-                    continue
-                korunan.append(satir)
-
-    tum = [baslik] + korunan + yeni_satirlar
-    with csv_yol.open("w", encoding="utf-8", newline="") as f:
-        csv.writer(f).writerows(tum)
-    return len(tum) - 1
+def hata_ozetle(exc: Py4JJavaError) -> tuple[str, str]:
+    baglanti_hatalari = ("UnknownHostException", "ConnectException", "ConnectTimeoutException", "SocketTimeoutException")
+    for satir in reversed(str(exc).splitlines()):
+        if any(hata in satir for hata in baglanti_hatalari):
+            return type(exc).__name__, satir.strip()[:220]
+    raise RuntimeError("S3 baglanti kesintisi dogrulanamadi.") from exc
 
 
 def faz_hazirlik() -> int:
+    DURUM_DOSYA.unlink(missing_ok=True)
     spark = spark_kur(fail_fast=False)
     try:
         df = (
@@ -98,6 +72,8 @@ def faz_hazirlik() -> int:
         t0 = time.perf_counter()
         v0_satir = spark.read.format("delta").load(KIRILMA_YOL).count()
         v0_okuma_sn = time.perf_counter() - t0
+        if v0_satir != 214285:
+            raise RuntimeError(f"K-15 gunluk kesiti uyusmuyor: {v0_satir} != 214285")
 
         durum_kaydet({
             "v0_satir": v0_satir,
@@ -111,18 +87,21 @@ def faz_hazirlik() -> int:
 
 
 def faz_kesinti() -> int:
-    durum = durum_yukle()
+    durum = {anahtar: deger for anahtar, deger in durum_yukle().items() if anahtar.startswith("v0_")}
+    durum_kaydet(durum)
     spark = spark_kur(fail_fast=True)
     try:
         print("[FAZ 2] S3 kapaliyken Delta OKUMA deneniyor...", flush=True)
         t0 = time.perf_counter()
         try:
             n = spark.read.format("delta").load(KIRILMA_YOL).count()
-            raise RuntimeError(f"BEKLENMEYEN DURUM: S3 kapaliyken okuma basarili oldu ({n} satir)!")
-        except Exception as exc:
+        except Py4JJavaError as exc:
             okuma_hata_sn = time.perf_counter() - t0
             okuma_sinif, okuma_sebep = hata_ozetle(exc)
             print(f"[FAZ 2 - OKUMA HATASI YAKALANDI] ({okuma_hata_sn:.3f} sn) {okuma_sinif}: {okuma_sebep}", flush=True)
+
+        else:
+            raise RuntimeError(f"S3 okuma basarili oldu ({n} satir). Kesinti dogrulanamadi.")
 
         print("[FAZ 2] S3 kapaliyken Delta YAZMA deneniyor...", flush=True)
         t0 = time.perf_counter()
@@ -135,11 +114,13 @@ def faz_kesinti() -> int:
                 .option("overwriteSchema", "true")
                 .save(KIRILMA_YOL)
             )
-            raise RuntimeError("BEKLENMEYEN DURUM: S3 kapaliyken yazma basarili oldu!")
-        except Exception as exc:
+        except Py4JJavaError as exc:
             yazma_hata_sn = time.perf_counter() - t0
             yazma_sinif, yazma_sebep = hata_ozetle(exc)
             print(f"[FAZ 2 - YAZMA HATASI YAKALANDI] ({yazma_hata_sn:.3f} sn) {yazma_sinif}: {yazma_sebep}", flush=True)
+
+        else:
+            raise RuntimeError("S3 yazma basarili oldu. Kesinti dogrulanamadi; hazirligi tekrarlayin.")
 
         durum.update({
             "kesinti_okuma_sn": round(okuma_hata_sn, 3),
@@ -155,8 +136,8 @@ def faz_kesinti() -> int:
         spark.stop()
 
 
-def faz_toparlanma(s3_toparlanma_sn: float) -> int:
-    durum = durum_yukle()
+def faz_toparlanma(s3_toparlanma_sn: float | None) -> int:
+    durum = durum_yukle(kesinti_gerekli=True)
     spark = spark_kur(fail_fast=False)
     try:
         t0 = time.perf_counter()
@@ -164,8 +145,8 @@ def faz_toparlanma(s3_toparlanma_sn: float) -> int:
         toparlanma_okuma_sn = time.perf_counter() - t0
         etiket_v0 = {str(r["faz_etiket"]): int(r["count"]) for r in grup_v0}
         kurtarilan_satir = sum(etiket_v0.values())
-        if kurtarilan_satir != durum.get("v0_satir"):
-            raise RuntimeError(f"v0 butunluk kaybi: {kurtarilan_satir} != {durum.get('v0_satir')}")
+        if etiket_v0 != {"v0_kesinti_oncesi": durum["v0_satir"]}:
+            raise RuntimeError(f"v0 satir sayisi veya faz etiketi uyusmuyor: {etiket_v0}")
 
         t0 = time.perf_counter()
         (
@@ -178,6 +159,8 @@ def faz_toparlanma(s3_toparlanma_sn: float) -> int:
         )
         v1_yazma_sn = time.perf_counter() - t0
         v1_satir = spark.read.format("delta").load(KIRILMA_YOL).count()
+        if v1_satir != kurtarilan_satir:
+            raise RuntimeError(f"Toparlanma sonrasi yazilan satir sayisi uyusmuyor: {v1_satir} != {kurtarilan_satir}")
         gecmis_sayisi = spark.sql(f"DESCRIBE HISTORY delta.`{KIRILMA_YOL}`").count()
 
         esik_n = spark.read.format("delta").load("s3a://tablolar/iot_esik").count()
@@ -193,9 +176,9 @@ def faz_toparlanma(s3_toparlanma_sn: float) -> int:
             flush=True,
         )
 
+        toparlanma_olcumu = "ölçülmedi" if s3_toparlanma_sn is None else f"{s3_toparlanma_sn:.3f} sn"
         txt = [
             "BSM 461 | Grup B231210065 | Rol A | Z11 Kırılma Deneyi (SeaweedFS S3 Kesintisi & Toparlanma)",
-            f"Tarih: {TARIH_ETIKET}",
             f"Hedef tablo: {KIRILMA_YOL} (Delta Lake, 2026-11-15 K-15 kesiti)",
             "S3A fail-fast ayarları (Faz 2): attempts.maximum=1, retry.limit=1, retry.interval=500ms, establish/socket timeout=2 sn",
             "",
@@ -210,29 +193,13 @@ def faz_toparlanma(s3_toparlanma_sn: float) -> int:
             f"  Kök neden: {durum['kesinti_yazma_sebep']}",
             "",
             "3. Faz 3 — Toparlanma (docker compose start s3) ve Bütünlük Doğrulaması:",
-            f"- SeaweedFS S3 sağlıklı (healthy) olma süresi : {s3_toparlanma_sn:.2f} sn",
+            f"- SeaweedFS S3 sağlıklı (healthy) olma süresi : {toparlanma_olcumu}",
             f"- Kesinti sonrası v0 okuma doğrulaması        : {kurtarilan_satir:,} satır ({toparlanma_okuma_sn:.3f} sn) | Etiketler: {etiket_v0}",
             f"- Toparlanma sonrası yeni v1 Delta yazımı     : {v1_satir:,} satır ({v1_yazma_sn:.3f} sn) | DESCRIBE HISTORY sürüm sayısı: {gecmis_sayisi}",
-            f"- Ortak üretim Delta tabloları doğrulaması    : iot_esik={esik_n}, iot_t1={t1_n}, iot_t2={t2_n} (sıfır veri kaybı)",
-            "",
-            "Mühendislik Çıkarımı:",
-            "- SeaweedFS S3 katmanı devre dışı kaldığında Spark işleri veri bozulmasına yol açmadan fail-fast hata verip durur; tek düğümlü S3 mimarisi erişilebilirlik açısından tek hata noktasıdır (SPOF).",
-            "- Kalıcı Docker volume + Delta _delta_log atomik yazım birleşimi sayesinde S3 geri geldiğinde kesinti öncesi tüm veriler ve ortak tablolar %100 korunur ve iş hattı ek onarım gerektirmeden devam eder.",
+            f"- Ortak Delta tablo satır sayıları           : iot_esik={esik_n}, iot_t1={t1_n}, iot_t2={t2_n}",
         ]
-        kanit_yol = pathlib.Path("kanit/z11-kirilma-deney.txt")
-        kanit_yol.write_text("\n".join(txt) + "\n", encoding="utf-8")
-        print(f"[OK] Kanit yazildi: {kanit_yol}", flush=True)
-
-        csv_ek = [
-            [TARIH_ETIKET, "A", "Z11", "k15_z11_s3_kesinti_okuma_hata_suresi", f"{durum['kesinti_okuma_sn']:.3f}", "sn", "1", VERI_BOYUTU, MAKINE, f"docker compose stop s3; {durum['kesinti_okuma_sinif']}"],
-            [TARIH_ETIKET, "A", "Z11", "k15_z11_s3_kesinti_yazma_hata_suresi", f"{durum['kesinti_yazma_sn']:.3f}", "sn", "1", VERI_BOYUTU, MAKINE, f"docker compose stop s3; {durum['kesinti_yazma_sinif']}"],
-            [TARIH_ETIKET, "A", "Z11", "k15_z11_s3_toparlanma_suresi", f"{s3_toparlanma_sn:.3f}", "sn", "1", "SeaweedFS container", MAKINE, "docker compose start s3 -> healthy suresi"],
-            [TARIH_ETIKET, "A", "Z11", "k15_z11_toparlanma_korunan_satir", str(kurtarilan_satir), "satir", "1", VERI_BOYUTU, MAKINE, f"v0 kayipsiz korundu; v1={v1_satir} ({v1_yazma_sn:.3f} sn); esik/t1/t2 OK"],
-        ]
-        toplam = a_csv_guncelle(csv_ek)
-        print(f"[OK] kanit/olcum/A.csv guncellendi (toplam veri satiri: {toplam})", flush=True)
-        if DURUM_DOSYA.exists():
-            DURUM_DOSYA.unlink()
+        print("\n".join(txt), flush=True)
+        DURUM_DOSYA.unlink()
         return 0
     finally:
         spark.stop()
@@ -241,8 +208,12 @@ def faz_toparlanma(s3_toparlanma_sn: float) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--faz", choices=["hazirlik", "kesinti", "toparlanma"], required=True)
-    parser.add_argument("--s3-toparlanma-sn", type=float, default=0.0)
+    parser.add_argument("--s3-toparlanma-sn", type=float, help="S3 baslangicindan healthy olana kadar olculen sure")
     args = parser.parse_args()
+    if args.s3_toparlanma_sn is not None and (
+        args.faz != "toparlanma" or not math.isfinite(args.s3_toparlanma_sn) or args.s3_toparlanma_sn <= 0
+    ):
+        parser.error("--s3-toparlanma-sn yalniz toparlanma fazinda pozitif ve sonlu bir sure olabilir")
 
     if args.faz == "hazirlik":
         return faz_hazirlik()

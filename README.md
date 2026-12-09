@@ -1,5 +1,7 @@
 # BSM 461 Dönem Projesi — Başlangıç Kiti
 
+**Grup B231210065, Şube 1A, Şablon 3 IoT:** [Proje hattını sıfırdan çalıştırma](#sıfırdan-çalıştırma--grup-b231210065--şablon-3-iot) · [Rol A deneyleri](#toplu-hat-ve-depolama-deneyleri--rol-a) · [Rapor ve teslim](#rapor-kapağı-ve-teslim)
+
 Bu kit, dönem projesinde kullanacağınız bütün altyapıyı **tek komutla** bilgisayarınızda ayağa kaldırır:
 olay günlüğü (Kafka), nesne deposu (S3), toplu ve akış işleme (Spark), arama (Elasticsearch), pano (Kibana)
 ve servis deposu örneği (MongoDB).
@@ -297,8 +299,7 @@ docker compose exec araclar python araclar/uretici.py --grup B231210065 --sablon
 
 **Beklenen sonuç:** 1. adım `3.000.000` kayıt yazar. `z10_temizle.py` temiz `2.987.912` kayıt bildirir. `iot_esik` 504 satır,
 `iot_t1` 2.352 satır, `iot_t2` 39 satır olur. Akışta A1 ve A2 her yığında satır basar; pano A1/A2 kartlarını ~30–50 s içinde doldurur.
-`z10_temizle.py` ve `z6_mongo_yukle_olcum.py` sonuçlarını `kanit/c_z10_temizleme_ozeti.txt` ve `kanit/c_z6_servis_gecikme.txt` üzerine
-yazar; aynı veriyle sayılar aynı çıkmalı (gecikme süreleri makineye göre değişir).
+`z10_temizle.py` sonucu terminale yazar. Ham ve temiz katmanların boyut ve DuckDB sayım süreleri için temizlemeden sonra `docker compose exec -T araclar python analiz/z10_depolama_olcum.py` çalıştırın. Bu iki komut arşivlenen `kanit/c_z10_temizleme_ozeti.txt` dosyasını korur. `z6_mongo_yukle_olcum.py` çalıştırılırsa `kanit/c_z6_servis_gecikme.txt` test kopyasında güncellenir. Süreler makineye göre değişir.
 
 **Denendi (8 Ara, B):** taze klon ve boş volume'larla bu adımlar sırayla çalıştı; sayılar kanıtla aynı çıktı (`kanit/b9/sifirdan-deneme.txt`).
 
@@ -307,6 +308,33 @@ yazar; aynı veriyle sayılar aynı çıkmalı (gecikme süreleri makineye göre
 
 **Canlı gösterimin ekran kaydı** (Kafka kesintisi ve dönüşü, 82,7 s; `kanit/b9/`):
 [Google Drive](https://drive.google.com/file/d/1wQflebdRRQzBjDbK6AbE0fs190VJ-zuY/view?usp=drivesdk)
+
+## Toplu hat ve depolama deneyleri — Rol A
+
+Önce [sıfırdan çalıştırma bölümündeki](#sıfırdan-çalıştırma--grup-b231210065--şablon-3-iot) 0–2. adımları tamamlayın. Deneyler için ayrı bir kurulum kullanın. `z2`, `z4`, `z5` ve `z7` deney betikleri çalışma kopyasındaki `kanit/olcum/A.csv` ve ilgili günlükleri günceller. Depodaki teslim ölçümlerini korumak için tekrarları ayrı bir klonda yapın.
+
+| Yönerge | Komut (`docker compose exec -T spark spark-submit` ile) | Depodaki kanıt |
+|---|---|---|
+| Z2 biçim ve kodek | `is/z2_olcum.py` | [Üç tekrar ve dosya boyutları](kanit/z2-k15-olcum.txt) |
+| Z4 compaction | `is/z4_compaction.py` | [280 → 14 dosya ve partition pruning](kanit/z4-compaction-olcum.txt) |
+| Z5 Spark optimizasyonu (Z4 ve `iot_t1` sonrası) | `--master 'local[8]' --driver-memory 4g is/z5_spark_opt.py` | [Üç yapılandırma](kanit/z5-spark-opt-olcum.txt), [explain](kanit/z5-explain-planlari.txt), [Spark UI](kanit/z5-spark-ui-baz-karsilastirma.png) |
+| Z7 Delta Lake (Z4 sonrası) | `--master 'local[4]' --driver-memory 2g is/z7_delta_deney.py` | [Yarım yazma, time travel ve RESTORE](kanit/z7-delta-deney.txt) |
+| Z11 S3 kesintisi (Z4 ve ortak Delta tabloları sonrası) | [Üç fazın komutları](kanit/kirilma-deneyi.md#rol-a--z11-s3-kesinti-deneyi) | [2 Aralık kesinti ve toparlanma kaydı](kanit/z11-kirilma-deney.txt) |
+
+Toplu iş çıkışları `iot_esik` (504), `iot_t1` (2.352) ve `iot_t2` (39) satırdır. T2'nin eksik ölçüm oranında beklenen değer, 200 sensörün gerçekleşen ölçüm sayısı medyanından türetilir. Bu oran, akış hattının Kafka teslim kaybı metriğinden ayrı hesaplanır.
+
+Üye bazlı kaynaklar [A.csv](kanit/olcum/A.csv), [B.csv](kanit/olcum/B.csv) ve [C.csv](kanit/olcum/C.csv), yönergeye uygun ortak tablo [kanit/olcumler.csv](kanit/olcumler.csv). C satırları kaynak günlükteki ölçümleri özetler. Grafiklerin veri özeti [T1/T2](kanit/c_t1_t2_grafik_veri.txt) dosyasındadır.
+
+## Rapor kapağı ve teslim
+
+SABIS'e rapor ve sunum PDF'lerini ekipten bir üye yükler. Raporun ana metni kapak dahil en fazla 25 sayfadır. İlk sunum slaytı doldurulmuş omurga şemasıdır. Ekip teslim commit'ini belirleyip `teslim` etiketini oluşturup gönderdikten sonra, o commit'in temiz checkout'unda Windows, Microsoft Edge ve Python (`markdown`, `pypdf`) ile çalıştırın:
+
+```powershell
+python rapor/derle_pdf.py --teslim --cikti-dizini ../bsm461-sabis
+git rev-parse 'refs/tags/teslim^{commit}'
+```
+
+Son komutun 40 karakterli çıktısını `BSM461_Proje_1A_B231210065.pdf` kapağıyla karşılaştırın. SABIS'e giden PDF'yi repo dışında derleyin, böylece çıktı dosyasını yazmak etiketlenen ağaçta yeni bir değişiklik gerektirmez. Katkı beyanındaki üç adı ve ekip onaylarını teslimden önce doğrulayın.
 
 ## Kitten farklarımız (Grup B231210065 · Şablon 3 IoT)
 
